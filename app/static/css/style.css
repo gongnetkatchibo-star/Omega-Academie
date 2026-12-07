@@ -4415,3 +4415,10 @@ a.carte-livre-titre:hover { text-decoration: underline; }
 .a-propos h2 { font-size: 18px; margin: 26px 0 8px; }
 .a-propos ul { padding-inline-start: 20px; margin: 0; }
 .a-propos li { margin: 4px 0; }
+/* --- Logo de la plateforme (déc. 2026) : toujours sur fond blanc. --- */
+.navbar .logo-mark.logo-plateforme { width: 40px; height: 40px; background: #fff; padding: 3px; object-fit: contain; }
+a.navbar-marque { color: inherit; text-decoration: none; }
+.hero-logo { display: block; width: 150px; height: auto; margin: 0 auto 14px; padding: 12px 14px; background: #fff; border-radius: 22px; }
+.a-propos-logo { display: block; width: 132px; height: auto; margin: 0 0 10px; }
+.sidebar-pied { display: flex; align-items: center; gap: 10px; }
+.sidebar-pied-logo { width: 34px; height: 34px; padding: 3px; background: #fff; border-radius: 9px; object-fit: contain; flex-shrink: 0; }

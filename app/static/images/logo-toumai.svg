@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="120 104 360 296" role="img" aria-label="Toumaï Edu School">
+  <path d="M140 262 A160.3 160.3 0 0 1 460 262 A161.8 161.8 0 0 0 140 262 Z" fill="#3FA535"/>
+  <path d="M236 196 V236 Q300 200 364 236 V196 Z" fill="#0B5D2A"/>
+  <path d="M236 224 Q300 188 364 224" fill="none" stroke="#8CCB4A" stroke-width="5"/>
+  <path d="M190 182 L300 146 L300 214 Z" fill="#157A33"/>
+  <path d="M300 146 L410 182 L300 214 Z" fill="#0B5D2A"/>
+  <path d="M410 182 V214" stroke="#0B5D2A" stroke-width="4" fill="none"/>
+  <circle cx="410" cy="218" r="5" fill="#0B5D2A"/>
+  <path d="M405 224 Q410 219 415 224 L419 252 Q410 257 401 252 Z" fill="#157A33"/>
+  <path transform="translate(0 8)" fill="#0B5D2A" d="M281.5 228.5 L326.5 246 L326.5 265 L321 265.5 L319 273 L317 274.5 L318 277 L315.5 279.5 L319 283.5 L321 286.5 L321 289 L315 290.5 L308.5 298 L302 298.5 L299.5 303.5 L294.5 304 L290 305.5 L284 306 L282.5 301 L276.5 295 L276.5 293.5 L284.5 293.5 L282 289 L281.5 283 L279 279 L274 275.5 L274.5 271 L278.5 265 L284 259 L286 241.5 L282.5 236 Z"/>
+  <g transform="translate(0 22)" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">
+    <path d="M292 328 C270 298 232 276 186 274 L196 252 C240 256 276 284 292 316 Z" fill="#7BC043"/>
+    <path d="M296 346 C268 316 220 298 162 300 L172 276 C226 274 272 298 296 332 Z" fill="#2E9A36"/>
+    <path d="M300 372 C262 338 200 322 128 330 L146 296 C210 290 268 312 300 352 Z" fill="#0B5D2A"/>
+  </g>
+  <g transform="translate(600 22) scale(-1 1)" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">
+    <path d="M292 328 C270 298 232 276 186 274 L196 252 C240 256 276 284 292 316 Z" fill="#7BC043"/>
+    <path d="M296 346 C268 316 220 298 162 300 L172 276 C226 274 272 298 296 332 Z" fill="#2E9A36"/>
+    <path d="M300 372 C262 338 200 322 128 330 L146 296 C210 290 268 312 300 352 Z" fill="#0B5D2A"/>
+  </g>
+</svg>

@@ -179,7 +179,7 @@
         </form>
       </nav>
       <button type="button" id="bouton-installer" class="bouton-installer" hidden>{{ icone("telecharger") }} {{ _("Installer l'application") }}</button>
-      <div class="sidebar-pied">{{ _("Propulsé par") }} <strong>{{ nom_plateforme() }}</strong></div>
+      <div class="sidebar-pied"><img class="sidebar-pied-logo" src="{{ url_for('static', filename='images/logo-toumai.svg') }}?v={{ version_fichier_statique('images/logo-toumai.svg') }}" alt=""><span>{{ _("Propulsé par") }} <strong>{{ nom_plateforme() }}</strong></span></div>
     </aside>
     <div class="contenu-principal">
       <div class="barre-devise">
@@ -202,9 +202,10 @@
         <span>{{ accueil.nom }}</span>
       </a>
     {% else %}
-      <div class="navbar-marque">
+      <a class="navbar-marque" href="{{ url_for('main.index') }}">
+        <img class="logo-mark logo-plateforme" src="{{ url_for('static', filename='images/logo-toumai.svg') }}?v={{ version_fichier_statique('images/logo-toumai.svg') }}" alt="">
         <span>{{ nom_plateforme() }}</span>
-      </div>
+      </a>
     {% endif %}
     <div class="navbar-utilisateur">
       {% include "_choix_langue.html" %}

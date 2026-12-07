@@ -2,6 +2,7 @@
 {% block title %}{{ nom_plateforme() }}{% endblock %}
 {% block content %}
   <section class="hero">
+    <img class="hero-logo" src="{{ url_for('static', filename='images/logo-toumai.svg') }}?v={{ version_fichier_statique('images/logo-toumai.svg') }}" alt="" width="150" height="123">
     <h1>{{ nom_plateforme() }}</h1>
     <p class="hero-texte">{{ _("Gestion scolaire : inscriptions, notes, finances, emploi du temps et communication.") }}</p>
     <div class="hero-actions">
