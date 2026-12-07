@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Aide") }}{% endblock %}
+{% block content %}
+  {{ fil_ariane(("Aide", None)) }}
+  {{ banniere("livre", "Aide", "Un guide pas à pas pour chaque rubrique de votre espace.") }}
+
+  {% if guides %}
+    <div class="grille-guides">
+      {% for g in guides %}
+        <a class="carte-guide" href="{{ url_for('main.guide', cle=g.cle) }}">
+          <span class="carte-guide-icone">{{ icone(g.icone) }}</span>
+          <span class="carte-guide-texte">
+            <strong>{{ _(g.titre) }}</strong>
+            <span>{{ g.apercu }}</span>
+          </span>
+          <span class="carte-guide-lien">{{ _("Lire le guide →") }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    {{ etat_vide("Aucun guide pour cet espace.") }}
+  {% endif %}
+
+  <p class="lien-secondaire"><a href="{{ url_for('main.a_propos') }}">{{ _("À propos") }} — {{ nom_plateforme() }}</a></p>
+{% endblock %}

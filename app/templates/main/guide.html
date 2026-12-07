@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ _("Guide —") }} {{ guide.titre }}{% endblock %}
 {% block content %}
-  {{ fil_ariane(("Guides", url_for('main.index')), (guide.titre, None)) }}
+  {{ fil_ariane(("Aide", url_for('main.aide')), (guide.titre, None)) }}
   {{ banniere(guide.icone, guide.titre, guide.apercu) }}
 
   <article class="guide">
@@ -25,7 +25,7 @@
 
     <p class="guide-actions">
       {% if guide.endpoint %}<a class="guide-bouton" href="{{ url_for(guide.endpoint) }}">{{ _("Ouvrir") }} {{ guide.titre }}</a>{% endif %}
-      <a href="{{ url_for('main.index') }}">{{ _("← Tous les guides") }}</a>
+      <a href="{{ url_for('main.aide') }}">{{ _("← Tous les guides") }}</a>
     </p>
   </article>
 {% endblock %}

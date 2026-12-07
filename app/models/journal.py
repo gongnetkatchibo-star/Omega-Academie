@@ -19,6 +19,9 @@ class JournalAction(AppartientEcole, db.Model):
     cible_type = db.Column(db.String(40))
     cible_id = db.Column(db.Integer)
     date_action = db.Column(db.DateTime, default=maintenant, nullable=False)
+    # Adresse d'où venait la demande (IPv4 ou IPv6), pour retrouver l'origine
+    # d'une série de connexions ratées ou d'accès refusés.
+    adresse_ip = db.Column(db.String(45))
 
     utilisateur = db.relationship("User")
 

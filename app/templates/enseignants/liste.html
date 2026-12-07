@@ -13,7 +13,7 @@
       {{ _("Exporter :") }}
       <a href="{{ url_for('enseignants.export', fmt='csv') }}">CSV</a> ·
       <a href="{{ url_for('enseignants.export', fmt='xlsx') }}">Excel</a> ·
-      <a href="{{ url_for('enseignants.export', fmt='pdf') }}">PDF</a>
+      <a href="{{ url_for('enseignants.export', fmt='pdf') }}" target="_blank" rel="noopener">PDF</a>
     </p>
   {% endif %}
 

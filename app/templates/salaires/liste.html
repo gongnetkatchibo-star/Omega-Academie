@@ -9,8 +9,8 @@
   {% endwith %}
 
   <div class="grille-cartes" style="margin-bottom:20px;">
-    <div class="carte-module carte-stat carte-stat-vert"><h3>{{ _("Total payé") }}</h3><p>{{ "%.0f"|format(total_paye) }} FCFA</p></div>
-    <div class="carte-module carte-stat carte-stat-rouge"><h3>{{ _("Total impayé") }}</h3><p>{{ "%.0f"|format(total_impaye) }} FCFA</p></div>
+    <div class="carte-module carte-stat carte-stat-vert"><h3>{{ _("Total payé") }}</h3><p>{{ total_paye|fcfa }}</p></div>
+    <div class="carte-module carte-stat carte-stat-rouge"><h3>{{ _("Total impayé") }}</h3><p>{{ total_impaye|fcfa }}</p></div>
   </div>
 
   <form method="get" class="formulaire-filtre">
@@ -32,13 +32,14 @@
   <p class="lien-secondaire">
     {{ _("Télécharger cette liste (avec les mêmes filtres) :") }}
     {% set args = request.args %}
-    <a href="{{ url_for('salaires.exporter', format_fichier='pdf', **args) }}">PDF</a> ·
+    <a href="{{ url_for('salaires.exporter', format_fichier='pdf', **args) }}" target="_blank" rel="noopener">PDF</a> ·
     <a href="{{ url_for('salaires.exporter', format_fichier='xlsx', **args) }}">Excel</a> ·
     <a href="{{ url_for('salaires.exporter', format_fichier='csv', **args) }}">CSV</a>
   </p>
 
   {% if salaires %}
-    <table class="table">
+    <div class="defile-horizontal">
+    <table class="table table-large">
       <thead><tr><th>{{ _("Bénéficiaire") }}</th><th>{{ _("Fonction") }}</th><th>{{ _("Email") }}</th><th>{{ _("Téléphone") }}</th><th>{{ _("Période") }}</th><th>{{ _("Montant") }}</th><th>{{ _("Statut") }}</th><th>{{ _("Date paiement") }}</th><th></th></tr></thead>
       <tbody>
         {% for s in salaires %}
@@ -53,7 +54,7 @@
             <td>{{ s.date_paiement.strftime("%d/%m/%Y") if s.date_paiement else "—" }}</td>
             <td>
               <div class="actions-tableau">
-                <a href="{{ url_for('salaires.fiche', salaire_id=s.id) }}" title="{{ _('Fiche de paie (PDF)') }}">{{ icone("telecharger") }} {{ _("Fiche") }}</a>
+                <a href="{{ url_for('salaires.fiche', salaire_id=s.id) }}" target="_blank" rel="noopener" title="{{ _('Fiche de paie (PDF)') }}">{{ icone("oeil") }} {{ _("Fiche") }}</a>
                 {% if s.statut == "impaye" %}
                   <form method="post" action="{{ url_for('salaires.marquer_paye', salaire_id=s.id) }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -72,6 +73,7 @@
         {% endfor %}
       </tbody>
     </table>
+    </div>
   {% else %}
     {{ etat_vide("Aucun salaire ne correspond à ces critères.") }}
   {% endif %}

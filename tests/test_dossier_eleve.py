@@ -87,3 +87,47 @@ def test_modification_et_photo_protegees(client, db, creer_utilisateur, creer_cl
     connecter(client, "p@t.com")
     assert client.get(f"/eleves/{eleve.id}/modifier").status_code == 403
     assert client.get(f"/eleves/{eleve.id}/photo").status_code == 404  # pas son enfant
+
+
+def test_changer_un_eleve_de_classe(client, db, creer_utilisateur, creer_classe, creer_eleve):
+    """Le dossier se modifie depuis la liste et la fiche, classe comprise ;
+    l'historique de l'année suit l'élève."""
+    from app.models.eleve import Eleve
+    from app.models.historique import HistoriqueScolaire
+
+    creer_utilisateur("Sec", "s@t.com", "secretaire")
+    creer_utilisateur("Dir", "d@t.com", "directeur_primaire")
+    cm1, cm2, sixieme = creer_classe(nom="CM1", niveau=5), creer_classe(nom="CM2", niveau=6), creer_classe(nom="6EME", niveau=7)
+    eleve = creer_eleve("Awa Classe", cm1)
+    eid, matricule = eleve.id, eleve.matricule
+    db.session.add(HistoriqueScolaire(eleve_id=eid, classe_id=cm1.id, annee_scolaire=cm1.annee_scolaire, resultat="en_cours"))
+    db.session.commit()
+
+    connecter(client, "s@t.com")
+    assert f"/eleves/{eid}/modifier" in client.get("/eleves/").get_data(as_text=True)
+    formulaire = client.get(f"/eleves/{eid}/modifier").get_data(as_text=True)
+    assert 'name="classe_id"' in formulaire and "CM2" in formulaire
+    r = client.post(f"/eleves/{eid}/modifier", data={"nom_complet": "Awa Classe", "sexe": "F", "classe_id": str(cm2.id)},
+                    content_type="multipart/form-data", follow_redirects=True)
+    assert "Dossier mis à jour" in r.get_data(as_text=True)
+    db.session.expire_all()
+    eleve = db.session.get(Eleve, eid)
+    assert eleve.classe_id == cm2.id and eleve.matricule == matricule and eleve.sexe == "F"
+    lignes = HistoriqueScolaire.query.filter_by(eleve_id=eid).all()
+    assert [l.classe_id for l in lignes] == [cm2.id]  # pas de doublon dans l'historique
+
+    # Date de naissance dans le futur : refusée, rien ne change.
+    r = client.post(f"/eleves/{eid}/modifier", data={"nom_complet": "Autre Nom", "date_naissance": "2999-01-01"},
+                    content_type="multipart/form-data", follow_redirects=True)
+    assert "Date de naissance invalide" in r.get_data(as_text=True)
+    db.session.expire_all()
+    assert db.session.get(Eleve, eid).nom_complet == "Awa Classe"
+
+    # Un directeur du primaire ne l'envoie pas dans une classe du collège.
+    client.post("/auth/deconnexion")
+    connecter(client, "d@t.com")
+    r = client.post(f"/eleves/{eid}/modifier", data={"nom_complet": "Awa Classe", "classe_id": str(sixieme.id)},
+                    content_type="multipart/form-data", follow_redirects=True)
+    assert "Classe introuvable" in r.get_data(as_text=True)
+    db.session.expire_all()
+    assert db.session.get(Eleve, eid).classe_id == cm2.id

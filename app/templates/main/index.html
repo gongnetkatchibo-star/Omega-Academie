@@ -286,20 +286,8 @@
     </section>
   {% endif %}
 
-  {% if guides %}
-    <h2 class="accueil-titre-guides">{{ _("Guides d'utilisation") }}</h2>
-    <div class="grille-guides{% if tableau %} grille-guides-compacte{% endif %}">
-      {% for g in guides %}
-        <a class="carte-guide" href="{{ url_for('main.guide', cle=g.cle) }}">
-          <span class="carte-guide-icone">{{ icone(g.icone) }}</span>
-          <span class="carte-guide-texte">
-            <strong>{{ _(g.titre) }}</strong>
-            {% if not tableau %}<span>{{ g.apercu }}</span>{% endif %}
-          </span>
-          {% if not tableau %}<span class="carte-guide-lien">{{ _("Lire le guide →") }}</span>{% endif %}
-        </a>
-      {% endfor %}
-    </div>
-  {% endif %}
+  {# Les guides ont leur page (« Aide », déc. 2026) : le tableau de bord
+     garde les chiffres et les actions du jour. #}
+  <p class="lien-secondaire accueil-lien-aide">{{ _("Une question sur une rubrique ?") }} <a href="{{ url_for('main.aide') }}">{{ _("Ouvrir l'aide") }}</a></p>
 </div>
 {% endblock %}

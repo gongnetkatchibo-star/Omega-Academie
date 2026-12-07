@@ -12,7 +12,7 @@
             <td>{{ s.libelle_periode }}</td>
             <td>{{ s.montant|fcfa }}</td>
             <td class="{% if s.statut == 'paye' %}solde-ok{% else %}solde-du{% endif %}">{{ _("Payé" if s.statut == "paye" else "Impayé") }}</td>
-            <td><a href="{{ url_for('salaires.fiche', salaire_id=s.id) }}">{{ icone("telecharger") }} {{ _("Fiche de paie (PDF)") }}</a></td>
+            <td><a href="{{ url_for('salaires.fiche', salaire_id=s.id) }}" target="_blank" rel="noopener">{{ icone("oeil") }} {{ _("Fiche de paie (PDF)") }}</a></td>
           </tr>
         {% endfor %}
       </tbody>

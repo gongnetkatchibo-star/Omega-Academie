@@ -71,7 +71,7 @@
       <p><strong>{{ _("Appréciation du conseil de classe :") }}</strong> {{ bulletin.appreciation }}</p>
     {% endif %}
 
-    <p class="lien-secondaire"><a href="{{ url_for('notes.bulletin_pdf', eleve_id=eleve.id, trimestre=periode) }}">{{ _("Télécharger le bulletin (PDF)") }}</a></p>
+    <p class="lien-secondaire"><a href="{{ url_for('notes.bulletin_pdf', eleve_id=eleve.id, trimestre=periode) }}" target="_blank" rel="noopener">{{ _("Ouvrir le bulletin (PDF)") }}</a></p>
   {% else %}
     {{ etat_vide("Aucune note enregistrée pour cette période.") }}
   {% endif %}

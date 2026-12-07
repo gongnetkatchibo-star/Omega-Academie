@@ -122,7 +122,10 @@ class User(AppartientEcole, UserMixin, db.Model):
             return False
         if maintenant() > self.code_2fa_expiration:
             return False
-        return code.strip() == self.code_2fa
+        # Comparaison en temps constant : le temps de réponse ne dit rien
+        # sur le nombre de chiffres justes.
+        import hmac
+        return hmac.compare_digest(code.strip().encode("utf-8"), self.code_2fa.encode("utf-8"))
 
     def invalider_code_2fa(self):
         self.code_2fa = None

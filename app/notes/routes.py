@@ -6,7 +6,7 @@ from app.models.classe import Classe
 from app.models.eleve import Eleve
 from app.models.note import Note
 from app.notes import notes_bp
-from app.utils import roles_required, piece_jointe
+from app.utils import roles_required, en_ligne
 from app.services.moyennes import bareme_pour_classe
 from app.models.bulletin import AppreciationBulletin, CoefficientMatiere, PeriodeCloturee
 from app.models.evaluation import Evaluation, TYPES_EVALUATION, LIBELLES_TYPE
@@ -316,7 +316,7 @@ def _pdf_bulletins(classe, periode, eleves, nom_fichier):
     )
     reponse = make_response(html_vers_pdf(html))
     reponse.headers["Content-Type"] = "application/pdf"
-    reponse.headers["Content-Disposition"] = piece_jointe(f"{nom_fichier}.pdf")
+    reponse.headers["Content-Disposition"] = en_ligne(f"{nom_fichier}.pdf")
     return reponse
 
 

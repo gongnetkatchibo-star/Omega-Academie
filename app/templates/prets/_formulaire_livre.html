@@ -4,3 +4,5 @@
 <label>{{ _("Cote (numéro sur le livre)") }}<input type="text" name="cote" maxlength="40" value="{{ livre.cote or '' if livre else '' }}"></label>
 <label>{{ _("Catégorie") }}<input type="text" name="categorie" maxlength="80" value="{{ livre.categorie or '' if livre else '' }}" placeholder="{{ _('Roman, manuel de CM2…') }}"></label>
 <label>{{ _("Nombre d'exemplaires") }}<input type="number" name="exemplaires" min="1" max="999" value="{{ livre.exemplaires if livre else 1 }}" required></label>
+<label>{{ _("Photo de la couverture (facultatif)") }}<input type="file" name="couverture" accept="image/png,image/jpeg,image/webp"></label>
+{% if livre and livre.couverture_mime %}<label class="ligne-case"><input type="checkbox" name="retirer_couverture"> {{ _("Retirer la photo de couverture") }}</label>{% endif %}

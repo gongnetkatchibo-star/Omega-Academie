@@ -93,6 +93,8 @@ def enregistrer_commandes(app):
     @click.option("--garder", default=14, show_default=True, help="Nombre d'archives conservées par école.")
     def sauvegarder_ecoles(dossier, garder):
         """Écrit une archive de sauvegarde par établissement."""
+        import shutil
+
         from flask import g
         from sqlalchemy import select
 
@@ -118,7 +120,8 @@ def enregistrer_commandes(app):
                 # Écriture en deux temps : jamais d'archive à moitié écrite.
                 descripteur = os.open(chemin + ".partiel", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
                 with os.fdopen(descripteur, "wb") as fichier:
-                    fichier.write(tampon.getvalue())
+                    shutil.copyfileobj(tampon, fichier)
+                tampon.close()
                 os.replace(chemin + ".partiel", chemin)
                 click.echo(f"✓ {ecole.nom} : {chemin}")
             except Exception as erreur:  # une école en échec n'empêche pas les autres

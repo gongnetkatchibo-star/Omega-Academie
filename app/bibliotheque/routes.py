@@ -7,8 +7,12 @@ from flask_login import login_required, current_user
 from app.extensions import db
 from app.models.ressource import Ressource, TYPES_RESSOURCE, LIBELLES_TYPE, PUBLICS_RESSOURCE
 from app.bibliotheque import bibliotheque_bp
-from app.utils import roles_required, EXTENSIONS_BIBLIOTHEQUE, extension_autorisee, nom_fichier_sur, type_mime_sur
+from app.utils import (
+    roles_required, EXTENSIONS_BIBLIOTHEQUE, extension_autorisee, nom_fichier_sur, type_mime_sur,
+    en_ligne, envoyer_fichier, CSP_FICHIER_EN_LIGNE,
+)
 from app.services.journal import journaliser
+from app.services import couvertures
 
 ROLES_GESTION = ["bibliothecaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general", "enseignant"]
 # Seuls eux verrouillent ou déverrouillent une ressource qu'ils n'ont pas
@@ -88,10 +92,17 @@ def nouvelle():
             flash(erreur, "error")
             return render_template("bibliotheque/nouvelle.html", **_contexte_formulaire())
         nom_securise = nom_fichier_sur(fichier.filename)
+        # Couverture : l'image choisie, sinon la première page du document.
+        couverture, erreur = couvertures.image_televersee(request.files.get("couverture"))
+        if erreur:
+            flash(erreur, "error")
+            return render_template("bibliotheque/nouvelle.html", **_contexte_formulaire())
+        couverture = couverture or couvertures.depuis_fichier(contenu, nom_securise)
         db.session.add(Ressource(
             titre=titre, type=type_, matiere=matiere or None, description=description or None,
             nom_fichier=nom_securise, contenu=contenu, type_mime=type_mime_sur(nom_securise),
             ajoute_par_id=current_user.id, consultation_sur_place=verrouillee, public=public,
+            couverture=couverture, couverture_mime="image/jpeg" if couverture else couvertures.AUCUNE,
         ))
         journaliser("ajout_ressource", details=titre)
         db.session.commit()
@@ -112,23 +123,89 @@ def telecharger(ressource_id):
         flash("Ce fichier n'est plus disponible — il a été ajouté avant la mise en place du stockage permanent. Merci de le réimporter.", "error")
         return redirect(url_for("bibliotheque.liste"))
 
-    tampon = io.BytesIO(ressource.contenu)
     if ressource.consultation_sur_place:
         # Verrouillée par le bibliothécaire : consultable en ligne
-        # (ouverture dans le navigateur), mais jamais enregistrable
-        # comme un vrai téléchargement (sept. 2026).
+        # (ouverture dans le navigateur), jamais proposée comme un vrai
+        # téléchargement (sept. 2026). La politique « sandbox » posée ici
+        # empêchait le lecteur PDF du navigateur de s'ouvrir : remplacée
+        # par une politique sans script (déc. 2026).
+        tampon = io.BytesIO(ressource.contenu)
         reponse = send_file(tampon, mimetype=type_mime_sur(ressource.nom_fichier), as_attachment=False,
                             download_name=ressource.nom_fichier)
-        # Ouvert dans le navigateur : sans script, isolé du reste du site.
-        reponse.headers["Content-Security-Policy"] = "sandbox; default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline'"
+        reponse.headers["Content-Disposition"] = en_ligne(ressource.nom_fichier)
+        reponse.headers["Content-Security-Policy"] = CSP_FICHIER_EN_LIGNE
         # Jamais gardée sur l'appareil (ni par le navigateur, ni par
         # l'application hors ligne). Cela décourage la copie, sans
         # l'empêcher tout à fait : une page affichée peut toujours être
         # photographiée.
         reponse.headers["Cache-Control"] = "no-store"
         return reponse
-    return send_file(tampon, mimetype=type_mime_sur(ressource.nom_fichier), as_attachment=True,
-                     download_name=ressource.nom_fichier)
+    # Ressource libre : lue dans le navigateur quand il sait l'afficher
+    # (PDF, image, vidéo, texte), téléchargée sinon ou sur demande.
+    return envoyer_fichier(ressource.contenu, ressource.nom_fichier, telecharger=request.args.get("telecharger") == "1")
+
+
+@bibliotheque_bp.route("/<int:ressource_id>/couverture")
+@login_required
+def couverture(ressource_id):
+    """Image de couverture d'une ressource. Pour un document ajouté avant
+    les couvertures, elle est tirée du document à la première demande,
+    puis gardée."""
+    ressource = db.get_or_404(Ressource, ressource_id)
+    if ressource.public != "tous" and not _voit_ressources_du_personnel():
+        abort(404)
+    if ressource.couverture_mime is None:
+        image = None
+        if couvertures.couverture_possible(ressource.nom_fichier) and ressource.contenu:
+            image = couvertures.depuis_fichier(ressource.contenu, ressource.nom_fichier)
+        ressource.couverture = image
+        ressource.couverture_mime = "image/jpeg" if image else couvertures.AUCUNE
+        db.session.commit()
+    if ressource.couverture_mime == couvertures.AUCUNE or not ressource.couverture:
+        abort(404)
+    return couvertures.reponse_image(ressource.couverture)
+
+
+def _peut_modifier(ressource):
+    return current_user.role in ROLES_RESPONSABLES or ressource.ajoute_par_id == current_user.id
+
+
+@bibliotheque_bp.route("/<int:ressource_id>/modifier", methods=["GET", "POST"])
+@login_required
+@roles_required(*ROLES_GESTION, module="bibliotheque")
+def modifier(ressource_id):
+    """Corriger le titre, le type, la matière, la description, le public
+    ou la couverture d'une ressource, sans renvoyer le fichier."""
+    ressource = db.get_or_404(Ressource, ressource_id)
+    if not _peut_modifier(ressource):
+        abort(403)
+    if request.method == "POST":
+        titre = request.form.get("titre", "").strip()[:150]
+        type_ = request.form.get("type")
+        image, erreur = couvertures.image_televersee(request.files.get("couverture"))
+        if not titre or type_ not in TYPES_RESSOURCE:
+            erreur = "Merci de remplir le titre et le type."
+        if erreur:
+            flash(erreur, "error")
+        else:
+            ressource.titre, ressource.type = titre, type_
+            ressource.matiere = request.form.get("matiere", "").strip()[:80] or None
+            ressource.description = request.form.get("description", "").strip()[:1000] or None
+            if request.form.get("public") in PUBLICS_RESSOURCE:
+                ressource.public = request.form.get("public")
+            if image:
+                ressource.couverture, ressource.couverture_mime = image, "image/jpeg"
+            elif request.form.get("retirer_couverture") == "on":
+                # Retirée : la page dessine alors la couverture par défaut.
+                ressource.couverture, ressource.couverture_mime = None, couvertures.AUCUNE
+            elif request.form.get("refaire_couverture") == "on":
+                # Nouvel essai à partir du document, au prochain affichage.
+                ressource.couverture, ressource.couverture_mime = None, None
+            journaliser("modification_ressource", details=titre, cible_type="Ressource", cible_id=ressource.id)
+            db.session.commit()
+            flash("Ressource mise à jour.", "info")
+            return redirect(url_for("bibliotheque.liste"))
+    return render_template("bibliotheque/modifier.html", ressource=ressource, **_contexte_formulaire())
 
 
 @bibliotheque_bp.route("/<int:ressource_id>/verrouiller", methods=["POST"])
@@ -200,10 +277,12 @@ def importer():
             reserve += len(contenu)
             nom_securise = nom_fichier_sur(fichier.filename)
             titre = fichier.filename.rsplit(".", 1)[0][:150] or nom_securise.rsplit(".", 1)[0]
+            couverture = couvertures.depuis_fichier(contenu, nom_securise)
             db.session.add(Ressource(
                 titre=titre, type=type_, matiere=matiere[:80] or None,
                 nom_fichier=nom_securise, contenu=contenu, type_mime=type_mime_sur(nom_securise),
                 ajoute_par_id=current_user.id, consultation_sur_place=verrouillee, public=public,
+                couverture=couverture, couverture_mime="image/jpeg" if couverture else couvertures.AUCUNE,
             ))
             nb_importes += 1
 

@@ -15,6 +15,7 @@ from app.services.pagination import paginer
 from app.services.suivi_eleve import DIRECTION, date_du_formulaire
 from app.services.temps import aujourd_hui
 from app.utils import roles_required
+from app.services import couvertures
 
 ROLES_GESTION = ["bibliothecaire"] + DIRECTION
 MODULE = "prets"
@@ -48,7 +49,28 @@ def _lire_livre(livre):
     livre.cote = request.form.get("cote", "").strip()[:40] or None
     livre.categorie = request.form.get("categorie", "").strip()[:80] or None
     livre.exemplaires = exemplaires
+    image, erreur = couvertures.image_televersee(request.files.get("couverture"))
+    if erreur:
+        return erreur
+    if image:
+        from app.services.stockage import place_disponible
+        plein = place_disponible(len(image))
+        if plein:
+            return plein
+        livre.couverture, livre.couverture_mime = image, "image/jpeg"
+    elif request.form.get("retirer_couverture") == "on":
+        livre.couverture, livre.couverture_mime = None, None
     return None
+
+
+@prets_bp.route("/<int:livre_id>/couverture")
+@login_required
+@roles_required(*ROLES_GESTION, module=MODULE)
+def couverture(livre_id):
+    livre_obj = db.get_or_404(Livre, livre_id)
+    if not livre_obj.couverture_mime or not livre_obj.couverture:
+        abort(404)
+    return couvertures.reponse_image(livre_obj.couverture)
 
 
 @prets_bp.route("/nouveau", methods=["POST"])
@@ -58,6 +80,7 @@ def nouveau():
     livre = Livre()
     erreur = _lire_livre(livre)
     if erreur:
+        db.session.rollback()
         flash(erreur, "error")
         return redirect(url_for("prets.catalogue"))
     db.session.add(livre)

@@ -283,7 +283,9 @@ def test_piece_jointe_enregistree_en_base_et_dans_la_sauvegarde(app, client, db,
     connecter(client, "parent@t.td")
     r = client.get(f"/communication/{annonce.id}/fichier")
     assert r.status_code == 200 and r.data == b"%PDF-1.4 fournitures"
-    assert "attachment" in r.headers["Content-Disposition"] and "Liste_fournitures.pdf" in r.headers["Content-Disposition"]
+    # Un PDF s'ouvre dans le navigateur ; le téléchargement reste possible sur demande.
+    assert r.headers["Content-Disposition"].startswith("inline") and "Liste_fournitures.pdf" in r.headers["Content-Disposition"]
+    assert "attachment" in client.get(f"/communication/{annonce.id}/fichier?telecharger=1").headers["Content-Disposition"]
     client.post("/auth/deconnexion")
     connecter(client, "eleve@t.td")
     assert client.get(f"/communication/{annonce.id}/fichier").status_code == 403

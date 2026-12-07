@@ -1,4 +1,4 @@
-from flask import render_template, redirect, url_for, flash, request, abort
+from flask import render_template, redirect, url_for, flash, request, abort, current_app
 from flask_login import login_required, current_user
 from datetime import datetime
 
@@ -173,7 +173,6 @@ def index():
         est_personnel=user.role in ROLES_PERSONNEL,
         est_direction=user.role in ROLES_DIRECTION,
         alerte_sauvegarde=alerte_sauvegarde,
-        guides=guides_pour(user),
         description_plateforme=DESCRIPTION_PLATEFORME,
         tableau=donnees_tableau_de_bord(user),
         aujourd_hui=maintenant().date(),
@@ -228,6 +227,24 @@ def recherche():
         "main/recherche.html", terme=terme, eleves=eleves, enseignants=enseignants, comptes=comptes,
         voit_finances=role_a_acces(role, "finances", ["comptable", "fondateur", "administrateur_general"]),
     )
+
+
+@main_bp.route("/a-propos")
+def a_propos():
+    """Page publique « À propos » : ce qu'est la plateforme, ses
+    engagements, les droits d'auteur. Liée depuis le pied de chaque page."""
+    return render_template(
+        "main/a_propos.html", description=DESCRIPTION_PLATEFORME,
+        email_contact=current_app.config.get("PLATEFORME_EMAIL_SUPPORT"),
+    )
+
+
+@main_bp.route("/aide")
+@login_required
+def aide():
+    """Tous les guides du compte, regroupés (ils ne sont plus sur le
+    tableau de bord, déc. 2026)."""
+    return render_template("main/aide.html", guides=guides_pour(current_user))
 
 
 @main_bp.route("/guide/<cle>")

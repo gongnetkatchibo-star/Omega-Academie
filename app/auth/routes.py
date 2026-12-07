@@ -27,7 +27,22 @@ def _ecoles_ouvertes():
 
 ROLES_INSCRIPTION = ["parent", "enseignant", "personnel"]
 
-DUREE_VALIDITE_TOKEN = 1800  # 30 minutes
+DUREE_VALIDITE_TOKEN = 900  # 15 minutes
+
+# Empreinte d'un mot de passe que personne ne connaît : vérifiée quand
+# l'identifiant saisi n'existe pas, pour que la réponse prenne le même
+# temps qu'avec un vrai compte (on ne devine pas quels comptes existent).
+_EMPREINTE_FACTICE = None
+
+
+def _verification_factice(mot_de_passe):
+    global _EMPREINTE_FACTICE
+    import secrets
+    from werkzeug.security import check_password_hash, generate_password_hash
+
+    if _EMPREINTE_FACTICE is None:
+        _EMPREINTE_FACTICE = generate_password_hash(secrets.token_urlsafe(24))
+    check_password_hash(_EMPREINTE_FACTICE, mot_de_passe)
 
 
 def _serializer():
@@ -74,7 +89,7 @@ def _envoyer_email_reset(user, lien_reset):
     corps = (
         f"Bonjour {user.nom_complet},\n\n"
         f"Voici le lien pour choisir un nouveau mot de passe "
-        f"(valable 30 minutes) :\n{lien_reset}\n\n"
+        f"(valable 15 minutes) :\n{lien_reset}\n\n"
         f"Si vous n'êtes pas à l'origine de cette demande, ignorez simplement ce message."
     )
     return envoyer_email([user.email], f"Réinitialisation de votre mot de passe — {_nom_ecole(user)}", corps, nom_expediteur=_nom_ecole(user))
@@ -89,7 +104,7 @@ def _envoyer_email_reset_multi(destinataires, user, lien_reset):
         f"Une demande de réinitialisation de mot de passe a été faite pour "
         f"le compte de {user.nom_complet}.\n\n"
         f"Voici le lien pour choisir un nouveau mot de passe "
-        f"(valable 30 minutes) :\n{lien_reset}\n\n"
+        f"(valable 15 minutes) :\n{lien_reset}\n\n"
         f"Si vous n'êtes pas à l'origine de cette demande, ignorez simplement ce message."
     )
     return envoyer_email(destinataires, f"Réinitialisation de mot de passe — {_nom_ecole(user)}", corps, nom_expediteur=_nom_ecole(user))
@@ -309,6 +324,10 @@ def connexion():
             flash(f"Trop de tentatives : ce compte est bloqué encore {minutes} minute(s).", "error")
             return render_template("auth/connexion.html")
 
+        from app.services.journal import adresse_ip, journaliser_securite, surveiller_echecs_de_connexion
+
+        if user is None:
+            _verification_factice(mot_de_passe)
         if user is None or not user.verifier_mot_de_passe(mot_de_passe):
             if user is not None:
                 user.echecs_connexion = (user.echecs_connexion or 0) + 1
@@ -318,9 +337,16 @@ def connexion():
                     from app.models.journal import JournalAction
                     db.session.add(JournalAction(
                         ecole_id=user.ecole_id, action="compte_bloque", cible_type="User", cible_id=user.id,
-                        details=f"{user.email} — mots de passe faux répétés",
+                        details=f"{user.email} — mots de passe faux répétés", adresse_ip=adresse_ip(),
                     ))
                 db.session.commit()
+            # L'identifiant saisi est gardé (jamais le mot de passe) : on
+            # retrouve ainsi quel compte était visé, et d'où.
+            journaliser_securite(
+                "connexion_echouee", f"identifiant : {identifiant[:120]}", utilisateur=user,
+                cible_type="User" if user is not None else None, cible_id=user.id if user is not None else None,
+            )
+            surveiller_echecs_de_connexion()
             flash("Identifiant ou mot de passe incorrect.", "error")
             return render_template("auth/connexion.html")
 
@@ -386,8 +412,20 @@ def appareil_de_confiance(user):
 
 
 def _ouvrir_session(user, destination=None, se_souvenir_appareil=False):
+    from app.services.journal import adresse_ip
+    from app.models.journal import JournalAction
+
+    # Rien de ce que contenait le cookie avant la connexion ne passe dans
+    # la session ouverte, sauf la langue et l'école de la page d'accueil.
+    gardes = {cle: session[cle] for cle in ("langue", "lang", "ecole_accueil") if cle in session}
+    session.clear()
+    session.update(gardes)
     login_user(user)
     user.derniere_connexion = maintenant()
+    db.session.add(JournalAction(
+        ecole_id=user.ecole_id, utilisateur_id=user.id, action="connexion_reussie",
+        cible_type="User", cible_id=user.id, adresse_ip=adresse_ip(),
+    ))
     db.session.commit()
     session.permanent = True  # déconnexion automatique après inactivité
     flash(f"Bienvenue, {user.nom_complet}.", "info")
@@ -610,6 +648,7 @@ def mot_de_passe_oublie():
 
 
 @auth_bp.route("/reinitialiser/<token>", methods=["GET", "POST"])
+@limiter.limit("10 per minute")
 def reinitialiser(token):
     if current_user.is_authenticated:
         return redirect(url_for("main.index"))
@@ -632,6 +671,12 @@ def reinitialiser(token):
 
         user.set_mot_de_passe(mot_de_passe)
         user.echecs_connexion, user.bloque_jusqua = 0, None
+        from app.services.journal import adresse_ip
+        from app.models.journal import JournalAction
+        db.session.add(JournalAction(
+            ecole_id=user.ecole_id, utilisateur_id=user.id, action="mot_de_passe_reinitialise",
+            cible_type="User", cible_id=user.id, adresse_ip=adresse_ip(),
+        ))
         db.session.commit()
         flash("Mot de passe réinitialisé. Tu peux te connecter.", "info")
         return redirect(url_for("auth.connexion"))
@@ -640,6 +685,7 @@ def reinitialiser(token):
 
 
 @auth_bp.route("/premiere-configuration", methods=["GET", "POST"])
+@limiter.limit("5 per minute", methods=["POST"])
 def premiere_configuration():
     """Créer le tout premier compte (développeur) directement depuis le
     web — sans terminal ni Shell, indisponible sur le plan gratuit Render

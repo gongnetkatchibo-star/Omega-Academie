@@ -46,8 +46,15 @@ def exporter():
 def construire_archive():
     """Archive de sauvegarde de l'école courante : (contenu, nom de
     fichier). Utilisée par le téléchargement manuel et par la sauvegarde
-    planifiée (flask sauvegarder-ecoles)."""
-    tampon = io.BytesIO()
+    planifiée (flask sauvegarder-ecoles).
+
+    Le contenu rendu est un fichier temporaire, pas un bloc en mémoire :
+    au-delà de 32 Mo l'archive s'écrit sur le disque, et les données sont
+    lues par petits lots. Le lire avec .read() ou le copier avec
+    shutil.copyfileobj (il n'a pas de .getvalue())."""
+    import tempfile
+
+    tampon = tempfile.SpooledTemporaryFile(max_size=32 * 1024 * 1024)
     with zipfile.ZipFile(tampon, "w", zipfile.ZIP_DEFLATED) as archive:
         for modele in _modeles_a_exporter():
             colonnes = [
@@ -65,12 +72,12 @@ def construire_archive():
             archive.writestr(f"{modele.__tablename__}.csv", sortie.getvalue())
 
         from app.services.tenant import ecole_courante
-        from app.services.sauvegarde import exporter_ecole, NOM_FICHIER_DONNEES
-        import json
+        from app.services.sauvegarde import ecrire_donnees, NOM_FICHIER_DONNEES
         ecole = ecole_courante()
         if ecole is not None:
             # Fichier complet, celui que la restauration relit.
-            archive.writestr(NOM_FICHIER_DONNEES, json.dumps(exporter_ecole(ecole), ensure_ascii=False))
+            with archive.open(NOM_FICHIER_DONNEES, "w", force_zip64=True) as sortie:
+                ecrire_donnees(ecole, sortie)
 
     tampon.seek(0)
     from app.utils import nom_fichier_sur

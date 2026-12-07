@@ -29,7 +29,7 @@
             <td>{{ f.montant|fcfa }}</td>
             <td>{{ f.date_echeance.strftime("%d/%m/%Y") }}</td>
             <td class="{{ 'solde-ok' if f.statut == 'payee' else ('solde-du' if f.statut == 'emise' else '') }}">{{ _(f.libelle_statut) }}</td>
-            <td><a href="{{ url_for('gouvernance.facture_pdf', facture_id=f.id) }}">{{ _("Télécharger") }}</a></td>
+            <td><a href="{{ url_for('gouvernance.facture_pdf', facture_id=f.id) }}" target="_blank" rel="noopener">{{ _("Ouvrir") }}</a></td>
           </tr>
         {% endfor %}
       </tbody>

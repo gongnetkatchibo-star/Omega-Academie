@@ -15,6 +15,7 @@
   {% endwith %}
 
   {% set gestion = acces("secretaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general") %}
+  {% set peut_modifier = acces("secretaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general", module="eleves") %}
   {% if gestion %}
     <div class="barre-actions">
       <a class="bouton bouton-plein" href="{{ url_for('eleves.nouveau') }}">{{ icone("plus") }} {{ _("Inscrire un élève") }}</a>
@@ -25,6 +26,13 @@
       <a class="bouton" href="{{ url_for('eleves.anciens') }}">{{ icone("dossier") }} {{ _("Anciens élèves") }}</a>
     </div>
   {% endif %}
+
+  <dl class="stat-chiffres" aria-label="{{ _('Chiffres clés') }}">
+    <div class="stat-chiffre-principal"><dt>{{ _("Effectif total") }}</dt><dd>{{ effectifs.total }}</dd></div>
+    <div><dt><i class="ton-garcons"></i>{{ _("Garçons") }}</dt><dd>{{ effectifs.garcons }}</dd></div>
+    <div><dt><i class="ton-filles"></i>{{ _("Filles") }}</dt><dd>{{ effectifs.filles }}</dd></div>
+    {% if classes and not classe_id %}<div><dt>{{ _("Classes") }}</dt><dd>{{ classes|length }}</dd></div>{% endif %}
+  </dl>
 
   <form method="get" class="barre-recherche barre-recherche-large" role="search">
     <input type="search" name="q" value="{{ terme }}" placeholder="{{ _("Nom ou matricule") }}" aria-label="{{ _("Nom ou matricule") }}">
@@ -48,13 +56,13 @@
             {{ _("Exporter") }} {% if classe_id %}{{ _("cette classe") }}{% else %}{{ _("toutes les classes") }}{% endif %} :
             <a href="{{ url_for('eleves.export', fmt='csv', classe_id=classe_id) }}">CSV</a>
             <a href="{{ url_for('eleves.export', fmt='xlsx', classe_id=classe_id) }}">Excel</a>
-            <a href="{{ url_for('eleves.export', fmt='pdf', classe_id=classe_id) }}">PDF</a>
+            <a href="{{ url_for('eleves.export', fmt='pdf', classe_id=classe_id) }}" target="_blank" rel="noopener">PDF</a>
           </span>
         {% endif %}
       </div>
       <div class="defile-horizontal">
         <table class="tableau-compact">
-          <thead><tr><th>{{ _("Élève") }}</th><th>{{ _("Matricule") }}</th><th>{{ _("Classe") }}</th><th>{{ _("Sexe") }}</th><th>{{ _("Dossier") }}</th></tr></thead>
+          <thead><tr><th>{{ _("Élève") }}</th><th>{{ _("Matricule") }}</th><th>{{ _("Classe") }}</th><th>{{ _("Sexe") }}</th><th>{{ _("Dossier") }}</th>{% if peut_modifier %}<th></th>{% endif %}</tr></thead>
           <tbody>
             {% for e in page %}
               <tr>
@@ -70,6 +78,7 @@
                 <td>{{ e.classe.nom }}</td>
                 <td>{{ _(e.sexe|genre_libelle) }}</td>
                 <td>{% if e.statut_dossier == "complet" %}<span class="badge badge-ok">{{ _("Complet") }}</span>{% else %}<span class="badge badge-attention">{{ _("Incomplet") }}</span>{% endif %}</td>
+                {% if peut_modifier %}<td><a class="lien-action" href="{{ url_for('eleves.modifier', eleve_id=e.id) }}">{{ icone("crayon") }} {{ _("Modifier") }}</a></td>{% endif %}
               </tr>
             {% endfor %}
           </tbody>

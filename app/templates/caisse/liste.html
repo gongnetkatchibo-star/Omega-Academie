@@ -50,7 +50,8 @@
 
   {% if lignes %}
     <div class="defile-horizontal">
-    <table class="table">
+    <div class="defile-horizontal">
+    <table class="table table-large">
       <thead>
         <tr>
           <th>{{ _("Date") }}</th><th>{{ _("Type") }}</th><th>{{ _("Référence") }}</th><th>{{ _("Libellé") }}</th><th>{{ _("Élève") }}</th>
@@ -63,7 +64,7 @@
             <td class="sans-coupure">{{ l.mouvement.date.strftime("%d/%m/%Y") }}</td>
             <td>{{ _(l.mouvement.type) }} {% if l.mouvement.automatique %}<span class="badge-retard">{{ _("auto") }}</span>{% endif %}</td>
             <td>{{ l.mouvement.reference or "—" }}</td>
-            <td>{{ l.mouvement.libelle }}</td>
+            <td class="cellule-libre">{{ l.mouvement.libelle }}</td>
             <td>
               {% if l.mouvement.eleve %}
                 <a href="{{ url_for('eleves.detail', eleve_id=l.mouvement.eleve.id) }}">{{ l.mouvement.eleve.nom_complet }}</a>
@@ -74,7 +75,7 @@
             <td class="{% if l.solde < 0 %}solde-du{% else %}solde-ok{% endif %} sans-coupure">{{ l.solde|fcfa(False) }}</td>
             <td>{{ l.mouvement.responsable.nom_complet if l.mouvement.responsable else "—" }}</td>
             <td>
-              <a href="{{ url_for('caisse.recu_pdf', mouvement_id=l.mouvement.id) }}">{{ _("Reçu PDF") }}</a>
+              <a href="{{ url_for('caisse.recu_pdf', mouvement_id=l.mouvement.id) }}" target="_blank" rel="noopener">{{ _("Reçu PDF") }}</a>
               {% if not l.mouvement.automatique %}
                 · <a href="{{ url_for('caisse.modifier', mouvement_id=l.mouvement.id) }}">{{ _("Corriger") }}</a>
                 {% if acces("fondateur", "administrateur_general") %}
@@ -89,6 +90,7 @@
         {% endfor %}
       </tbody>
     </table>
+    </div>
     </div>
     {{ pagination(page) }}
   {% else %}

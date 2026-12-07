@@ -8,11 +8,11 @@
   {% endwith %}
 
   {% if lien_pdf %}
-    <p class="lien-secondaire"><a href="{{ lien_pdf }}">{{ icone("telecharger") }} {{ _("Télécharger en PDF") }}</a></p>
+    <p class="lien-secondaire"><a href="{{ lien_pdf }}" target="_blank" rel="noopener">{{ icone("oeil") }} {{ _("Ouvrir en PDF") }}</a></p>
   {% elif vue_enseignant %}
-    <p class="lien-secondaire"><a href="{{ url_for('emploi_du_temps.moi_classe_pdf', classe_id=classe.id) }}">{{ icone("telecharger") }} {{ _("Télécharger en PDF") }}</a></p>
+    <p class="lien-secondaire"><a href="{{ url_for('emploi_du_temps.moi_classe_pdf', classe_id=classe.id) }}" target="_blank" rel="noopener">{{ icone("oeil") }} {{ _("Ouvrir en PDF") }}</a></p>
   {% else %}
-    <p class="lien-secondaire"><a href="{{ url_for('emploi_du_temps.classe_pdf', classe_id=classe.id) }}">{{ icone("telecharger") }} {{ _("Télécharger en PDF") }}</a></p>
+    <p class="lien-secondaire"><a href="{{ url_for('emploi_du_temps.classe_pdf', classe_id=classe.id) }}" target="_blank" rel="noopener">{{ icone("oeil") }} {{ _("Ouvrir en PDF") }}</a></p>
   {% endif %}
 
   {% set peut_modifier = acces("directeur_primaire", "directeur_college", "fondateur", "administrateur_general", "responsable_pedagogique", module="emploi_du_temps") and not vue_enseignant and not lecture_seule %}

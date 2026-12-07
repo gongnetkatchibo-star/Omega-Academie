@@ -1,0 +1,68 @@
+{# Graphiques du tableau de bord. À chaque type de variable son graphique :
+   qualitative à peu de modalités → secteurs ; quantitative continue →
+   histogramme (barres collées) ; modalités nombreuses ou plusieurs
+   montants à comparer → barres séparées. La géométrie vient de
+   services/graphiques.py ; chaque graphique garde sa légende chiffrée. #}
+
+{% macro secteurs(donnees, description, montants=False) %}
+  {% if donnees.total %}
+    <div class="stat-secteurs">
+      <svg viewBox="-104 -104 208 208" role="img" aria-label="{{ description }}">
+        {% for l in donnees.lignes if l.trace %}
+          <path class="ton-{{ l.ton }}" d="{{ l.trace }}"><title>{{ _(l.libelle) }} : {{ l.valeur|fcfa if montants else l.valeur }} ({{ l.pourcent }} %)</title></path>
+        {% endfor %}
+        {% for l in donnees.lignes if l.etiquette %}
+          <text class="sur-{{ l.ton }}" x="{{ l.etiquette[0] }}" y="{{ l.etiquette[1] }}" text-anchor="middle" dominant-baseline="central">{{ l.pourcent|round|int }} %</text>
+        {% endfor %}
+      </svg>
+      <ul class="stat-legende">
+        {% for l in donnees.lignes if l.valeur or l.ton != "neutre" %}
+          <li><i class="ton-{{ l.ton }}"></i><span>{{ _(l.libelle) }}</span><strong>{{ l.valeur|fcfa if montants else l.valeur }}</strong><small>{{ l.pourcent }} %</small></li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% else %}
+    <p class="tdb-vide">{{ _("Rien à représenter pour cette sélection.") }}</p>
+  {% endif %}
+{% endmacro %}
+
+{% macro histogramme(h, description, titre_axe) %}
+  <svg class="stat-graphique" viewBox="0 0 {{ h.largeur }} {{ h.hauteur }}" role="img" aria-label="{{ description }}">
+    {% for l in h.lignes %}
+      <line class="grille" x1="{{ h.gauche }}" x2="{{ h.droite }}" y1="{{ l.y }}" y2="{{ l.y }}"></line>
+      <text class="axe" x="{{ h.gauche - 6 }}" y="{{ l.y }}" text-anchor="end" dominant-baseline="central">{{ l.valeur }}</text>
+    {% endfor %}
+    {% for b in h.barres %}
+      <rect class="{{ 'ton-sous-seuil' if b.sous_le_seuil else 'ton-garcons' }}" x="{{ b.x + 0.5 }}" y="{{ b.y }}" width="{{ b.largeur - 1 }}" height="{{ b.hauteur }}"><title>{{ b.intervalle }} : {{ b.effectif }} {{ _("élève(s)") }}</title></rect>
+      {% if b.effectif %}<text class="valeur" x="{{ b.x + b.largeur / 2 }}" y="{{ b.y - 5 }}" text-anchor="middle">{{ b.effectif }}</text>{% endif %}
+    {% endfor %}
+    <line class="base" x1="{{ h.gauche }}" x2="{{ h.droite }}" y1="{{ h.base }}" y2="{{ h.base }}"></line>
+    {% for m in h.marques %}
+      <text class="axe" x="{{ m.x }}" y="{{ h.base + 14 }}" text-anchor="middle">{{ m.valeur }}</text>
+    {% endfor %}
+    {% if h.seuil_x is not none %}
+      <line class="seuil" x1="{{ h.seuil_x }}" x2="{{ h.seuil_x }}" y1="8" y2="{{ h.base }}"><title>{{ _("Moyenne requise") }} : {{ h.seuil }}</title></line>
+    {% endif %}
+    <text class="axe" x="{{ (h.gauche + h.droite) / 2 }}" y="{{ h.hauteur - 2 }}" text-anchor="middle">{{ titre_axe }}</text>
+  </svg>
+{% endmacro %}
+
+{% macro colonnes(c, description) %}
+  <svg class="stat-graphique" viewBox="0 0 {{ c.largeur }} {{ c.hauteur }}" role="img" aria-label="{{ description }}">
+    {% for l in c.lignes %}
+      <line class="grille" x1="{{ c.gauche }}" x2="{{ c.droite }}" y1="{{ l.y }}" y2="{{ l.y }}"></line>
+      <text class="axe" x="{{ c.gauche - 6 }}" y="{{ l.y }}" text-anchor="end" dominant-baseline="central">{{ l.libelle }}</text>
+    {% endfor %}
+    {% for bloc in c.blocs %}
+      {% for b in bloc.barres %}
+        <rect class="ton-{{ b.ton }}" x="{{ b.x }}" y="{{ b.y }}" width="{{ b.largeur }}" height="{{ b.hauteur }}" rx="3"><title>{{ _(bloc.libelle) }} — {{ _(b.serie) }} : {{ b.valeur|fcfa }}</title></rect>
+        <text class="valeur" x="{{ b.x + b.largeur / 2 }}" y="{{ b.y - 5 }}" text-anchor="middle">{{ b.court }}</text>
+      {% endfor %}
+      <text class="axe axe-nom" x="{{ bloc.centre }}" y="{{ c.base + 16 }}" text-anchor="middle">{{ _(bloc.libelle) }}</text>
+    {% endfor %}
+    <line class="base" x1="{{ c.gauche }}" x2="{{ c.droite }}" y1="{{ c.base }}" y2="{{ c.base }}"></line>
+  </svg>
+  <div class="stat-cles">
+    {% for s in c.series %}<span><i class="ton-{{ s.ton }}"></i>{{ _(s.libelle) }}</span>{% endfor %}
+  </div>
+{% endmacro %}

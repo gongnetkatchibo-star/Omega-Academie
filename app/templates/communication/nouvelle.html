@@ -27,9 +27,16 @@
         </select>
       </label>
       {% if current_user.role == "enseignant" %}<p class="lien-secondaire">{{ _("Pour les parents et les élèves, choisis l'une de tes classes.") }}</p>{% endif %}
-      <label>{{ _("Pièce jointe") }}
-        <input type="file" name="fichier" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv,.jpg,.jpeg,.png,.gif,.webp">
-      </label>
+    {% endif %}
+    {# Les types d'image sont nommés (image/jpeg…) en plus des extensions :
+       sur téléphone, c'est ce qui fait proposer la galerie et l'appareil photo. #}
+    <label>{{ _("Pièce jointe (document ou image)") }}
+      <input type="file" name="fichier" accept="image/jpeg,image/png,image/gif,image/webp,.jpg,.jpeg,.png,.gif,.webp,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv">
+    </label>
+    <p class="lien-secondaire">{{ _("PDF, Word, Excel, PowerPoint, texte, ou image (JPG, PNG, GIF, WebP). Une image s'affiche dans l'annonce ; un PDF s'ouvre directement à l'écran.") }}</p>
+    {% if annonce and annonce.nom_fichier %}
+      <p class="lien-secondaire">{{ _("Pièce jointe actuelle :") }} <strong>{{ annonce.nom_fichier }}</strong>. {{ _("Choisir un autre fichier la remplace.") }}</p>
+      <label class="ligne-case"><input type="checkbox" name="retirer_fichier"> {{ _("Retirer la pièce jointe") }}</label>
     {% endif %}
     <button type="submit">{{ _("Enregistrer") if annonce else _("Publier") }}</button>
   </form>

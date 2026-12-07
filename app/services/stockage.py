@@ -51,6 +51,7 @@ CATEGORIES = {
     "eleves": "Photos des élèves",
     "ressources": "Bibliothèque numérique",
     "annonces": "Pièces jointes des annonces",
+    "livres": "Couvertures des livres",
 }
 
 

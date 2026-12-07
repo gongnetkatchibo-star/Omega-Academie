@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ _("Nouveau mouvement de caisse") }}{% endblock %}
 {% block content %}
+  {{ fil_ariane(("Caisse", url_for('caisse.liste')), ("Nouveau mouvement de caisse", None)) }}
   <h1>{{ _("Nouveau mouvement de caisse") }}</h1>
 
   {% with messages = get_flashed_messages(with_categories=true) %}

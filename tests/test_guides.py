@@ -1,4 +1,4 @@
-"""Tableau de bord : carte de l'école et cartes des guides d'utilisation."""
+"""Tableau de bord (carte de l'école) et page « Aide », qui regroupe les guides."""
 
 import pytest
 
@@ -15,18 +15,21 @@ def test_tableau_de_bord_presente_la_plateforme_et_les_guides(client, creer_util
     page = _page(client)
     assert "accueil-carte-ecole" in page and "École Test" in page
     assert "Toute la gestion de l&#39;école au même endroit" in page
-    assert "Guides d'utilisation" in page
+    # Les guides ne sont plus sur le tableau de bord : un lien mène à la page « Aide ».
+    assert 'href="/aide"' in page and 'href="/guide/' not in page
+    assert 'href="/guide/mes_enfants"' in _page(client, "/aide")
 
 
-def test_la_direction_garde_les_guides_sous_ses_chiffres(client, creer_utilisateur):
+def test_la_direction_trouve_ses_guides_dans_l_aide(client, creer_utilisateur):
     creer_utilisateur("Fond", "f@t.com", "fondateur")
     connecter(client, "f@t.com")
     page = _page(client)
     assert "Bonjour, Fond" in page and "accueil-carte-ecole" not in page
-    assert "Guides d'utilisation" in page
+    assert 'href="/guide/' not in page
+    page = _page(client, "/aide")
     for cle in ("classes", "eleves", "tests_niveau", "scolarite", "caisse", "salaires", "etablissement"):
         assert f'href="/guide/{cle}"' in page
-    # Seulement l'aperçu sur le tableau de bord, pas le guide lui-même.
+    # Seulement l'aperçu sur la page d'aide, pas le guide lui-même.
     assert "Primaire : sur 10" not in page
 
 
@@ -40,7 +43,7 @@ def test_la_direction_garde_les_guides_sous_ses_chiffres(client, creer_utilisate
 def test_chaque_espace_ne_voit_que_ses_guides(client, creer_utilisateur, role, visibles, caches):
     creer_utilisateur("Compte", "c@t.com", role)
     connecter(client, "c@t.com")
-    page = _page(client)
+    page = _page(client, "/aide")
     for cle in visibles:
         assert f'href="/guide/{cle}"' in page, cle
         assert client.get(f"/guide/{cle}").status_code == 200, cle
@@ -60,6 +63,7 @@ def test_guide_ouvert_au_clic(client, creer_utilisateur):
 
 def test_guides_reserves_aux_comptes_connectes(client):
     assert client.get("/guide/classes").status_code in (302, 401)
+    assert client.get("/aide").status_code in (302, 401)
 
 
 def test_tous_les_guides_pointent_vers_un_ecran_existant(app):

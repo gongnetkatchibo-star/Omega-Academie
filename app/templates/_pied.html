@@ -1,0 +1,7 @@
+{# Pied de page commun (déc. 2026) : droits d'auteur et lien « À propos »,
+   sur les pages publiques comme dans l'espace connecté. #}
+<footer class="pied-site">
+  <span>© {{ annee_droits_d_auteur() }} {{ nom_plateforme() }}. {{ _("Tous droits réservés.") }}</span>
+  {% if current_user.is_authenticated %}<a href="{{ url_for('main.aide') }}">{{ _("Aide") }}</a>{% endif %}
+  <a href="{{ url_for('main.a_propos') }}">{{ _("À propos") }}</a>
+</footer>

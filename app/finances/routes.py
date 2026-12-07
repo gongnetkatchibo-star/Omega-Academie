@@ -202,7 +202,12 @@ def detail(eleve_id):
         if not montant or mode not in MODES_PAIEMENT or choix is None or annee not in annees_permises:
             erreur = "Merci de saisir un montant valide (sans centimes), un mode de paiement et une échéance."
         else:
-            erreur = periode_close(aujourd_hui()) or controler_montant(eleve, choix[0], choix[1], montant, annee)
+            from app.services.paiements import verrouiller_dossier, doublon_recent
+            verrouiller_dossier(eleve)
+            erreur = (
+                periode_close(aujourd_hui()) or controler_montant(eleve, choix[0], choix[1], montant, annee)
+                or doublon_recent(eleve, choix[0], choix[1], montant, mode, current_user, annee)
+            )
         if erreur:
             flash(erreur, "error")
         else:
@@ -251,6 +256,8 @@ def modifier_paiement(paiement_id):
         if not montant or mode not in MODES_PAIEMENT or choix is None:
             erreur = "Merci de saisir un montant valide (sans centimes), un mode de paiement et une échéance."
         else:
+            from app.services.paiements import verrouiller_dossier
+            verrouiller_dossier(eleve)
             erreur = periode_close(paiement.date_paiement.date()) or controler_montant(
                 eleve, choix[0], choix[1], montant, paiement.annee_scolaire, sauf_paiement=paiement)
         if erreur:

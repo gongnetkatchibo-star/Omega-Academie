@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ _("À propos") }} — {{ nom_plateforme() }}{% endblock %}
+{% block content %}
+  <article class="a-propos">
+    <h1>{{ _("À propos de") }} {{ nom_plateforme() }}</h1>
+    <p class="a-propos-chapeau">{{ _(description) }}</p>
+
+    <h2>{{ _("Notre mission") }}</h2>
+    <p>{{ _("Donner à chaque école un outil simple pour suivre ses élèves, ses notes et ses finances, et pour rester en lien avec les familles, même avec une connexion faible et depuis un téléphone.") }}</p>
+
+    <h2>{{ _("Ce que fait la plateforme") }}</h2>
+    <ul>
+      <li>{{ _("Inscriptions, classes, dossiers et documents officiels des élèves.") }}</li>
+      <li>{{ _("Notes, bulletins, emplois du temps, absences et cahier de textes.") }}</li>
+      <li>{{ _("Scolarité, caisse, reçus et salaires, en francs CFA.") }}</li>
+      <li>{{ _("Annonces, messages et relances vers les parents.") }}</li>
+      <li>{{ _("Bibliothèque numérique et prêt de livres.") }}</li>
+    </ul>
+
+    <h2>{{ _("Nos engagements") }}</h2>
+    <ul>
+      <li>{{ _("Les données de chaque école sont séparées de celles des autres écoles.") }}</li>
+      <li>{{ _("Chaque compte ne voit que ce que son rôle lui permet de voir.") }}</li>
+      <li>{{ _("Les documents officiels portent un code qui permet d'en vérifier l'authenticité.") }}</li>
+      <li>{{ _("L'interface existe en français et en arabe.") }}</li>
+    </ul>
+
+    <h2>{{ _("Droits d'auteur") }}</h2>
+    <p>© {{ annee_droits_d_auteur() }} {{ nom_plateforme() }}. {{ _("Tous droits réservés.") }}
+      {{ _("Le nom, le logo et le logiciel ne peuvent pas être copiés ni réutilisés sans autorisation écrite.") }}</p>
+
+    {% if email_contact %}
+      <h2>{{ _("Nous contacter") }}</h2>
+      <p><a href="mailto:{{ email_contact }}">{{ email_contact }}</a></p>
+    {% endif %}
+
+    <p class="lien-secondaire">
+      <a href="{{ url_for('main.index') }}">{{ _("← Retour à l'accueil") }}</a>
+      · <a href="{{ url_for('main.verifier_formulaire') }}">{{ _("Vérifier un document") }}</a>
+    </p>
+  </article>
+{% endblock %}

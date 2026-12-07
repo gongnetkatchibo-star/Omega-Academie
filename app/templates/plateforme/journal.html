@@ -11,7 +11,7 @@
   </form>
   {% if entrees %}
     <table class="table">
-      <thead><tr><th>{{ _("Date") }}</th><th>{{ _("École") }}</th><th>{{ _("Utilisateur") }}</th><th>{{ _("Action") }}</th><th>{{ _("Détails") }}</th></tr></thead>
+      <thead><tr><th>{{ _("Date") }}</th><th>{{ _("École") }}</th><th>{{ _("Utilisateur") }}</th><th>{{ _("Action") }}</th><th>{{ _("Détails") }}</th><th>{{ _("Adresse IP") }}</th></tr></thead>
       <tbody>
         {% for j in entrees %}
           <tr>
@@ -20,6 +20,7 @@
             <td>{{ j.utilisateur.nom_complet if j.utilisateur else "—" }}</td>
             <td>{{ j.action }}</td>
             <td>{{ j.details or "" }}</td>
+            <td>{{ j.adresse_ip or "—" }}</td>
           </tr>
         {% endfor %}
       </tbody>

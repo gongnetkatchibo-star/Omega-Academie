@@ -181,6 +181,62 @@ def _archive_modifiee(archive, modifier):
     return tampon.getvalue()
 
 
+def test_sauvegarde_ecrite_par_morceaux_reste_signee_et_complete(client, db, creer_utilisateur, creer_classe, creer_eleve):
+    """L'archive téléchargée est écrite ligne par ligne : elle doit porter
+    la même signature et le même contenu que l'export fait d'un seul bloc."""
+    from app.models.ecole import Ecole
+    from app.services.sauvegarde import exporter_ecole, signature_valide
+
+    creer_utilisateur("Dev", "dev@t.com", "developpeur")
+    _peupler(db, creer_utilisateur, creer_classe, creer_eleve)
+    archive = _sauvegarder(client)
+    with zipfile.ZipFile(io.BytesIO(archive)) as z:
+        donnees = json.loads(z.read("donnees.json"))
+    assert signature_valide(donnees) is True
+
+    db.session.remove()
+    g.ecole_id = 1
+    d_un_bloc = json.loads(json.dumps(exporter_ecole(db.session.get(Ecole, 1)), default=str))
+    # Le téléchargement lui-même s'inscrit au journal, après l'archive.
+    assert d_un_bloc["tables"].pop("journal_actions")[-1]["action"] == "sauvegarde_exportee"
+    donnees["tables"].pop("journal_actions")
+    assert donnees["tables"] == d_un_bloc["tables"]
+    assert donnees["ecole"] == d_un_bloc["ecole"] and donnees["permissions"] == d_un_bloc["permissions"]
+
+
+def test_archive_sans_signature_refusee_sauf_accord_explicite(client, db, creer_utilisateur, creer_classe, creer_eleve):
+    from app.models.eleve import Eleve
+
+    creer_utilisateur("Dev", "dev@t.com", "developpeur")
+    _peupler(db, creer_utilisateur, creer_classe, creer_eleve)
+    archive = _sauvegarder(client)
+    sans_signature = _archive_modifiee(archive, lambda donnees: donnees.pop("signature"))
+
+    db.session.remove()
+    g.ecole_id = 1
+    Eleve.query.one().nom_complet = "ABÎMÉ"
+    db.session.commit()
+    db.session.remove()
+    g.pop("_login_user", None)
+
+    r = client.post("/plateforme/1/restaurer", data={"confirmation": "ET", "archive": (io.BytesIO(sans_signature), "s.zip")},
+                    content_type="multipart/form-data", follow_redirects=True)
+    assert "ne porte pas de signature" in r.get_data(as_text=True)
+    db.session.remove()
+    g.ecole_id = 1
+    assert Eleve.query.one().nom_complet == "ABÎMÉ"  # rien n'a été restauré
+    db.session.remove()
+    g.pop("_login_user", None)
+
+    r = client.post("/plateforme/1/restaurer", data={"confirmation": "ET", "ignorer_signature": "on",
+                                                     "archive": (io.BytesIO(sans_signature), "s.zip")},
+                    content_type="multipart/form-data", follow_redirects=True)
+    assert "restauré" in r.get_data(as_text=True)
+    db.session.remove()
+    g.ecole_id = 1
+    assert Eleve.query.one().nom_complet == "Awa Sauvée"
+
+
 def test_archive_retouchee_ou_d_une_autre_ecole_refusee(client, db, creer_utilisateur, creer_classe, creer_eleve):
     from app.models.ecole import Ecole
     from app.models.user import User

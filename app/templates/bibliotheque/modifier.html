@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Modifier —") }} {{ ressource.titre }}{% endblock %}
+{% block content %}
+  {{ fil_ariane(("Bibliothèque", url_for('bibliotheque.liste')), (ressource.titre, None)) }}
+  <h1>{{ _("Modifier la ressource") }}</h1>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<ul class="flashes">{% for category, message in messages %}<li class="flash-{{ category }}">{{ _(message) }}</li>{% endfor %}</ul>{% endif %}
+  {% endwith %}
+  <form method="post" enctype="multipart/form-data" class="formulaire-etroit">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>{{ _("Titre") }}
+      <input type="text" name="titre" maxlength="150" value="{{ request.form.get('titre', ressource.titre) }}" required>
+    </label>
+    <label>{{ _("Type") }}
+      {% set type_choisi = request.form.get('type', ressource.type) %}
+      <select name="type" required>
+        {% for t in types %}<option value="{{ t }}" {% if t == type_choisi %}selected{% endif %}>{{ _(libelles_type[t]) }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>{{ _("Matière") }}
+      <input type="text" name="matiere" maxlength="80" value="{{ request.form.get('matiere', ressource.matiere or '') }}">
+    </label>
+    <label>{{ _("Description") }}
+      <input type="text" name="description" maxlength="1000" value="{{ request.form.get('description', ressource.description or '') }}">
+    </label>
+    <label>{{ _("Visible par") }}
+      {% set public_choisi = request.form.get('public', ressource.public) %}
+      <select name="public">{% for cle, libelle in publics.items() %}<option value="{{ cle }}" {% if cle == public_choisi %}selected{% endif %}>{{ _(libelle) }}</option>{% endfor %}</select>
+    </label>
+
+    <h2>{{ _("Page de couverture") }}</h2>
+    <div class="couverture couverture-{{ ressource.type }} couverture-apercu">
+      <span class="couverture-defaut" aria-hidden="true">
+        <span class="couverture-defaut-type">{{ _(libelles_type.get(ressource.type, ressource.type)) }}</span>
+        <span class="couverture-defaut-titre">{{ ressource.titre }}</span>
+      </span>
+      {% if ressource.a_une_couverture %}
+        <img src="{{ url_for('bibliotheque.couverture', ressource_id=ressource.id) }}" alt="" onerror="this.remove()">
+      {% endif %}
+    </div>
+    <label>{{ _("Choisir une autre image") }}
+      <input type="file" name="couverture" accept="image/png,image/jpeg,image/webp">
+    </label>
+    <label class="ligne-case"><input type="checkbox" name="refaire_couverture"> {{ _("Reprendre la première page du document") }}</label>
+    <label class="ligne-case"><input type="checkbox" name="retirer_couverture"> {{ _("Retirer l'image (couverture dessinée avec le titre)") }}</label>
+    <p class="lien-secondaire">{{ _("Le fichier lui-même ne change pas. Pour le remplacer, supprime la ressource puis ajoute-la de nouveau.") }}</p>
+
+    <div class="barre-actions">
+      <button type="submit" class="bouton bouton-plein">{{ _("Enregistrer") }}</button>
+      <a class="bouton" href="{{ url_for('bibliotheque.liste') }}">{{ _("Annuler") }}</a>
+    </div>
+  </form>
+{% endblock %}

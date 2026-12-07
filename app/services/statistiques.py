@@ -38,7 +38,32 @@ def stats_reussite(eleves, annee, resultats=None):
     }
 
 
-def tableau_par_sexe(eleves, annee):
+def stats_par_classe(eleves, annee, classes, classe_de, resultats=None):
+    """Une ligne par classe (dans l'ordre de `classes`) : effectif, filles,
+    garçons, nombre d'élèves notés et taux de réussite — le même calcul
+    que `stats_reussite`, fait une seule fois pour toute l'école."""
+    if resultats is None:
+        resultats = moyennes_et_reussites(eleves, annee)
+    par_classe = {}
+    for e in eleves:
+        classe = classe_de.get(e.id)
+        if classe is not None:
+            par_classe.setdefault(classe.id, []).append(e)
+    lignes = []
+    for classe in classes:
+        groupe = par_classe.get(classe.id, [])
+        s = stats_reussite(groupe, annee, resultats)
+        lignes.append({
+            "classe": classe, "effectif": len(groupe),
+            "filles": sum(1 for e in groupe if e.sexe == "F"),
+            "garcons": sum(1 for e in groupe if e.sexe == "M"),
+            "nb_avec_notes": s["nb_avec_notes"], "taux_reussite": s["taux_reussite"],
+            "moyenne_generale": s["moyenne_generale"],
+        })
+    return lignes
+
+
+def tableau_par_sexe(eleves, annee, resultats=None):
     """Tableau à double entrée (indicateur x sexe) : effectif, taux de
     réussite et taux d'échec, ventilés Garçons / Filles / Total —
     demandé par la direction pour chaque écran de statistiques."""
@@ -47,7 +72,8 @@ def tableau_par_sexe(eleves, annee):
         "Filles": [e for e in eleves if e.sexe == "F"],
         "Total": eleves,
     }
-    resultats = moyennes_et_reussites(eleves, annee)
+    if resultats is None:
+        resultats = moyennes_et_reussites(eleves, annee)
     resultat = {}
     for colonne, groupe in colonnes.items():
         s = stats_reussite(groupe, annee, resultats)

@@ -6,12 +6,14 @@
   <h1>{{ eleve.nom_complet }}</h1>
 
   {% if acces("secretaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general") %}
-    <p class="lien-secondaire">
-      <a href="{{ url_for('eleves.modifier', eleve_id=eleve.id) }}">{{ _("Modifier le dossier") }}</a> ·
-      <a href="{{ url_for('documents_officiels.certificat_scolarite', eleve_id=eleve.id) }}">{{ _("Certificat de scolarité (PDF)") }}</a> ·
-      <a href="{{ url_for('documents_officiels.attestation_frequentation', eleve_id=eleve.id) }}">{{ _("Attestation de fréquentation (PDF)") }}</a> ·
-      <a href="{{ url_for('documents_officiels.cartes', eleve_id=eleve.id) }}">{{ _("Carte d'élève (PDF)") }}</a>
-    </p>
+    <div class="barre-actions">
+      {% if acces("secretaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general", module="eleves") %}
+        <a class="bouton bouton-plein" href="{{ url_for('eleves.modifier', eleve_id=eleve.id) }}">{{ icone("crayon") }} {{ _("Modifier le dossier") }}</a>
+      {% endif %}
+      <a class="bouton" href="{{ url_for('documents_officiels.certificat_scolarite', eleve_id=eleve.id) }}">{{ icone("document") }} {{ _("Certificat de scolarité (PDF)") }}</a>
+      <a class="bouton" href="{{ url_for('documents_officiels.attestation_frequentation', eleve_id=eleve.id) }}">{{ icone("document") }} {{ _("Attestation de fréquentation (PDF)") }}</a>
+      <a class="bouton" href="{{ url_for('documents_officiels.cartes', eleve_id=eleve.id) }}">{{ icone("personne") }} {{ _("Carte d'élève (PDF)") }}</a>
+    </div>
   {% endif %}
 
   {% with messages = get_flashed_messages(with_categories=true) %}
@@ -51,12 +53,33 @@
     </div>
   {% endif %}
 
+  {% set vue_gestion = acces("secretaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general") %}
+  <dl class="stat-chiffres" aria-label="{{ _('Chiffres clés') }}">
+    <div class="stat-chiffre-principal"><dt>{{ _("Classe") }}</dt><dd>{{ eleve.classe.nom }}</dd></div>
+    <div><dt>{{ _("Matricule") }}</dt><dd class="stat-chiffre-texte">{{ eleve.matricule }}</dd></div>
+    <div><dt>{{ _("Genre") }}</dt><dd class="stat-chiffre-texte">{{ _(eleve.sexe|genre_libelle) }}</dd></div>
+    {% if vue_gestion %}
+      <div><dt>{{ _("Moyenne générale") }}</dt><dd>{% if moyenne is not none %}{{ moyenne }}<small>/ {{ 10 if eleve.classe.niveau <= 6 else 20 }}</small>{% else %}—{% endif %}</dd></div>
+      <div><dt>{{ _("Dossier") }}</dt><dd><span class="badge {{ 'badge-ok' if eleve.statut_dossier == 'complet' else 'badge-attention' }}">{{ _(eleve.statut_dossier) }}</span></dd></div>
+    {% endif %}
+  </dl>
+
+  <div class="barre-actions">
+    {% if acces("enseignant", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general", "responsable_pedagogique") %}
+      <a class="bouton" href="{{ url_for('notes.bulletin', eleve_id=eleve.id) }}">{{ icone("liste") }} {{ _("Voir le bulletin") }}</a>
+    {% endif %}
+    {% if acces("comptable", "fondateur", "administrateur_general") %}
+      <a class="bouton" href="{{ url_for('finances.detail', eleve_id=eleve.id) }}">{{ icone("portefeuille") }} {{ _("Finances") }}</a>
+    {% endif %}
+    <a class="bouton" href="{{ url_for('absences.historique', eleve_id=eleve.id) }}">{{ icone("calendrier") }} {{ _("Absences et discipline") }}</a>
+    <a class="bouton" href="{{ url_for('cahier_textes.eleve', eleve_id=eleve.id) }}">{{ icone("crayon") }} {{ _("Devoirs") }}</a>
+    <a class="bouton" href="{{ url_for('emploi_du_temps.eleve', eleve_id=eleve.id) }}">{{ icone("calendrier") }} {{ _("Emploi du temps") }}</a>
+  </div>
+
   <div class="fiche-eleve">
     {% if eleve.photo_mime %}<img class="photo-eleve" src="{{ url_for('eleves.photo', eleve_id=eleve.id) }}" alt="Photo de {{ eleve.nom_complet }}">{% endif %}
     <dl class="fiche-eleve-champs">
-      <dt>{{ _("Matricule") }}</dt><dd>{{ eleve.matricule }}</dd>
-      <dt>{{ _("Classe") }}</dt><dd>{{ eleve.classe.nom }} ({{ eleve.classe.annee_scolaire }})</dd>
-      <dt>{{ _("Genre") }}</dt><dd>{{ _(eleve.sexe|genre_libelle) }}</dd>
+      <dt>{{ _("Année scolaire") }}</dt><dd>{{ eleve.classe.annee_scolaire }}</dd>
       <dt>{{ _("Naissance") }}</dt><dd>{{ eleve.date_naissance.strftime("%d/%m/%Y") if eleve.date_naissance else "—" }}{% if eleve.lieu_naissance %} {{ _("à") }} {{ eleve.lieu_naissance }}{% endif %}</dd>
       {% if eleve.nationalite %}<dt>{{ _("Nationalité") }}</dt><dd>{{ eleve.nationalite }}</dd>{% endif %}
       {% if eleve.adresse %}<dt>{{ _("Adresse") }}</dt><dd>{{ eleve.adresse }}</dd>{% endif %}
@@ -129,18 +152,6 @@
       <p class="lien-secondaire">{{ _("Maximum de") }} {{ max_parents }} {{ _("parents atteint — retire un parent avant d'en ajouter un autre.") }}</p>
     {% endif %}
   {% endif %}
-
-  <p class="lien-secondaire">
-    {% if acces("enseignant", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general", "responsable_pedagogique") %}
-      <a href="{{ url_for('notes.bulletin', eleve_id=eleve.id) }}">{{ _("Voir le bulletin") }}</a>
-    {% endif %}
-    {% if acces("comptable", "fondateur", "administrateur_general") %}
-      · <a href="{{ url_for('finances.detail', eleve_id=eleve.id) }}">{{ _("Finances") }}</a>
-    {% endif %}
-    · <a href="{{ url_for('absences.historique', eleve_id=eleve.id) }}">{{ _("Absences et discipline") }}</a>
-    · <a href="{{ url_for('cahier_textes.eleve', eleve_id=eleve.id) }}">{{ _("Devoirs") }}</a>
-    · <a href="{{ url_for('emploi_du_temps.eleve', eleve_id=eleve.id) }}">{{ _("Emploi du temps") }}</a>
-  </p>
 
   {% if acces("secretaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general") %}
     <p>

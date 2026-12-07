@@ -1,0 +1,22 @@
+{# Pièce jointe d'une annonce : une image est montrée dans l'annonce, un
+   PDF s'ouvre dans le navigateur (nouvel onglet), tout autre document
+   est téléchargé. #}
+{% macro piece_jointe_annonce(a) %}
+  {% set lien = url_for('communication.telecharger', annonce_id=a.id) %}
+  {% set lien_telechargement = url_for('communication.telecharger', annonce_id=a.id, telecharger=1) %}
+  <div class="annonce-piece">
+    {% if est_image(a.nom_fichier) %}
+      <a href="{{ lien }}" target="_blank" rel="noopener" title="{{ _('Agrandir l\'image') }}">
+        <img class="annonce-image" src="{{ lien }}" alt="{{ _('Image jointe à l\'annonce') }}" loading="lazy">
+      </a>
+    {% endif %}
+    <span class="annonce-piece-liens">
+      {% if lisible_en_ligne(a.nom_fichier) %}
+        <a href="{{ lien }}" target="_blank" rel="noopener">{{ icone("oeil") }} {{ _("Ouvrir la pièce jointe") }}</a>
+        · <a href="{{ lien_telechargement }}">{{ icone("telecharger") }} {{ _("Télécharger") }}</a>
+      {% else %}
+        <a href="{{ lien }}">{{ icone("trombone") }} {{ _("Télécharger la pièce jointe") }}</a>
+      {% endif %}
+    </span>
+  </div>
+{% endmacro %}

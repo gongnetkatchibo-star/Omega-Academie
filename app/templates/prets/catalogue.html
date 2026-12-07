@@ -12,7 +12,7 @@
   </div>
   <details class="panneau">
     <summary><strong>{{ icone("plus") }} {{ _("Ajouter un livre") }}</strong></summary>
-    <form method="post" action="{{ url_for('prets.nouveau') }}">
+    <form method="post" action="{{ url_for('prets.nouveau') }}" enctype="multipart/form-data">
       {% set livre = none %}
       {% include "prets/_formulaire_livre.html" %}
       <button type="submit" class="bouton bouton-plein">{{ _("Ajouter") }}</button>
@@ -23,19 +23,28 @@
     <button type="submit">{{ _("Chercher") }}</button>
   </form>
   {% if page.elements %}
-    <table class="table">
-      <thead><tr><th>{{ _("Titre") }}</th><th>{{ _("Auteur") }}</th><th>{{ _("Cote") }}</th><th>{{ _("Disponibles") }}</th></tr></thead>
-      <tbody>
-        {% for l in page.elements %}
-          <tr>
-            <td><a href="{{ url_for('prets.livre', livre_id=l.id) }}">{{ l.titre }}</a>{% if l.categorie %}<br><span class="lien-secondaire">{{ l.categorie }}</span>{% endif %}</td>
-            <td>{{ l.auteur or "—" }}</td>
-            <td>{{ l.cote or "—" }}</td>
-            <td class="{% if l.disponibles %}solde-ok{% else %}solde-du{% endif %}">{{ l.disponibles }} / {{ l.exemplaires }}</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    <ul class="etagere">
+      {% for l in page.elements %}
+        {% set lien = url_for('prets.livre', livre_id=l.id) %}
+        <li class="carte-livre">
+          <a class="couverture couverture-livre" href="{{ lien }}" title="{{ l.titre }}">
+            <span class="couverture-defaut" aria-hidden="true">
+              {% if l.categorie %}<span class="couverture-defaut-type">{{ l.categorie }}</span>{% endif %}
+              <span class="couverture-defaut-titre">{{ l.titre }}</span>
+              {% if l.auteur %}<span class="couverture-defaut-matiere">{{ l.auteur }}</span>{% endif %}
+            </span>
+            {% if l.couverture_mime %}
+              <img src="{{ url_for('prets.couverture', livre_id=l.id) }}" alt="" loading="lazy" onerror="this.remove()">
+            {% endif %}
+          </a>
+          <div class="carte-livre-texte">
+            <a class="carte-livre-titre" href="{{ lien }}">{{ l.titre }}</a>
+            <span class="carte-livre-details">{{ l.auteur or "—" }}{% if l.cote %} · {{ _("cote") }} {{ l.cote }}{% endif %}</span>
+            <span class="badge {% if l.disponibles %}badge-ok{% else %}badge-critique{% endif %}">{{ l.disponibles }} / {{ l.exemplaires }} {{ _("disponible(s)") }}</span>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
     {{ pagination(page) }}
   {% else %}
     {{ etat_vide("Aucun livre dans le catalogue.") }}

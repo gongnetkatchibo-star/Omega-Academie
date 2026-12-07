@@ -15,7 +15,7 @@
 
   <p class="lien-secondaire">
     <a href="{{ url_for('notes.coefficients', classe_id=classe.id) }}">{{ _("Coefficients des matières") }}</a>
-    {% if calcul.effectif_classe %} · <a href="{{ url_for('notes.bulletins_classe_pdf', classe_id=classe.id, trimestre=periode) }}">{{ _("Télécharger tous les bulletins (PDF)") }}</a>{% endif %}
+    {% if calcul.effectif_classe %} · <a href="{{ url_for('notes.bulletins_classe_pdf', classe_id=classe.id, trimestre=periode) }}" target="_blank" rel="noopener">{{ _("Ouvrir tous les bulletins (PDF)") }}</a>{% endif %}
   </p>
 
   {% if calcul.effectif_classe %}

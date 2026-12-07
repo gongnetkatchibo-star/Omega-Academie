@@ -158,3 +158,39 @@ def test_journal_salaires_exportable_pdf_excel_csv(client, creer_utilisateur, db
         r = client.get(f"/salaires/export/{fmt}")
         assert r.status_code == 200
         assert len(r.data) > 0
+
+
+def test_double_envoi_du_meme_paiement_ne_compte_qu_une_fois(client, creer_utilisateur, creer_classe, creer_eleve, db):
+    """Double clic sur « Enregistrer » ou page renvoyée : un seul paiement,
+    une seule ligne de caisse. Un autre montant, ou le même une minute plus
+    tard, reste un vrai second versement."""
+    from datetime import timedelta
+    from app.models.paiement import Paiement
+    from app.models.mouvement_caisse import MouvementCaisse
+
+    creer_utilisateur("Compt", "compt@test.com", "comptable")
+    classe = creer_classe(frais_inscription=15000)
+    eleve = creer_eleve("Eleve Test", classe)
+    versement = {"echeance": "inscription", "montant": "5000", "mode": "especes"}
+
+    connecter(client, "compt@test.com")
+    client.post(f"/finances/{eleve.id}", data=versement)
+    r = client.post(f"/finances/{eleve.id}", data=versement, follow_redirects=True)
+    assert "pas été compté une deuxième fois" in r.get_data(as_text=True)
+    assert Paiement.query.count() == 1 and MouvementCaisse.query.count() == 1
+
+    # Même chose depuis le formulaire de la Caisse.
+    r = client.post("/caisse/nouveau-paiement", data=dict(versement, eleve_id=str(eleve.id)), follow_redirects=True)
+    assert "pas été compté une deuxième fois" in r.get_data(as_text=True)
+    assert Paiement.query.count() == 1
+
+    # Un montant différent n'est pas un doublon.
+    client.post(f"/finances/{eleve.id}", data=dict(versement, montant="4000"))
+    assert Paiement.query.count() == 2
+
+    # Passé le délai, le même versement est accepté.
+    premier = Paiement.query.filter_by(montant=5000).one()
+    premier.date_paiement = premier.date_paiement - timedelta(minutes=2)
+    db.session.commit()
+    client.post(f"/finances/{eleve.id}", data=versement)
+    assert Paiement.query.count() == 3 and MouvementCaisse.query.count() == 3

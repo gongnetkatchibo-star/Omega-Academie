@@ -1,121 +1,243 @@
 {% extends "base.html" %}
-{% from "_macros.html" import graphique_barres %}
 {% block title %}{{ _("Statistiques") }}{% endblock %}
 {% block content %}
   {{ fil_ariane(("Statistiques", None)) }}
   {{ banniere("statistiques", "Statistiques — " ~ annee) }}
 
-  {% if annees_disponibles %}
-    <form method="get" style="margin-bottom:12px;">
-      <input type="hidden" name="vue" value="{{ vue }}">
-      <label>{{ _("Année scolaire") }}
-        <select name="annee" onchange="this.form.submit()">
-          {% for a in annees_disponibles %}<option value="{{ a }}" {% if a == annee %}selected{% endif %}>{{ a }}</option>{% endfor %}
-        </select>
-      </label>
-    </form>
-  {% endif %}
-
-  <div class="stats-layout">
-    <nav class="stats-sidebar">
-      <a class="stats-lien {% if vue == 'global' %}stats-lien-actif{% endif %}" href="{{ url_for('statistiques.tableau', vue='global', annee=annee) }}">{{ _("Statistique globale") }}</a>
-      {% for c in classes %}
-        <a class="stats-lien {% if vue == 'classe_' ~ c.id %}stats-lien-actif{% endif %}" href="{{ url_for('statistiques.tableau', vue='classe_' ~ c.id, annee=annee) }}">{{ c.nom }}</a>
-      {% endfor %}
-      <a class="stats-lien {% if vue == 'finances' %}stats-lien-actif{% endif %}" href="{{ url_for('statistiques.tableau', vue='finances', annee=annee) }}">{{ _("Finances") }}</a>
+  {# Trois choix en une rangée : la vue (ensemble ou finances), la classe, l'année. #}
+  <div class="stat-barre">
+    <nav class="stat-onglets" aria-label="{{ _('Vue') }}">
+      <a class="{% if vue != 'finances' %}actif{% endif %}" href="{{ url_for('statistiques.tableau', vue='global', annee=annee) }}">{{ icone("graphique") }} {{ _("Élèves et réussite") }}</a>
+      <a class="{% if vue == 'finances' %}actif{% endif %}" href="{{ url_for('statistiques.tableau', vue='finances', annee=annee) }}">{{ icone("portefeuille") }} {{ _("Finances") }}</a>
     </nav>
-
-    <div class="stats-contenu">
-      <h2>{{ titre_vue }}</h2>
-
+    <form method="get" class="stat-filtres">
       {% if vue != 'finances' %}
-        <div class="grille-cartes grille-stats">
-          <div class="carte-module carte-stat carte-stat-bleu"><h3>{{ _("Effectif") }}</h3><p>{{ effectif_total }}</p></div>
-          <div class="carte-module carte-stat carte-stat-bleu"><h3>{{ _("Garçons") }}</h3><p>{{ garcons }}</p></div>
-          <div class="carte-module carte-stat carte-stat-or"><h3>{{ _("Filles") }}</h3><p>{{ filles }}</p></div>
-        </div>
-
-        {{ graphique_barres("Effectif par sexe", [("Garçons", garcons, "#0F5FA6"), ("Filles", filles, "#00A99D")]) }}
-
-        <h3>{{ _("Réussite par sexe") }}</h3>
-        <table class="table">
-          <thead><tr><th>{{ _("Indicateur") }}</th><th>{{ _("Garçons") }}</th><th>{{ _("Filles") }}</th><th>{{ _("Total") }}</th></tr></thead>
-          <tbody>
-            <tr>
-              <td>{{ _("Effectif") }}</td>
-              <td>{{ tableau_sexe['Garçons'].effectif }}</td>
-              <td>{{ tableau_sexe['Filles'].effectif }}</td>
-              <td>{{ tableau_sexe['Total'].effectif }}</td>
-            </tr>
-            <tr>
-              <td>{{ _("Taux de réussite") }}</td>
-              <td class="solde-ok">{{ tableau_sexe['Garçons'].taux_reussite ~ ' %' if tableau_sexe['Garçons'].taux_reussite is not none else '—' }}</td>
-              <td class="solde-ok">{{ tableau_sexe['Filles'].taux_reussite ~ ' %' if tableau_sexe['Filles'].taux_reussite is not none else '—' }}</td>
-              <td class="solde-ok">{{ tableau_sexe['Total'].taux_reussite ~ ' %' if tableau_sexe['Total'].taux_reussite is not none else '—' }}</td>
-            </tr>
-            <tr>
-              <td>{{ _("Taux d'échec") }}</td>
-              <td class="solde-du">{{ tableau_sexe['Garçons'].taux_echec ~ ' %' if tableau_sexe['Garçons'].taux_echec is not none else '—' }}</td>
-              <td class="solde-du">{{ tableau_sexe['Filles'].taux_echec ~ ' %' if tableau_sexe['Filles'].taux_echec is not none else '—' }}</td>
-              <td class="solde-du">{{ tableau_sexe['Total'].taux_echec ~ ' %' if tableau_sexe['Total'].taux_echec is not none else '—' }}</td>
-            </tr>
-          </tbody>
-        </table>
-        {% if stats_globales.nb_avec_notes == 0 %}
-          <p class="lien-secondaire">{{ _("Aucun élève n'a encore de notes saisies pour cette sélection.") }}</p>
-        {% else %}
-          {{ graphique_barres("Taux de réussite par sexe", [
-            ("Garçons", tableau_sexe['Garçons'].taux_reussite or 0, "#0F5FA6"),
-            ("Filles", tableau_sexe['Filles'].taux_reussite or 0, "#00A99D"),
-            ("Total", tableau_sexe['Total'].taux_reussite or 0, "#DEA230"),
-          ], max_valeur=100, unite=" %") }}
-        {% endif %}
-
+        <label>{{ _("Classe") }}
+          <select name="vue" onchange="this.form.submit()">
+            <option value="global">{{ _("Toute l'école") }}</option>
+            {% for c in classes %}<option value="classe_{{ c.id }}" {% if vue == 'classe_' ~ c.id %}selected{% endif %}>{{ c.nom }}</option>{% endfor %}
+          </select>
+        </label>
       {% else %}
-        <div class="grille-cartes grille-stats">
-          <div class="carte-module carte-stat carte-stat-bleu"><h3>{{ _("Total à recouvrer") }}</h3><p>{{ "%.0f"|format(total_a_recouvrer) }}</p></div>
-          <div class="carte-module carte-stat carte-stat-vert"><h3>{{ _("Total encaissé") }}</h3><p>{{ "%.0f"|format(total_encaisse) }}</p></div>
-          <div class="carte-module carte-stat {% if solde_a_recouvrer > 0 %}carte-stat-rouge{% else %}carte-stat-vert{% endif %}">
-            <h3>{{ _("Solde à recouvrer") }}</h3>
-            <p>{{ "%.0f"|format(solde_a_recouvrer) }}</p>
-          </div>
-          <div class="carte-module carte-stat carte-stat-or"><h3>{{ _("Taux de recouvrement") }}</h3><p>{{ "%.1f"|format(taux_recouvrement) }} %</p></div>
-        </div>
-
-        <h3>{{ _("Par échéance") }}</h3>
-        <table class="table">
-          <thead><tr><th>{{ _("Échéance") }}</th><th>{{ _("Attendu") }}</th><th>{{ _("Payé") }}</th><th>{{ _("Solde") }}</th><th>{{ _("Taux") }}</th></tr></thead>
-          <tbody>
-            {% for cle, t in par_tranche.items() %}
-              <tr>
-                <td>{{ t.libelle }}</td>
-                <td>{{ "%.0f"|format(t.attendu) }}</td>
-                <td>{{ "%.0f"|format(t.paye) }}</td>
-                <td class="{% if t.solde > 0 %}solde-du{% else %}solde-ok{% endif %}">{{ "%.0f"|format(t.solde) }}</td>
-                <td>{{ t.taux }} %</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-
-        <h3>{{ _("Listes par situation de paiement") }}</h3>
-        <table class="table">
-          <thead><tr><th>{{ _("Situation") }}</th><th>{{ _("Nb élèves") }}</th><th>{{ _("Télécharger") }}</th></tr></thead>
-          <tbody>
-            {% for cle, libelle in libelles_filtre.items() %}
-              <tr>
-                <td>{{ libelle }}</td>
-                <td>{{ nb_par_filtre[cle] }}</td>
-                <td>
-                  <a href="{{ url_for('statistiques.export_finance', filtre=cle, fmt='csv', annee=annee) }}">CSV</a> ·
-                  <a href="{{ url_for('statistiques.export_finance', filtre=cle, fmt='xlsx', annee=annee) }}">Excel</a> ·
-                  <a href="{{ url_for('statistiques.export_finance', filtre=cle, fmt='pdf', annee=annee) }}">PDF</a>
-                </td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+        <input type="hidden" name="vue" value="finances">
       {% endif %}
-    </div>
+      {% if annees_disponibles %}
+        <label>{{ _("Année scolaire") }}
+          <select name="annee" onchange="this.form.submit()">
+            {% for a in annees_disponibles %}<option value="{{ a }}" {% if a == annee %}selected{% endif %}>{{ a }}</option>{% endfor %}
+          </select>
+        </label>
+      {% endif %}
+      <noscript><button type="submit">{{ _("Afficher") }}</button></noscript>
+    </form>
   </div>
+
+  <h2 class="stat-titre">{{ _(titre_vue) }}</h2>
+
+  {% import "statistiques/_graphiques.html" as graphique with context %}
+
+  {% if vue != 'finances' %}
+    {% set s = stats_globales %}
+    {% set g = tableau_sexe['Garçons'] %}
+    {% set f = tableau_sexe['Filles'] %}
+    {% set t = tableau_sexe['Total'] %}
+
+    {# Les chiffres clés, côte à côte sur une seule ligne. #}
+    <dl class="stat-chiffres" aria-label="{{ _('Chiffres clés') }}">
+      <div class="stat-chiffre-principal"><dt>{{ _("Effectif total") }}</dt><dd>{{ effectif_total }}</dd></div>
+      <div><dt><i class="ton-garcons"></i>{{ _("Garçons") }}</dt><dd>{{ garcons }}</dd></div>
+      <div><dt><i class="ton-filles"></i>{{ _("Filles") }}</dt><dd>{{ filles }}</dd></div>
+      {% if vue == 'global' %}<div><dt>{{ _("Classes") }}</dt><dd>{{ classes|length }}</dd></div>{% endif %}
+      <div><dt>{{ _("Élèves notés") }}</dt><dd>{{ s.nb_avec_notes }}</dd></div>
+      <div><dt>{{ _("Taux de réussite") }}</dt><dd>{{ (s.taux_reussite ~ ' %') if s.taux_reussite is not none else '—' }}</dd></div>
+      {% if bareme and s.moyenne_generale is not none %}
+        <div><dt>{{ _("Moyenne de la classe") }}</dt><dd>{{ s.moyenne_generale }}<small>/ {{ bareme }}</small></dd></div>
+      {% endif %}
+    </dl>
+
+    {% if effectif_total %}
+      <div class="tdb-grille">
+        <section class="panneau" aria-labelledby="titre-repartition">
+          <div class="panneau-tete"><h2 id="titre-repartition">{{ _("Répartition par sexe") }}</h2></div>
+          <p class="tdb-sous-titre">{{ _("Part des filles et des garçons dans l'effectif.") }}</p>
+          {{ graphique.secteurs(secteurs_sexe, filles ~ ' ' ~ _('filles') ~ ', ' ~ garcons ~ ' ' ~ _('garçons')) }}
+        </section>
+
+        <section class="panneau" aria-labelledby="titre-resultats">
+          <div class="panneau-tete"><h2 id="titre-resultats">{{ _("Résultats des élèves") }}</h2></div>
+          <p class="tdb-sous-titre">{{ _("Admis : la moyenne requise est atteinte. Sans note : aucun résultat saisi.") }}</p>
+          {{ graphique.secteurs(secteurs_resultats, _('Admis, non admis et élèves sans note')) }}
+        </section>
+      </div>
+
+      <div class="tdb-grille">
+        <section class="panneau" aria-labelledby="titre-moyennes">
+          <div class="panneau-tete"><h2 id="titre-moyennes">{{ _("Distribution des moyennes") }}</h2></div>
+          {% if histogramme_moyennes %}
+            <p class="tdb-sous-titre">
+              {{ _("Nombre d'élèves par tranche de moyenne annuelle.") }}
+              {% if moyennes_ramenees %}{{ _("Les moyennes du primaire (sur 10) sont ramenées sur 20.") }}{% endif %}
+            </p>
+            {{ graphique.histogramme(histogramme_moyennes, _('Distribution des moyennes'), _('Moyenne annuelle sur') ~ ' ' ~ bareme_graphique) }}
+            <div class="stat-cles">
+              <span><i class="ton-sous-seuil"></i>{{ _("Sous la moyenne requise") }}</span>
+              <span><i class="ton-garcons"></i>{{ _("Moyenne requise atteinte") }}</span>
+              <span><i class="cle-seuil"></i>{{ _("Moyenne requise") }} ({{ histogramme_moyennes.seuil }})</span>
+            </div>
+          {% else %}
+            <p class="tdb-vide">{{ _("Aucun élève n'a encore de notes saisies pour cette sélection.") }}</p>
+          {% endif %}
+        </section>
+
+        <section class="panneau" aria-labelledby="titre-reussite">
+          <div class="panneau-tete"><h2 id="titre-reussite">{{ _("Taux de réussite selon le sexe") }}</h2></div>
+          {% if s.nb_avec_notes %}
+            <p class="tdb-sous-titre">{{ _("Part des élèves notés qui atteignent la moyenne requise.") }}</p>
+            <div class="stat-lignes">
+              {% for libelle, ligne, ton in (("Filles", f, "filles"), ("Garçons", g, "garcons"), ("Ensemble", t, "ensemble")) %}
+                <div class="stat-ligne">
+                  <span class="stat-ligne-nom">{{ _(libelle) }}</span>
+                  <span class="stat-piste" role="img" aria-label="{{ _(libelle) }} : {{ ligne.taux_reussite if ligne.taux_reussite is not none else '—' }} %" title="{{ _(libelle) }} : {{ ligne.taux_reussite if ligne.taux_reussite is not none else '—' }} %">
+                    <span class="ton-{{ ton }}" style="width: {{ [ligne.taux_reussite or 0, 100]|min }}%"></span>
+                  </span>
+                  <strong class="stat-ligne-valeur">{{ ligne.taux_reussite ~ ' %' if ligne.taux_reussite is not none else '—' }}</strong>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="tdb-vide">{{ _("Aucun élève n'a encore de notes saisies pour cette sélection.") }}</p>
+          {% endif %}
+          <div class="defile-horizontal">
+            <table class="tableau-compact">
+              <thead><tr><th>{{ _("Indicateur") }}</th><th class="nombre">{{ _("Filles") }}</th><th class="nombre">{{ _("Garçons") }}</th><th class="nombre">{{ _("Total") }}</th></tr></thead>
+              <tbody>
+                <tr><td>{{ _("Effectif") }}</td><td class="nombre">{{ f.effectif }}</td><td class="nombre">{{ g.effectif }}</td><td class="nombre"><strong>{{ t.effectif }}</strong></td></tr>
+                <tr><td>{{ _("Taux de réussite") }}</td>
+                  {% for ligne in (f, g, t) %}<td class="nombre solde-ok">{{ ligne.taux_reussite ~ ' %' if ligne.taux_reussite is not none else '—' }}</td>{% endfor %}</tr>
+                <tr><td>{{ _("Taux d'échec") }}</td>
+                  {% for ligne in (f, g, t) %}<td class="nombre solde-du">{{ ligne.taux_echec ~ ' %' if ligne.taux_echec is not none else '—' }}</td>{% endfor %}</tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      {% if par_classe %}
+        <section class="panneau" aria-labelledby="titre-effectifs">
+          <div class="panneau-tete"><h2 id="titre-effectifs">{{ _("Effectif par classe") }}</h2></div>
+          <p class="tdb-sous-titre">{{ _("Une barre par classe, de la plus petite à la plus grande section. Clique sur une classe pour voir son détail.") }}</p>
+          <div class="stat-cles">
+            <span><i class="ton-filles"></i>{{ _("Filles") }}</span>
+            <span><i class="ton-garcons"></i>{{ _("Garçons") }}</span>
+          </div>
+          <div class="stat-barres-classes">
+            {% for l in par_classe %}
+              {% set autres = l.effectif - l.filles - l.garcons %}
+              <div class="stat-ligne">
+                <a class="stat-ligne-nom lien-action" href="{{ url_for('statistiques.tableau', vue='classe_' ~ l.classe.id, annee=annee) }}">{{ l.classe.nom }}</a>
+                <span class="stat-piste stat-piste-nue" role="img" aria-label="{{ l.classe.nom }} : {{ l.effectif }} {{ _('élèves') }}, {{ l.filles }} {{ _('filles') }}, {{ l.garcons }} {{ _('garçons') }}">
+                  <span class="stat-empile" style="width: {{ (l.effectif / effectif_max_classe * 100)|round(1) if effectif_max_classe else 0 }}%">
+                    {% if l.filles %}<span class="ton-filles" style="flex-grow: {{ l.filles }}" title="{{ l.classe.nom }} — {{ _('Filles') }} : {{ l.filles }}"></span>{% endif %}
+                    {% if l.garcons %}<span class="ton-garcons" style="flex-grow: {{ l.garcons }}" title="{{ l.classe.nom }} — {{ _('Garçons') }} : {{ l.garcons }}"></span>{% endif %}
+                    {% if autres %}<span class="ton-neutre" style="flex-grow: {{ autres }}" title="{{ l.classe.nom }} — {{ _('Non précisé') }} : {{ autres }}"></span>{% endif %}
+                  </span>
+                </span>
+                <strong class="stat-ligne-valeur">{{ l.effectif }}</strong>
+              </div>
+            {% endfor %}
+          </div>
+        </section>
+
+        <section class="panneau" aria-labelledby="titre-par-classe">
+          <div class="panneau-tete"><h2 id="titre-par-classe">{{ _("Taux de réussite par classe") }}</h2></div>
+          <div class="defile-horizontal">
+            <table class="tableau-compact">
+              <thead><tr><th>{{ _("Classe") }}</th><th class="nombre">{{ _("Élèves") }}</th><th class="nombre">{{ _("Filles") }}</th><th class="nombre">{{ _("Garçons") }}</th><th class="nombre">{{ _("Notés") }}</th><th>{{ _("Taux de réussite") }}</th></tr></thead>
+              <tbody>
+                {% for l in par_classe %}
+                  <tr>
+                    <td><a class="lien-action" href="{{ url_for('statistiques.tableau', vue='classe_' ~ l.classe.id, annee=annee) }}"><strong>{{ l.classe.nom }}</strong></a></td>
+                    <td class="nombre">{{ l.effectif }}</td>
+                    <td class="nombre">{{ l.filles }}</td>
+                    <td class="nombre">{{ l.garcons }}</td>
+                    <td class="nombre">{{ l.nb_avec_notes }}</td>
+                    <td>{% if l.taux_reussite is not none %}<span class="tdb-taux"><span class="tdb-jauge"><span style="width: {{ [l.taux_reussite, 100]|min }}%"></span></span><strong>{{ l.taux_reussite }} %</strong></span>{% else %}<span class="cellule-discrete">{{ _("Pas encore de notes") }}</span>{% endif %}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      {% endif %}
+    {% else %}
+      {{ etat_vide("Aucun élève dans cette sélection.") }}
+    {% endif %}
+
+  {% else %}
+    <dl class="stat-chiffres stat-chiffres-montants" aria-label="{{ _('Chiffres clés') }}">
+      <div class="stat-chiffre-principal"><dt>{{ _("Total attendu") }}</dt><dd>{{ total_a_recouvrer|fcfa(False) }}<small>FCFA</small></dd></div>
+      <div><dt><i class="ton-encaisse"></i>{{ _("Total encaissé") }}</dt><dd>{{ total_encaisse|fcfa(False) }}<small>FCFA</small></dd></div>
+      <div><dt><i class="ton-reste"></i>{{ _("Reste à encaisser") }}</dt><dd>{{ solde_a_recouvrer|fcfa(False) }}<small>FCFA</small></dd></div>
+      <div><dt>{{ _("Taux de recouvrement") }}</dt><dd>{{ "%.1f"|format(taux_recouvrement) }} %</dd></div>
+      <div><dt>{{ _("Élèves concernés") }}</dt><dd>{{ effectif_total }}</dd></div>
+    </dl>
+
+    <div class="tdb-grille">
+      <section class="panneau" aria-labelledby="titre-echeances">
+        <div class="panneau-tete"><h2 id="titre-echeances">{{ _("Attendu et encaissé par échéance") }}</h2></div>
+        <p class="tdb-sous-titre">{{ _("Montants en francs CFA (k : milliers, M : millions).") }}</p>
+        {{ graphique.colonnes(colonnes_echeances, _('Montant attendu et montant encaissé pour chaque échéance')) }}
+      </section>
+
+      <section class="panneau" aria-labelledby="titre-recouvrement">
+        <div class="panneau-tete"><h2 id="titre-recouvrement">{{ _("Recouvrement") }}</h2></div>
+        <p class="tdb-sous-titre">{{ _("Part du total attendu déjà encaissée, et part qui reste à encaisser.") }}</p>
+        {{ graphique.secteurs(secteurs_recouvrement, _('Part encaissée et part restante'), montants=True) }}
+      </section>
+    </div>
+
+    <div class="tdb-grille">
+      <section class="panneau" aria-labelledby="titre-detail-echeances">
+        <div class="panneau-tete"><h2 id="titre-detail-echeances">{{ _("Détail par échéance") }}</h2></div>
+        <div class="defile-horizontal">
+          <table class="tableau-compact">
+            <thead><tr><th>{{ _("Échéance") }}</th><th class="nombre">{{ _("Attendu") }}</th><th class="nombre">{{ _("Payé") }}</th><th class="nombre">{{ _("Solde") }}</th><th class="nombre">{{ _("Taux") }}</th></tr></thead>
+            <tbody>
+              {% for cle, tr in par_tranche.items() %}
+                <tr>
+                  <td>{{ _(tr.libelle) }}</td>
+                  <td class="nombre">{{ tr.attendu|fcfa }}</td>
+                  <td class="nombre">{{ tr.paye|fcfa }}</td>
+                  <td class="nombre {% if tr.solde > 0 %}solde-du{% else %}solde-ok{% endif %}">{{ tr.solde|fcfa }}</td>
+                  <td class="nombre">{{ tr.taux }} %</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panneau" aria-labelledby="titre-situations">
+        <div class="panneau-tete"><h2 id="titre-situations">{{ _("Élèves par situation de paiement") }}</h2></div>
+        <p class="tdb-sous-titre">{{ _("Nombre d'élèves à chaque étape. Chaque liste se télécharge avec les parents et leur téléphone.") }}</p>
+        <div class="stat-lignes stat-lignes-larges">
+          {% for cle, libelle in libelles_filtre.items() %}
+            <div class="stat-ligne">
+              <span class="stat-ligne-nom">{{ _(libelle) }}
+                <span class="liens-export">
+                  <a href="{{ url_for('statistiques.export_finance', filtre=cle, fmt='csv', annee=annee) }}">CSV</a>
+                  <a href="{{ url_for('statistiques.export_finance', filtre=cle, fmt='xlsx', annee=annee) }}">Excel</a>
+                  <a href="{{ url_for('statistiques.export_finance', filtre=cle, fmt='pdf', annee=annee) }}" target="_blank" rel="noopener">PDF</a>
+                </span>
+              </span>
+              <span class="stat-piste" role="img" aria-label="{{ _(libelle) }} : {{ nb_par_filtre[cle] }} {{ _('élèves') }}" title="{{ nb_par_filtre[cle] }} {{ _('sur') }} {{ effectif_total }}">
+                <span class="ton-encaisse" style="width: {{ (nb_par_filtre[cle] / effectif_total * 100)|round(1) if effectif_total else 0 }}%"></span>
+              </span>
+              <strong class="stat-ligne-valeur">{{ nb_par_filtre[cle] }}</strong>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+  {% endif %}
 {% endblock %}

@@ -16,6 +16,10 @@ class Livre(AppartientEcole, db.Model):
     categorie = db.Column(db.String(80))
     exemplaires = db.Column(db.Integer, nullable=False, default=1)
     date_ajout = db.Column(db.DateTime, default=maintenant)
+    # Photo de la couverture, prise avec le téléphone ou choisie sur
+    # l'ordinateur (réduite, voir services/couvertures.py).
+    couverture = db.deferred(db.Column(db.LargeBinary))
+    couverture_mime = db.Column(db.String(40))
 
     prets = db.relationship("Pret", back_populates="livre", order_by="Pret.date_pret.desc()")
 

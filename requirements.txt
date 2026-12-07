@@ -19,5 +19,11 @@ Pillow>=10.0
 # Versions fixées (audit oct. 2026) : plus de mise à jour imprévue au déploiement.
 Werkzeug==3.1.9
 Jinja2==3.1.6
+# Figé : pypdf 7 fait échouer les PDF avec filigrane produits par xhtml2pdf
+# (constaté déc. 2026). Même version que deploiement/contraintes.txt.
+pypdf==6.19.0
 # Lecture sûre des fichiers Excel importés (openpyxl s'en sert s'il est présent).
 defusedxml==0.7.1
+# Première page d'un PDF en image, pour les couvertures de la bibliothèque.
+# Sans lui l'application fonctionne : les couvertures sont alors dessinées.
+pypdfium2==4.30.0

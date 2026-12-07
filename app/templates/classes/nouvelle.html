@@ -2,6 +2,7 @@
 {% from "_macros.html" import champ_montant %}
 {% block title %}{{ _("Nouvelle classe") }}{% endblock %}
 {% block content %}
+  {{ fil_ariane(("Classes", url_for('classes.liste')), ("Nouvelle classe", None)) }}
   <h1>{{ _("Nouvelle classe") }}</h1>
 
   {% with messages = get_flashed_messages(with_categories=true) %}

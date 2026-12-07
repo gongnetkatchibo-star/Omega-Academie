@@ -47,8 +47,13 @@ def liste():
         requete = requete.filter(Eleve.classe_id.in_(mes_classes))
         classes = [c for c in classes if c.id in mes_classes]
 
+    # Chiffres de la sélection affichée (mêmes filtres que la liste).
+    par_sexe = dict(requete.with_entities(Eleve.sexe, db.func.count(Eleve.id)).group_by(Eleve.sexe).all())
+    effectifs = {"total": sum(par_sexe.values()), "garcons": par_sexe.get("M", 0), "filles": par_sexe.get("F", 0)}
+
     page = paginer(requete.order_by(Eleve.nom_complet))
-    return render_template("eleves/liste.html", page=page, classes=classes, classe_id=classe_id, terme=terme)
+    return render_template("eleves/liste.html", page=page, classes=classes, classe_id=classe_id, terme=terme,
+                           effectifs=effectifs)
 
 
 def _classes_importables():
@@ -337,7 +342,19 @@ def modifier(eleve_id):
     if not classe_dans_le_cycle(eleve.classe, cycle_du_role(current_user.role)):
         abort(403)
 
+    # Changement de classe en cours d'année (erreur d'inscription, élève
+    # déplacé de 6e A en 6e B) : seulement pour un élève présent, vers une
+    # classe de l'année en cours. Le passage en classe supérieure, lui, se
+    # fait par « Passage de classe ».
+    annee = Eleve.annee_scolaire_courante()
+    classes = filtrer_par_cycle(
+        Classe.query.filter_by(annee_scolaire=annee).order_by(Classe.niveau, Classe.nom).all(),
+        cycle_du_role(current_user.role),
+    ) if eleve.actif and eleve.classe.annee_scolaire == annee else []
+
     if request.method == "POST":
+        from app.services.numeros import normaliser_numero_ecole
+
         nom_complet = request.form.get("nom_complet", "").strip()
         sexe = request.form.get("sexe")
         date_str = request.form.get("date_naissance", "")
@@ -348,28 +365,52 @@ def modifier(eleve_id):
                 date_naissance = datetime.strptime(date_str, "%Y-%m-%d").date()
             except ValueError:
                 erreur = "Date de naissance invalide."
+            else:
+                if date_naissance >= maintenant().date() or date_naissance.year < 1950:
+                    erreur = "Date de naissance invalide."
         if not nom_complet:
             erreur = "Le nom est obligatoire."
+        nouvelle_classe = None
+        classe_id = request.form.get("classe_id", type=int)
+        if not erreur and classe_id and classe_id != eleve.classe_id:
+            nouvelle_classe = next((c for c in classes if c.id == classe_id), None)
+            if nouvelle_classe is None:
+                erreur = "Classe introuvable."
         if not erreur:
             eleve.nom_complet = nom_complet[:120]
             eleve.sexe = sexe if sexe in ("M", "F") else None
             eleve.date_naissance = date_naissance
-            eleve.telephone_parent = request.form.get("telephone_parent", "").strip()[:30] or None
+            eleve.telephone_parent = normaliser_numero_ecole(request.form.get("telephone_parent", "")) or None
             erreur = _appliquer_dossier(eleve)
         if erreur:
             db.session.rollback()
             flash(erreur, "error")
         else:
+            from app.services.journal import journaliser
+            if nouvelle_classe is not None:
+                ancienne = eleve.classe.nom
+                # La ligne de l'année en cours suit l'élève : les
+                # statistiques et les bulletins lisent cet historique.
+                ligne = (HistoriqueScolaire.query.filter_by(eleve_id=eleve.id, annee_scolaire=annee, resultat="en_cours")
+                         .order_by(HistoriqueScolaire.id.desc()).first())
+                if ligne:
+                    ligne.classe_id = nouvelle_classe.id
+                else:
+                    db.session.add(HistoriqueScolaire(
+                        eleve_id=eleve.id, classe_id=nouvelle_classe.id, annee_scolaire=annee, resultat="en_cours",
+                    ))
+                eleve.classe_id = nouvelle_classe.id
+                journaliser("changement_classe_eleve", details=f"{eleve.nom_complet} : {ancienne} → {nouvelle_classe.nom}",
+                            cible_type="Eleve", cible_id=eleve.id)
             eleve.actualiser_statut_dossier()
             if eleve.compte:
                 eleve.compte.nom_complet = eleve.nom_complet
-            from app.services.journal import journaliser
             journaliser("modification_eleve", details=eleve.nom_complet, cible_type="Eleve", cible_id=eleve.id)
             db.session.commit()
             flash("Dossier mis à jour.", "info")
             return redirect(url_for("eleves.detail", eleve_id=eleve.id))
 
-    return render_template("eleves/modifier.html", eleve=eleve)
+    return render_template("eleves/modifier.html", eleve=eleve, classes=classes)
 
 
 @eleves_bp.route("/nouveau", methods=["GET", "POST"])

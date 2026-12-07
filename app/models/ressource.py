@@ -37,7 +37,23 @@ class Ressource(AppartientEcole, db.Model):
     contenu = db.deferred(db.Column(db.LargeBinary))
     type_mime = db.Column(db.String(100))
 
+    # Page de couverture (petite image JPEG) : choisie à l'ajout, ou tirée
+    # de la première page du document. `couverture_mime` vaut « aucune »
+    # quand on a essayé sans succès — voir services/couvertures.py.
+    couverture = db.deferred(db.Column(db.LargeBinary))
+    couverture_mime = db.Column(db.String(40))
+
     ajoute_par = db.relationship("User")
+
+    @property
+    def a_une_couverture(self):
+        """Faut-il demander l'image de couverture au serveur ? Oui si elle
+        existe, ou si elle peut encore être tirée du document."""
+        from app.services.couvertures import AUCUNE, couverture_possible
+
+        if self.couverture_mime == AUCUNE:
+            return False
+        return bool(self.couverture_mime) or couverture_possible(self.nom_fichier)
 
     def __repr__(self):
         return f"<Ressource {self.titre}>"

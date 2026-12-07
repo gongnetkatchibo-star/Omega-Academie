@@ -8,13 +8,12 @@
     {% if messages %}<ul class="flashes">{% for category, message in messages %}<li class="flash-{{ category }}">{{ _(message) }}</li>{% endfor %}</ul>{% endif %}
   {% endwith %}
 
-  <p>
-    <strong>{{ _("Total dû :") }}</strong> {{ resume.du|fcfa }} ·
-    <strong>{{ _("Total payé :") }}</strong> {{ resume.paye|fcfa }} ·
-    <strong>{{ _("Solde :") }}</strong> {{ resume.solde|fcfa }} ·
-    <strong>{{ _("Statut :") }}</strong>
-    <span class="badge {{ {'PAYÉ': 'badge-ok', 'PARTIEL': 'badge-attention'}.get(resume.statut, 'badge-critique') }}">{{ _(resume.statut) }}</span>
-  </p>
+  <dl class="stat-chiffres stat-chiffres-montants" aria-label="{{ _('Chiffres clés') }}">
+    <div class="stat-chiffre-principal"><dt>{{ _("Total dû") }}</dt><dd>{{ resume.du|fcfa(False) }}<small>FCFA</small></dd></div>
+    <div><dt><i class="ton-encaisse"></i>{{ _("Total payé") }}</dt><dd>{{ resume.paye|fcfa(False) }}<small>FCFA</small></dd></div>
+    <div><dt><i class="ton-reste"></i>{{ _("Solde") }}</dt><dd>{{ resume.solde|fcfa(False) }}<small>FCFA</small></dd></div>
+    <div><dt>{{ _("Statut") }}</dt><dd><span class="badge {{ {'PAYÉ': 'badge-ok', 'PARTIEL': 'badge-attention'}.get(resume.statut, 'badge-critique') }}">{{ _(resume.statut) }}</span></dd></div>
+  </dl>
 
   {% if resume.solde > 0 and acces("comptable", "fondateur", "administrateur_general", module="finances") %}
     <section class="panneau relances-fiche">

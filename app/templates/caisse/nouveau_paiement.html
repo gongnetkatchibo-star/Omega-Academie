@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ _("Nouveau paiement officiel") }}{% endblock %}
 {% block content %}
+  {{ fil_ariane(("Caisse", url_for('caisse.liste')), ("Nouveau paiement officiel", None)) }}
   <h1>{{ _("Nouveau paiement officiel") }}</h1>
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}<ul class="flashes">{% for category, message in messages %}<li class="flash-{{ category }}">{{ _(message) }}</li>{% endfor %}</ul>{% endif %}

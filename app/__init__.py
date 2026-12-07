@@ -169,6 +169,12 @@ def create_app(config_name=None):
     @app.errorhandler(403)
     def erreur_403(e):
         db.session.rollback()
+        # Un accès refusé à un compte connecté est gardé au journal : des
+        # refus répétés signalent quelqu'un qui cherche une page ou une
+        # donnée qui n'est pas à lui.
+        from app.services.journal import journaliser_securite
+        if current_user.is_authenticated:
+            journaliser_securite("acces_refuse", f"{request.method} {request.path}")
         return render_template("errors/403.html"), 403
 
     @app.errorhandler(404)
@@ -216,6 +222,12 @@ def create_app(config_name=None):
         reponse.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         # Une page peut fixer une politique plus stricte (fichier de la
         # bibliothèque ouvert dans le navigateur) : on ne l'écrase pas.
+        if reponse.mimetype == "application/pdf":
+            # Un PDF (bulletin, reçu, liste…) est lu par le lecteur du
+            # navigateur : la politique des pages (« object-src 'none' »)
+            # le laissait blanc. Politique des fichiers : aucun script.
+            from app.utils import CSP_FICHIER_EN_LIGNE
+            reponse.headers.setdefault("Content-Security-Policy", CSP_FICHIER_EN_LIGNE)
         reponse.headers.setdefault("Content-Security-Policy", (
             "default-src 'self'; "
             "script-src 'self' 'unsafe-inline'; "
@@ -223,8 +235,17 @@ def create_app(config_name=None):
             "img-src 'self' data:; "
             "object-src 'none'; "
             "base-uri 'self'; "
+            # Un formulaire ne peut être envoyé qu'au site lui-même, ou
+            # suivre sa redirection vers WhatsApp (relances).
+            "form-action 'self' https://wa.me https://api.whatsapp.com https://web.whatsapp.com whatsapp:; "
             "frame-ancestors 'none';"
         ))
+        # Aucune page n'a besoin du micro, de la position ou du paiement
+        # du navigateur ; l'appareil photo sert aux photos (même site).
+        reponse.headers.setdefault(
+            "Permissions-Policy", "geolocation=(), microphone=(), payment=(), usb=(), camera=(self)"
+        )
+        reponse.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
         if request.is_secure:
             reponse.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         return reponse
@@ -352,6 +373,12 @@ def create_app(config_name=None):
 
     from app.services.pagination import liens_pagination
     app.add_template_global(liens_pagination, "pagination")
+
+    # Fichier que le navigateur sait afficher (bouton « Lire en ligne »,
+    # image montrée dans l'annonce).
+    from app.utils import lisible_en_ligne, est_image
+    app.add_template_global(lisible_en_ligne, "lisible_en_ligne")
+    app.add_template_global(est_image, "est_image")
 
     @app.template_global()
     def mon_dossier_eleve():
@@ -488,8 +515,12 @@ def create_app(config_name=None):
         if not est_super_admin(current_user):
             ecole = db.session.get(Ecole, ecole_id) if ecole_id else None
             if ecole is None or not ecole.actif:
+                # La session est fermée dans tous les cas : un compte resté
+                # connecté sans école de travail lirait la base sans filtre
+                # (audit déc. 2026). Sur la page de connexion on ne redirige
+                # pas, pour ne pas tourner en rond.
+                logout_user()
                 if req.endpoint not in ("auth.connexion", "auth.deconnexion"):
-                    logout_user()
                     flash("L'accès de cet établissement est suspendu. Contacte l'administrateur de la plateforme.", "error")
                     return redirect(url_for("auth.connexion"))
                 return
@@ -599,6 +630,14 @@ def create_app(config_name=None):
     @app.template_global()
     def nom_plateforme():
         return app.config.get("PLATEFORME_NOM", "Toumaï Edu School")
+
+    @app.template_global()
+    def annee_droits_d_auteur():
+        """Année du pied de page (droits d'auteur), à l'heure de l'école. Nom
+        propre au pied : plusieurs pages ont déjà une variable
+        « annee_courante » (année scolaire), qui masquerait cette fonction."""
+        from app.services.temps import maintenant
+        return maintenant().year
 
     @app.before_request
     def verifier_compte_toujours_actif():

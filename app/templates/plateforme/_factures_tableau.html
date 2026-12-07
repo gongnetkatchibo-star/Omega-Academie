@@ -11,7 +11,7 @@
           <td>{{ f.date_echeance.strftime("%d/%m/%Y") }}{% if f.jours_de_retard %} <span class="solde-du">({{ f.jours_de_retard }} {{ _("j de retard") }})</span>{% endif %}</td>
           <td class="{{ 'solde-ok' if f.statut == 'payee' else ('solde-du' if f.statut == 'emise' else '') }}">{{ _(f.libelle_statut) }}{% if f.date_paiement %} — {{ f.date_paiement.strftime("%d/%m/%Y") }}{% endif %}</td>
           <td>
-            <a href="{{ url_for('plateforme.facture_pdf', facture_id=f.id) }}">PDF</a>
+            <a href="{{ url_for('plateforme.facture_pdf', facture_id=f.id) }}" target="_blank" rel="noopener">PDF</a>
             {% if f.statut == "emise" %}
               <details>
                 <summary>{{ _("Enregistrer le règlement") }}</summary>

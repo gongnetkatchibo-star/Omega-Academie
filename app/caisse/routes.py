@@ -10,7 +10,7 @@ from app.models.mouvement_caisse import MouvementCaisse, TYPES_CAISSE
 from app.models.eleve import Eleve
 from app.models.paiement import MODES_PAIEMENT, ECHEANCES, LIBELLES_ECHEANCE
 from app.caisse import caisse_bp
-from app.utils import roles_required, html_vers_pdf, piece_jointe
+from app.utils import roles_required, html_vers_pdf, en_ligne
 from app.services.paiements import enregistrer_paiement
 from app.services.journal import journaliser
 
@@ -237,7 +237,12 @@ def nouveau_paiement():
         if not eleve or not eleve.actif or not montant or mode not in MODES_PAIEMENT or choix is None:
             erreur = "Merci de choisir un élève, un montant valide (sans centimes), un mode et une échéance."
         else:
-            erreur = periode_close(aujourd_hui()) or controler_montant(eleve, choix[0], choix[1], montant)
+            from app.services.paiements import verrouiller_dossier, doublon_recent
+            verrouiller_dossier(eleve)
+            erreur = (
+                periode_close(aujourd_hui()) or controler_montant(eleve, choix[0], choix[1], montant)
+                or doublon_recent(eleve, choix[0], choix[1], montant, mode, current_user)
+            )
         if erreur:
             flash(erreur, "error")
             return render_template("caisse/nouveau_paiement.html", eleves=eleves, modes=MODES_PAIEMENT, echeances=ECHEANCES, libelles_echeance=LIBELLES_ECHEANCE)
@@ -270,5 +275,5 @@ def recu_pdf(mouvement_id):
     )
     reponse = make_response(html_vers_pdf(html))
     reponse.headers["Content-Type"] = "application/pdf"
-    reponse.headers["Content-Disposition"] = piece_jointe(f"recu_{m.reference or m.id}.pdf")
+    reponse.headers["Content-Disposition"] = en_ligne(f"recu_{m.reference or m.id}.pdf")
     return reponse

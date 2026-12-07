@@ -222,9 +222,17 @@ def restaurer(ecole_id):
                         f"Cette sauvegarde est celle de « {(donnees.get('ecole') or {}).get('nom', '?')} », pas de « {ecole.nom} ». "
                         "Coche « Restaurer quand même » si c'est voulu (migration vers une nouvelle école)."
                     )
-                if signature_valide(donnees) is False and request.form.get("ignorer_signature") != "on":
+                # Seule une signature valide prouve que l'archive est intacte :
+                # une archive sans signature est refusée comme une archive
+                # retouchée (sinon il suffisait de retirer la signature
+                # pour passer le contrôle, audit déc. 2026).
+                etat_signature = signature_valide(donnees)
+                if etat_signature is not True and request.form.get("ignorer_signature") != "on":
                     raise ErreurRestauration(
                         "La signature de cette sauvegarde ne correspond pas : elle a été modifiée, ou produite par un autre serveur. "
+                        "Coche « Ignorer la signature » seulement si tu es sûr de sa provenance."
+                        if etat_signature is False else
+                        "Cette sauvegarde ne porte pas de signature : impossible de vérifier qu'elle n'a pas été modifiée. "
                         "Coche « Ignorer la signature » seulement si tu es sûr de sa provenance."
                     )
                 bilan = restaurer_ecole(ecole, donnees)

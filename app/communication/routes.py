@@ -1,14 +1,15 @@
-import io
 import os
 from datetime import datetime
 
-from flask import render_template, redirect, url_for, flash, request, send_file, abort
+from flask import render_template, redirect, url_for, flash, request, abort
 from flask_login import login_required, current_user
 
 from app.extensions import db
 from app.models.annonce import Annonce, DESTINATAIRES, DESTINATAIRES_ENSEIGNANT, LIBELLES_DESTINATAIRE
 from app.communication import communication_bp
-from app.utils import roles_required, EXTENSIONS_PIECE_JOINTE, extension_autorisee, type_mime_sur
+from app.utils import (
+    roles_required, EXTENSIONS_PIECE_JOINTE, extension_autorisee, type_mime_sur, nom_fichier_sur, envoyer_fichier,
+)
 from app.services.temps import maintenant
 
 ROLES_GESTION = ["directeur_primaire", "directeur_college", "fondateur", "administrateur_general", "secretaire", "enseignant"]
@@ -17,6 +18,27 @@ ROLES_GESTION = ["directeur_primaire", "directeur_college", "fondateur", "admini
 # annonces de l'école, y compris celles adressées aux parents ou aux
 # élèves : ce sont eux qui les publient et qui en répondent.
 ROLES_TOUT_VOIR = ["directeur_primaire", "directeur_college", "fondateur", "administrateur_general", "secretaire"]
+
+
+def _joindre(annonce, fichier):
+    """Enregistre la pièce jointe (document ou image) avec l'annonce, en
+    base : elle fait ainsi partie des sauvegardes de l'école. Renvoie un
+    message d'erreur, ou None si tout va bien (ou s'il n'y a pas de fichier)."""
+    if not fichier or not fichier.filename:
+        return None
+    if not extension_autorisee(fichier.filename, EXTENSIONS_PIECE_JOINTE):
+        return "Type de pièce jointe non autorisé (document ou image uniquement)."
+    contenu = fichier.read()
+    if not contenu:
+        return "La pièce jointe est vide."
+    from app.services.stockage import place_disponible
+    erreur = place_disponible(len(contenu))
+    if erreur:
+        return erreur
+    annonce.nom_fichier = nom_fichier_sur(fichier.filename)[:255] or "piece_jointe"
+    annonce.fichier = contenu
+    annonce.fichier_mime = type_mime_sur(annonce.nom_fichier)[:100]
+    return None
 
 
 def _voit_tout():
@@ -152,10 +174,6 @@ def nouvelle():
             flash("Merci de remplir tous les champs (et de choisir un destinataire autorisé).", "error")
             return formulaire()
 
-        if fichier and fichier.filename and not extension_autorisee(fichier.filename, EXTENSIONS_PIECE_JOINTE):
-            flash("Type de pièce jointe non autorisé (document ou image uniquement).", "error")
-            return formulaire()
-
         classe_id = request.form.get("classe_id", type=int)
         if classe_id and classe_id not in {c.id for c in classes}:
             flash("Classe non autorisée.", "error")
@@ -166,22 +184,10 @@ def nouvelle():
             return formulaire()
         annonce = Annonce(titre=titre, contenu=contenu, destinataire=destinataire, auteur_id=current_user.id,
                           classe_id=classe_id or None)
-        if fichier and fichier.filename:
-            # La pièce jointe est enregistrée en base, avec l'annonce :
-            # elle fait ainsi partie des sauvegardes de l'école.
-            from app.utils import nom_fichier_sur, type_mime_sur
-            contenu = fichier.read()
-            if not contenu:
-                flash("La pièce jointe est vide.", "error")
-                return formulaire()
-            from app.services.stockage import place_disponible
-            erreur = place_disponible(len(contenu))
-            if erreur:
-                flash(erreur, "error")
-                return formulaire()
-            annonce.nom_fichier = nom_fichier_sur(fichier.filename)[:255] or "piece_jointe"
-            annonce.fichier = contenu
-            annonce.fichier_mime = type_mime_sur(annonce.nom_fichier)[:100]
+        erreur = _joindre(annonce, fichier)
+        if erreur:
+            flash(erreur, "error")
+            return formulaire()
         db.session.add(annonce)
         db.session.commit()
 
@@ -209,15 +215,25 @@ def detail(annonce_id):
 @communication_bp.route("/<int:annonce_id>/modifier", methods=["GET", "POST"])
 @login_required
 def modifier(annonce_id):
-    """Corriger le titre ou le texte (sans renvoyer d'email)."""
+    """Corriger le titre ou le texte, ajouter, remplacer ou retirer la
+    pièce jointe (sans renvoyer d'email)."""
     annonce = db.get_or_404(Annonce, annonce_id)
     if not (current_user.role in ROLES_TOUT_VOIR or current_user.role == "developpeur" or annonce.auteur_id == current_user.id):
         abort(403)
     if request.method == "POST":
         titre = request.form.get("titre", "").strip()
         contenu = request.form.get("contenu", "").strip()
+        fichier = request.files.get("fichier")
+        erreur = None
         if not titre or not contenu:
-            flash("Le titre et le contenu sont obligatoires.", "error")
+            erreur = "Le titre et le contenu sont obligatoires."
+        elif fichier and fichier.filename:
+            erreur = _joindre(annonce, fichier)
+        elif request.form.get("retirer_fichier") == "on":
+            annonce.nom_fichier = annonce.fichier = annonce.fichier_mime = None
+        if erreur:
+            db.session.rollback()
+            flash(erreur, "error")
         else:
             annonce.titre, annonce.contenu = titre, contenu
             db.session.commit()
@@ -257,12 +273,11 @@ def telecharger(annonce_id):
         # au démarrage (migrer_pieces_jointes_disque) ; le dossier commun à
         # toutes les écoles n'est plus jamais lu.
         abort(404)
-    # Toujours en téléchargement, jamais affichée dans la page : un
-    # fichier envoyé par un utilisateur ne s'exécute pas dans le site.
-    return send_file(
-        io.BytesIO(annonce.fichier), as_attachment=True, download_name=annonce.nom_fichier,
-        mimetype=type_mime_sur(annonce.nom_fichier),
-    )
+    # PDF et images s'ouvrent dans le navigateur (lecture sans
+    # téléchargement, déc. 2026) ; les autres documents sont téléchargés.
+    # Rien ne s'exécute dans le site : type déduit de l'extension, jamais
+    # de HTML, politique sans script (voir envoyer_fichier).
+    return envoyer_fichier(annonce.fichier, annonce.nom_fichier, telecharger=request.args.get("telecharger") == "1")
 
 
 def migrer_pieces_jointes_disque(app):

@@ -149,19 +149,30 @@ def html_vers_pdf(html):
     return tampon.read()
 
 
-def piece_jointe(nom_fichier):
-    """En-tête Content-Disposition d'un fichier à télécharger. Le nom peut
-    venir d'une saisie (classe « 6e A », référence, nom en arabe) : une
-    version ASCII sans espace pour les vieux navigateurs, et le nom exact
-    encodé (RFC 6266). Un caractère hors latin-1 dans l'en-tête faisait
-    échouer le téléchargement (erreur 500), audit oct. 2026."""
+def _disposition(mode, nom_fichier):
     import unicodedata
     from urllib.parse import quote
 
     nom = str(nom_fichier).replace("\r", "").replace("\n", "")
     simple = unicodedata.normalize("NFKD", nom).encode("ascii", "ignore").decode("ascii")
     simple = re.sub(r"[^A-Za-z0-9._-]+", "_", simple).strip("_") or "document"
-    return f"attachment; filename=\"{simple}\"; filename*=UTF-8''{quote(nom, safe='')}"
+    return f"{mode}; filename=\"{simple}\"; filename*=UTF-8''{quote(nom, safe='')}"
+
+
+def piece_jointe(nom_fichier):
+    """En-tête Content-Disposition d'un fichier à télécharger. Le nom peut
+    venir d'une saisie (classe « 6e A », référence, nom en arabe) : une
+    version ASCII sans espace pour les vieux navigateurs, et le nom exact
+    encodé (RFC 6266). Un caractère hors latin-1 dans l'en-tête faisait
+    échouer le téléchargement (erreur 500), audit oct. 2026."""
+    return _disposition("attachment", nom_fichier)
+
+
+def en_ligne(nom_fichier):
+    """En-tête Content-Disposition d'un document à lire dans le navigateur
+    (PDF produit par l'application : bulletin, reçu, certificat…). Le nom
+    sert si la personne choisit ensuite de l'enregistrer (déc. 2026)."""
+    return _disposition("inline", nom_fichier)
 
 
 DEBUTS_FORMULE = ("=", "+", "-", "@", "\t", "\r")
@@ -246,7 +257,7 @@ def export_pdf_liste(titre, sous_titre, entetes, lignes, nom_fichier):
     )
     reponse = make_response(html_vers_pdf(html))
     reponse.headers["Content-Type"] = "application/pdf"
-    reponse.headers["Content-Disposition"] = piece_jointe(f"{nom_fichier}.pdf")
+    reponse.headers["Content-Disposition"] = en_ligne(f"{nom_fichier}.pdf")
     return reponse
 
 
@@ -278,6 +289,46 @@ TYPES_MIME = {
 def type_mime_sur(nom_fichier):
     extension = nom_fichier.rsplit(".", 1)[-1].lower() if "." in (nom_fichier or "") else ""
     return TYPES_MIME.get(extension, "application/octet-stream")
+
+
+# Ce qu'un navigateur sait afficher lui-même, sans rien exécuter : PDF,
+# images, texte brut, vidéo. Tout le reste (Word, Excel…) est téléchargé.
+# Jamais de HTML ni de SVG ici : ils s'exécuteraient dans le site.
+EXTENSIONS_LISIBLES_EN_LIGNE = {"pdf", "txt", "mp4", "webm"} | EXTENSIONS_IMAGES
+
+# Politique d'un fichier ouvert dans le navigateur : aucun script, aucune
+# requête vers l'extérieur. Pas de « sandbox » : il empêche le lecteur PDF
+# du navigateur de s'ouvrir (page blanche, déc. 2026).
+CSP_FICHIER_EN_LIGNE = "default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'unsafe-inline'; frame-ancestors 'none'"
+
+
+def _extension(nom_fichier):
+    return nom_fichier.rsplit(".", 1)[-1].lower() if "." in (nom_fichier or "") else ""
+
+
+def lisible_en_ligne(nom_fichier):
+    return _extension(nom_fichier) in EXTENSIONS_LISIBLES_EN_LIGNE
+
+
+def est_image(nom_fichier):
+    return _extension(nom_fichier) in EXTENSIONS_IMAGES
+
+
+def envoyer_fichier(contenu, nom_fichier, telecharger=False):
+    """Réponse pour un fichier déposé par un utilisateur. Un PDF, une image,
+    un texte ou une vidéo s'ouvre dans le navigateur ; les autres types, ou
+    toute demande explicite (`telecharger`), partent en téléchargement.
+    Le type de contenu vient toujours de l'extension (type_mime_sur)."""
+    from io import BytesIO
+    from flask import send_file
+
+    ouvrir = lisible_en_ligne(nom_fichier) and not telecharger
+    reponse = send_file(BytesIO(contenu), mimetype=type_mime_sur(nom_fichier), as_attachment=not ouvrir,
+                        download_name=nom_fichier)
+    reponse.headers["Content-Disposition"] = (en_ligne if ouvrir else piece_jointe)(nom_fichier)
+    if ouvrir:
+        reponse.headers["Content-Security-Policy"] = CSP_FICHIER_EN_LIGNE
+    return reponse
 
 
 def nom_fichier_sur(nom_fichier):

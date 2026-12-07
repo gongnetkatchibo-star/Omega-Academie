@@ -171,6 +171,7 @@
           </details>
         {% endif %}
 
+        <a href="{{ url_for('main.aide') }}" {% if request.endpoint in ("main.aide", "main.guide") %}class="lien-actif"{% endif %}>{{ icone("livre") }} {{ _("Aide") }}</a>
         <a href="{{ url_for('main.profil') }}">{{ icone("profil") }} {{ _("Mon profil") }}</a>
         <form method="post" action="{{ url_for('auth.deconnexion') }}" class="form-deconnexion">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -215,10 +216,12 @@
         {% block content %}{% endblock %}
 {% if current_user.is_authenticated %}
       </div>
+      {% include "_pied.html" %}
     </div>
   </div>
 {% else %}
   </div>
+  {% include "_pied.html" %}
 {% endif %}
   <script src="{{ url_for('static', filename='js/recherche-nom.js') }}?v={{ version_fichier_statique('js/recherche-nom.js') }}"></script>
   <script src="{{ url_for('static', filename='js/application.js') }}?v={{ version_fichier_statique('js/application.js') }}"></script>

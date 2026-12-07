@@ -23,8 +23,27 @@
         <option value="F" {% if genre == "F" %}selected{% endif %}>{{ _("Féminin") }}</option>
       </select>
     </label>
+    <label>{{ _("Matricule") }}
+      <input type="text" value="{{ eleve.matricule }}" disabled>
+    </label>
+    {% if classes %}
+      {% set classe_choisie = request.form.get('classe_id', eleve.classe_id)|int %}
+      <label>{{ _("Classe") }}
+        <select name="classe_id">
+          {% for c in classes %}<option value="{{ c.id }}" {% if c.id == classe_choisie %}selected{% endif %}>{{ c.nom }}</option>{% endfor %}
+        </select>
+      </label>
+      <p class="lien-secondaire">{{ _("Changer la classe déplace l'élève tout de suite : ses notes et ses paiements le suivent, son matricule ne change pas, et ses frais de scolarité deviennent ceux de la nouvelle classe.") }}</p>
+    {% else %}
+      <label>{{ _("Classe") }}
+        <input type="text" value="{{ eleve.classe.nom }} ({{ eleve.classe.annee_scolaire }})" disabled>
+      </label>
+    {% endif %}
     {% set e = eleve %}
     {% include "eleves/_champs_dossier.html" %}
-    <button type="submit">{{ _("Enregistrer") }}</button>
+    <div class="barre-actions">
+      <button type="submit" class="bouton bouton-plein">{{ _("Enregistrer") }}</button>
+      <a class="bouton" href="{{ url_for('eleves.detail', eleve_id=eleve.id) }}">{{ _("Annuler") }}</a>
+    </div>
   </form>
 {% endblock %}

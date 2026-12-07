@@ -28,7 +28,7 @@
 
   {% if entrees %}
     <table class="table">
-      <thead><tr><th>{{ _("Date") }}</th><th>{{ _("Utilisateur") }}</th><th>{{ _("Action") }}</th><th>{{ _("Détails") }}</th></tr></thead>
+      <thead><tr><th>{{ _("Date") }}</th><th>{{ _("Utilisateur") }}</th><th>{{ _("Action") }}</th><th>{{ _("Détails") }}</th><th>{{ _("Adresse IP") }}</th></tr></thead>
       <tbody>
         {% for e in entrees %}
           <tr>
@@ -36,6 +36,7 @@
             <td>{{ e.utilisateur.nom_complet if e.utilisateur else "—" }}</td>
             <td>{{ e.action }}</td>
             <td>{{ e.details or "—" }}</td>
+            <td>{{ e.adresse_ip or "—" }}</td>
           </tr>
         {% endfor %}
       </tbody>

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "communication/_piece_jointe.html" import piece_jointe_annonce with context %}
 {% block title %}{{ _("Annonces") }}{% endblock %}
 {% block content %}
   {{ fil_ariane(("Annonces", None)) }}
@@ -50,7 +51,7 @@
             <strong>{{ a.titre }}</strong>
             <span style="white-space: pre-line;">{{ a.contenu }}</span>
             {% if a.nom_fichier %}
-              <span><a href="{{ url_for('communication.telecharger', annonce_id=a.id) }}">{{ icone("trombone") }} {{ _("Télécharger la pièce jointe") }}</a></span>
+              {{ piece_jointe_annonce(a) }}
             {% endif %}
             <span>{{ a.date_publication.strftime("%d/%m/%Y") }} — {{ a.auteur.nom_complet if a.auteur else "—" }} · {{ _("Pour :") }} {{ _(a.libelle_destinataire) }}{% if a.classe %} — {{ a.classe.nom }}{% endif %}</span>
           </div>

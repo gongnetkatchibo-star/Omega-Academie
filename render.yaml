@@ -9,7 +9,7 @@ services:
     name: omega-academie
     runtime: python
     plan: free
-    buildCommand: "pip install -r requirements.txt"
+    buildCommand: "pip install -r requirements.txt -c deploiement/contraintes.txt"
     startCommand: "gunicorn run:app --bind 0.0.0.0:$PORT"
     envVars:
       - key: FLASK_ENV
@@ -22,6 +22,11 @@ services:
           property: connectionString
       - key: MATRICULE_PREFIXE
         value: OA26
+      # L'application est derrière le serveur web de Render : sans ce
+      # réglage, tous les visiteurs ont la même adresse (une seule limite de
+      # tentatives de connexion pour tout le monde) et le site se croit en http.
+      - key: PROXY_COUCHES
+        value: "1"
       # Plan gratuit (512 Mo) : peu de processus, voir gunicorn.conf.py.
       - key: WEB_CONCURRENCY
         value: "2"

@@ -25,31 +25,56 @@
   </form>
 
   {% if ressources %}
-    <ul class="liste-demandes">
+    {% set peut_gerer = acces("bibliothecaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general", "enseignant", module="bibliotheque") %}
+    <ul class="etagere">
       {% for r in ressources %}
-        <li class="carte-demande">
-          <div class="infos">
-            <strong>{{ r.titre }}</strong>
-            {% if r.consultation_sur_place %}<span class="badge-retard">{{ icone("cadenas") }} {{ _("Consultation sur place") }}</span>{% endif %}
-            <span>{{ _(libelles_type.get(r.type, r.type)) }}{% if r.matiere %} · {{ r.matiere }}{% endif %}{% if r.public != "tous" %} · {{ _("Personnel seulement") }}{% endif %}</span>
+        {% set lien = url_for('bibliotheque.telecharger', ressource_id=r.id) %}
+        <li class="carte-livre">
+          {% set lisible = lisible_en_ligne(r.nom_fichier) %}
+          <a class="couverture couverture-{{ r.type }}" href="{{ lien }}" {% if lisible %}target="_blank" rel="noopener"{% endif %} title="{{ r.titre }}">
+            <span class="couverture-defaut" aria-hidden="true">
+              <span class="couverture-defaut-type">{{ _(libelles_type.get(r.type, r.type)) }}</span>
+              <span class="couverture-defaut-titre">{{ r.titre }}</span>
+              {% if r.matiere %}<span class="couverture-defaut-matiere">{{ r.matiere }}</span>{% endif %}
+            </span>
+            {% if r.a_une_couverture %}
+              <img src="{{ url_for('bibliotheque.couverture', ressource_id=r.id) }}" alt="" loading="lazy" onerror="this.remove()">
+            {% endif %}
+            {% if r.consultation_sur_place %}<span class="couverture-pastille" title="{{ _('Consultation sur place') }}">{{ icone("cadenas") }}</span>{% endif %}
+          </a>
+          <div class="carte-livre-texte">
+            <strong class="carte-livre-titre">{{ r.titre }}</strong>
+            <span class="carte-livre-details">{{ _(libelles_type.get(r.type, r.type)) }}{% if r.matiere %} · {{ r.matiere }}{% endif %}</span>
+            {% if r.consultation_sur_place %}<span class="badge badge-attention">{{ _("Consultation sur place") }}</span>{% endif %}
+            {% if r.public != "tous" %}<span class="badge badge-critique">{{ _("Personnel seulement") }}</span>{% endif %}
           </div>
-          <div class="actions">
+          <div class="carte-livre-actions">
             {% if r.consultation_sur_place %}
-              <a href="{{ url_for('bibliotheque.telecharger', ressource_id=r.id) }}" target="_blank">{{ _("Consulter en ligne") }}</a>
+              <a class="bouton bouton-plein" href="{{ lien }}" target="_blank" rel="noopener">{{ icone("oeil") }} {{ _("Consulter en ligne") }}</a>
+            {% elif lisible %}
+              <a class="bouton bouton-plein" href="{{ lien }}" target="_blank" rel="noopener">{{ icone("oeil") }} {{ _("Lire en ligne") }}</a>
+              <a class="bouton" href="{{ url_for('bibliotheque.telecharger', ressource_id=r.id, telecharger=1) }}">{{ icone("telecharger") }} {{ _("Télécharger") }}</a>
             {% else %}
-              <a href="{{ url_for('bibliotheque.telecharger', ressource_id=r.id) }}">{{ _("Télécharger") }}</a>
+              <a class="bouton bouton-plein" href="{{ lien }}">{{ icone("telecharger") }} {{ _("Télécharger") }}</a>
             {% endif %}
-            {% if responsable or r.ajoute_par_id == current_user.id %}
-              <form method="post" action="{{ url_for('bibliotheque.basculer_verrouillage', ressource_id=r.id) }}" style="display:inline;">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit">{{ _("Déverrouiller" if r.consultation_sur_place else "Verrouiller (sur place)") }}</button>
-              </form>
-            {% endif %}
-            {% if acces("bibliothecaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general") or (current_user.role == "enseignant" and r.ajoute_par_id == current_user.id) %}
-              <form method="post" action="{{ url_for('bibliotheque.supprimer', ressource_id=r.id) }}" style="display:inline;" onsubmit="return confirm({{ _("Supprimer définitivement cette ressource ?")|tojson|forceescape }});">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit" class="bouton-danger">{{ _("Supprimer") }}</button>
-              </form>
+            {% set peut_supprimer = acces("bibliothecaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general") or (current_user.role == "enseignant" and r.ajoute_par_id == current_user.id) %}
+            {% if (peut_gerer and (responsable or r.ajoute_par_id == current_user.id)) or peut_supprimer %}
+              <details class="carte-livre-gestion">
+                <summary>{{ _("Gérer") }}</summary>
+                {% if peut_gerer and (responsable or r.ajoute_par_id == current_user.id) %}
+                  <a href="{{ url_for('bibliotheque.modifier', ressource_id=r.id) }}">{{ _("Modifier, changer la couverture") }}</a>
+                  <form method="post" action="{{ url_for('bibliotheque.basculer_verrouillage', ressource_id=r.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="bouton-lien">{{ _("Déverrouiller" if r.consultation_sur_place else "Verrouiller (sur place)") }}</button>
+                  </form>
+                {% endif %}
+                {% if peut_supprimer %}
+                  <form method="post" action="{{ url_for('bibliotheque.supprimer', ressource_id=r.id) }}" onsubmit="return confirm({{ _("Supprimer définitivement cette ressource ?")|tojson|forceescape }});">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="bouton-lien bouton-lien-danger">{{ _("Supprimer") }}</button>
+                  </form>
+                {% endif %}
+              </details>
             {% endif %}
           </div>
         </li>

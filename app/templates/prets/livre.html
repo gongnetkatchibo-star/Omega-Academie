@@ -2,8 +2,21 @@
 {% block title %}{{ livre.titre }}{% endblock %}
 {% block content %}
   {{ fil_ariane(("Livres et prêts", url_for('prets.catalogue')), (livre.titre, None)) }}
-  <h1>{{ livre.titre }}</h1>
-  <p class="lien-secondaire">{{ livre.auteur or "" }}{% if livre.cote %} · {{ _("cote") }} {{ livre.cote }}{% endif %} · <strong class="{% if livre.disponibles %}solde-ok{% else %}solde-du{% endif %}">{{ livre.disponibles }} / {{ livre.exemplaires }} {{ _("disponible(s)") }}</strong></p>
+  <div class="fiche-livre">
+    <div class="couverture couverture-livre">
+      <span class="couverture-defaut" aria-hidden="true">
+        {% if livre.categorie %}<span class="couverture-defaut-type">{{ livre.categorie }}</span>{% endif %}
+        <span class="couverture-defaut-titre">{{ livre.titre }}</span>
+        {% if livre.auteur %}<span class="couverture-defaut-matiere">{{ livre.auteur }}</span>{% endif %}
+      </span>
+      {% if livre.couverture_mime %}<img src="{{ url_for('prets.couverture', livre_id=livre.id) }}" alt="" onerror="this.remove()">{% endif %}
+    </div>
+    <div>
+      <h1>{{ livre.titre }}</h1>
+      <p class="lien-secondaire">{{ livre.auteur or "" }}{% if livre.cote %} · {{ _("cote") }} {{ livre.cote }}{% endif %}{% if livre.categorie %} · {{ livre.categorie }}{% endif %}</p>
+      <p><span class="badge {% if livre.disponibles %}badge-ok{% else %}badge-critique{% endif %}">{{ livre.disponibles }} / {{ livre.exemplaires }} {{ _("disponible(s)") }}</span></p>
+    </div>
+  </div>
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}<ul class="flashes">{% for category, message in messages %}<li class="flash-{{ category }}">{{ _(message) }}</li>{% endfor %}</ul>{% endif %}
   {% endwith %}
@@ -61,7 +74,7 @@
 
   <details class="panneau">
     <summary><strong>{{ _("Modifier le livre") }}</strong></summary>
-    <form method="post">
+    <form method="post" enctype="multipart/form-data">
       {% include "prets/_formulaire_livre.html" %}
       <button type="submit">{{ _("Enregistrer") }}</button>
     </form>

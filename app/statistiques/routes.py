@@ -57,6 +57,48 @@ def _eleves_et_classes_visibles(annee=None):
     return annee, eleves, classes, classe_de
 
 
+def _graphiques_eleves(eleves, classes, classe_de, resultats, classe_selectionnee, contexte):
+    """Graphiques de la vue « Élèves et réussite », à partir des moyennes
+    déjà calculées (aucun chiffre n'est recalculé ici)."""
+    from app.services import graphiques
+    from app.services.moyennes import bareme_pour_classe
+
+    effectif, garcons, filles = contexte["effectif_total"], contexte["garcons"], contexte["filles"]
+    admis = non_admis = 0
+    moyennes = []
+    for e in eleves:
+        moyenne, reussi = resultats.get(e.id, (None, None))
+        if moyenne is None:
+            continue
+        admis, non_admis = admis + bool(reussi), non_admis + (not reussi)
+        if classe_selectionnee is not None:
+            moyennes.append(moyenne)
+        elif classe_de.get(e.id) is not None:
+            # Primaire noté sur 10, secondaire sur 20 : pour les réunir sur
+            # un même axe, chaque moyenne est ramenée sur 20.
+            moyennes.append(moyenne * 20 / bareme_pour_classe(classe_de[e.id]))
+
+    bareme = contexte["bareme"] or 20
+    return {
+        # Variable qualitative à deux ou trois modalités → secteurs.
+        "secteurs_sexe": graphiques.secteurs([
+            ("Garçons", garcons, "garcons"), ("Filles", filles, "filles"),
+            ("Non précisé", effectif - garcons - filles, "neutre"),
+        ]),
+        "secteurs_resultats": graphiques.secteurs([
+            ("Admis", admis, "admis"), ("Non admis", non_admis, "non-admis"),
+            ("Sans note", effectif - admis - non_admis, "neutre"),
+        ]),
+        # Variable quantitative continue → histogramme.
+        "histogramme_moyennes": graphiques.histogramme(
+            moyennes, bareme, bareme / 10, seuil=bareme / 2,
+        ) if moyennes else None,
+        "bareme_graphique": bareme,
+        "moyennes_ramenees": classe_selectionnee is None,
+        "effectif_max_classe": max((l["effectif"] for l in contexte["par_classe"]), default=0),
+    }
+
+
 @statistiques_bp.route("/")
 @login_required
 @roles_required(*ROLES_ACCES, module="statistiques")
@@ -65,8 +107,8 @@ def tableau():
     annee, eleves, classes, classe_de = _eleves_et_classes_visibles(annee_choisie)
     vue = request.args.get("vue", "global")
 
-    if vue.startswith("classe_"):
-        classe_id = int(vue.split("_", 1)[1])
+    if vue.startswith("classe_") and vue[7:].isdigit():
+        classe_id = int(vue[7:])
         classe_selectionnee = next((c for c in classes if c.id == classe_id), None)
         eleves_vue = [e for e in eleves if classe_selectionnee and classe_de.get(e.id) and classe_de[e.id].id == classe_selectionnee.id]
         titre_vue = classe_selectionnee.nom if classe_selectionnee else "Classe inconnue"
@@ -93,15 +135,36 @@ def tableau():
             cle: len(filtrer_eleves_par_situation(eleves_vue, annee, cle, classe_de, resumes=resumes))
             for cle in LIBELLES_FILTRE_FINANCE
         }
+        from app.services import graphiques
+
+        totaux = stats_financieres(eleves_vue, annee, classe_de, resumes=resumes)
         contexte.update(
+            # Encaissé / reste : deux parts d'un même tout → secteurs.
+            secteurs_recouvrement=graphiques.secteurs([
+                ("Encaissé", totaux["total_a_recouvrer"] - totaux["solde_a_recouvrer"], "encaisse"),
+                ("Reste à encaisser", totaux["solde_a_recouvrer"], "reste"),
+            ]),
+            # Deux montants par échéance, sur le même axe → barres groupées.
+            colonnes_echeances=graphiques.colonnes_groupees(
+                [(tr["libelle"], [tr["attendu"], tr["paye"]]) for tr in par_tranche.values()],
+                [("Attendu", "attendu"), ("Encaissé", "encaisse")],
+            ),
             par_tranche=par_tranche,
             libelles_filtre=LIBELLES_FILTRE_FINANCE,
             nb_par_filtre=nb_par_filtre,
-            **stats_financieres(eleves_vue, annee, classe_de, resumes=resumes),
+            **totaux,
         )
     else:
-        contexte["tableau_sexe"] = tableau_par_sexe(eleves_vue, annee)
-        contexte["stats_globales"] = stats_reussite(eleves_vue, annee)
+        from app.services.moyennes import moyennes_et_reussites
+        from app.services.statistiques import stats_par_classe
+
+        # Un seul calcul des moyennes, partagé par tous les tableaux de la page.
+        resultats = moyennes_et_reussites(eleves_vue, annee)
+        contexte["tableau_sexe"] = tableau_par_sexe(eleves_vue, annee, resultats)
+        contexte["stats_globales"] = stats_reussite(eleves_vue, annee, resultats)
+        contexte["par_classe"] = stats_par_classe(eleves_vue, annee, classes, classe_de, resultats) if vue == "global" else []
+        contexte["bareme"] = (10 if classe_selectionnee.niveau <= 6 else 20) if classe_selectionnee else None
+        contexte.update(_graphiques_eleves(eleves_vue, classes, classe_de, resultats, classe_selectionnee, contexte))
 
     return render_template("statistiques/tableau.html", **contexte)
 

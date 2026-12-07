@@ -162,6 +162,48 @@ def controler_montant(eleve, echeance, frais_annexe, montant, annee=None, sauf_p
     return None
 
 
+# Deux enregistrements identiques (même élève, même échéance, même
+# montant, même mode, même personne) dans ce délai : c'est un double clic
+# ou un formulaire renvoyé, pas un second versement.
+DELAI_DOUBLON_SECONDES = 60
+
+
+def verrouiller_dossier(eleve):
+    """À appeler juste avant de contrôler puis d'enregistrer un paiement :
+    le dossier de l'élève est réservé jusqu'à la fin de l'enregistrement.
+    Deux encaissements envoyés au même instant passent l'un après l'autre,
+    et le second voit le premier (sans effet sur SQLite, où les écritures
+    se suivent déjà une à une)."""
+    from sqlalchemy import select
+
+    db.session.execute(select(Eleve.id).where(Eleve.id == eleve.id).with_for_update())
+
+
+def doublon_recent(eleve, echeance, frais_annexe, montant, mode, utilisateur, annee=None):
+    """Message d'erreur si ce même paiement vient d'être enregistré par la
+    même personne (double clic, page renvoyée), sinon None."""
+    from datetime import timedelta
+    from app.services.temps import maintenant
+
+    requete = Paiement.query.filter(
+        Paiement.eleve_id == eleve.id, Paiement.echeance == echeance, Paiement.montant == montant,
+        Paiement.mode == mode, Paiement.enregistre_par_id == utilisateur.id,
+        Paiement.annee_scolaire == (annee or Eleve.annee_scolaire_courante()),
+        Paiement.date_paiement >= maintenant() - timedelta(seconds=DELAI_DOUBLON_SECONDES),
+    )
+    if frais_annexe:
+        requete = requete.filter(Paiement.frais_annexe_id == frais_annexe.id)
+    else:
+        requete = requete.filter(Paiement.frais_annexe_id.is_(None))
+    identique = requete.order_by(Paiement.id.desc()).first()
+    if identique is None:
+        return None
+    return (
+        f"Ce paiement vient déjà d'être enregistré (reçu {identique.numero_recu}) : il n'a pas été compté une deuxième fois. "
+        "S'il s'agit bien d'un second versement identique, recommence dans une minute."
+    )
+
+
 def annuler_recus(mouvement_id):
     """Le reçu déjà remis s'affiche « annulé » sur la page de vérification."""
     from app.models.document_verifiable import DocumentVerifiable

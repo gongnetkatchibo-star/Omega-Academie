@@ -8,7 +8,7 @@
   {% endwith %}
   <p>{{ _("Les cartes se remplissent toutes seules avec le dossier de chaque élève : nom, date et lieu de naissance, nationalité, classe, matricule et photo. Le PDF est une planche A4 à découper.") }}</p>
 
-  <form method="post" class="formulaire-etroit">
+  <form method="post" class="formulaire-etroit" target="_blank">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {% if eleve %}
       <input type="hidden" name="eleve_id" value="{{ eleve.id }}">

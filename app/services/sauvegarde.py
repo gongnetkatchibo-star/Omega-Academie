@@ -45,6 +45,13 @@ class ErreurRestauration(Exception):
     pass
 
 
+def _canonique(valeur):
+    """Écriture JSON sur laquelle porte la signature : clés triées, sans
+    espace. `ecrire_donnees` produit exactement le même texte, morceau
+    par morceau."""
+    return json.dumps(valeur, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
 def _empreinte(donnees):
     """Signature de l'archive (HMAC avec la clé secrète du serveur)."""
     import hashlib
@@ -52,13 +59,14 @@ def _empreinte(donnees):
     from flask import current_app
 
     contenu = {k: v for k, v in donnees.items() if k != "signature"}
-    texte = json.dumps(contenu, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    texte = _canonique(contenu).encode("utf-8")
     return hmac.new(current_app.config["SECRET_KEY"].encode("utf-8"), texte, hashlib.sha256).hexdigest()
 
 
 def signature_valide(donnees):
     """True : signée par ce serveur et intacte ; False : retouchée ou
-    signée ailleurs ; None : archive ancienne, sans signature."""
+    signée ailleurs ; None : sans signature (archive ancienne, ou
+    signature retirée). Seul True garantit que l'archive est intacte."""
     import hmac
 
     if not donnees.get("signature"):
@@ -118,38 +126,100 @@ def _depuis_json(valeur, colonne):
     return valeur
 
 
-def exporter_ecole(ecole):
-    """Dictionnaire complet des données de l'école, prêt pour json.dumps."""
-    tables = {}
-    for table in tables_de_l_ecole():
-        lignes = db.session.execute(
-            select(table).where(table.c.ecole_id == ecole.id).order_by(table.c.id), execution_options=TOUS
-        ).mappings().all()
-        tables[table.name] = [{c: _vers_json(v) for c, v in ligne.items()} for ligne in lignes]
+# Lignes lues à la fois pendant l'export : peu quand la table contient des
+# fichiers (jusqu'à 20 Mo chacun), pour ne jamais en avoir plus de
+# quelques-uns en mémoire.
+LOT_LIGNES = 500
+LOT_FICHIERS = 4
 
+
+def _lignes(table, ecole_id):
+    """Lignes de l'école dans cette table, lues par petits lots."""
+    lot = LOT_FICHIERS if any(isinstance(c.type, LargeBinary) for c in table.columns) else LOT_LIGNES
+    ids = db.session.execute(
+        select(table.c.id).where(table.c.ecole_id == ecole_id).order_by(table.c.id), execution_options=TOUS
+    ).scalars().all()
+    for debut in range(0, len(ids), lot):
+        lignes = db.session.execute(
+            select(table).where(table.c.id.in_(ids[debut:debut + lot])).order_by(table.c.id), execution_options=TOUS
+        ).mappings().all()
+        for ligne in lignes:
+            yield {c: _vers_json(v) for c, v in ligne.items()}
+
+
+def _liens_parents(ecole_id):
     eleves = db.metadata.tables["eleves"]
     parents = _table_parents()
     liens = db.session.execute(
-        select(parents).where(parents.c.eleve_id.in_(select(eleves.c.id).where(eleves.c.ecole_id == ecole.id))),
+        select(parents).where(parents.c.eleve_id.in_(select(eleves.c.id).where(eleves.c.ecole_id == ecole_id))),
         execution_options=TOUS,
     ).mappings().all()
-    tables[parents.name] = [dict(lien) for lien in liens]
+    return [dict(lien) for lien in liens]
 
+
+def _entete(ecole):
+    """Tout ce que contient la sauvegarde en dehors des tables."""
     from app.models.permission import Permission
+
     permissions = db.session.execute(
         select(Permission.role, Permission.module, Permission.autorise).where(Permission.ecole_id == ecole.id)
     ).all()
-
-    donnees = {
+    return {
         "version": VERSION_FORMAT,
         "date": maintenant().isoformat(timespec="seconds"),
         "ecole": {"nom": ecole.nom, "sigle": ecole.sigle, "prefixe_matricule": ecole.prefixe_matricule},
         "reglages_ecole": {champ: _vers_json(getattr(ecole, champ, None)) for champ in CHAMPS_ECOLE},
         "permissions": [{"role": r, "module": m, "autorise": bool(a)} for r, m, a in permissions],
-        "tables": tables,
     }
+
+
+def exporter_ecole(ecole):
+    """Dictionnaire complet des données de l'école, prêt pour json.dumps.
+    Tout est en mémoire : pour écrire une archive, préférer `ecrire_donnees`."""
+    donnees = _entete(ecole)
+    tables = {table.name: list(_lignes(table, ecole.id)) for table in tables_de_l_ecole()}
+    tables[_table_parents().name] = _liens_parents(ecole.id)
+    donnees["tables"] = tables
     donnees["signature"] = _empreinte(donnees)
     return donnees
+
+
+def ecrire_donnees(ecole, sortie):
+    """Écrit dans `sortie` (fichier binaire) le même contenu que
+    json.dumps(exporter_ecole(ecole)), ligne après ligne : la mémoire
+    utilisée ne dépend plus de la taille de l'école (une bibliothèque de
+    plusieurs Go faisait échouer la sauvegarde, audit déc. 2026).
+
+    La signature porte sur l'écriture « canonique » du contenu (voir
+    _empreinte) : on écrit donc dans cet ordre exact, clés triées, et la
+    signature vient à la fin du fichier."""
+    import hashlib
+    import hmac
+    from flask import current_app
+
+    signature = hmac.new(current_app.config["SECRET_KEY"].encode("utf-8"), digestmod=hashlib.sha256)
+
+    def ecrire(texte):
+        morceau = texte.encode("utf-8")
+        signature.update(morceau)
+        sortie.write(morceau)
+
+    entete = _entete(ecole)
+    # Ordre alphabétique des clés : date, ecole, permissions, reglages_ecole, tables, version.
+    ecrire("{" + ",".join(
+        f"{_canonique(cle)}:{_canonique(entete[cle])}" for cle in ("date", "ecole", "permissions", "reglages_ecole")
+    ))
+    ecrire(',"tables":{')
+    sources = {table.name: (lambda table=table: _lignes(table, ecole.id)) for table in tables_de_l_ecole()}
+    sources[_table_parents().name] = lambda: _liens_parents(ecole.id)
+    for rang, nom in enumerate(sorted(sources)):
+        ecrire(("," if rang else "") + _canonique(nom) + ":[")
+        for position, ligne in enumerate(sources[nom]()):
+            ecrire(("," if position else "") + _canonique(ligne))
+        ecrire("]")
+    ecrire('},"version":' + _canonique(entete["version"]))
+    signature.update(b"}")  # l'accolade finale fait partie du texte signé
+    sortie.write((',"signature":' + _canonique(signature.hexdigest()) + "}").encode("utf-8"))
 
 
 def lire_archive(archive):

@@ -1,7 +1,12 @@
 {% extends "base.html" %}
+{% from "communication/_piece_jointe.html" import piece_jointe_annonce with context %}
 {% block title %}{{ annonce.titre }}{% endblock %}
 {% block content %}
+  {{ fil_ariane(("Annonces", url_for('communication.liste')), (annonce.titre, None)) }}
   <h1>{{ annonce.titre }}</h1>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<ul class="flashes">{% for category, message in messages %}<li class="flash-{{ category }}">{{ _(message) }}</li>{% endfor %}</ul>{% endif %}
+  {% endwith %}
   <p class="lien-secondaire">{{ annonce.date_publication.strftime("%d/%m/%Y") }} — {{ annonce.auteur.nom_complet if annonce.auteur else "—" }} · {{ _("Pour :") }} {{ _(annonce.libelle_destinataire) }}</p>
 
   <div class="carte-attente">
@@ -9,7 +14,7 @@
   </div>
 
   {% if annonce.nom_fichier %}
-    <p class="lien-secondaire"><a href="{{ url_for('communication.telecharger', annonce_id=annonce.id) }}">{{ _("Télécharger la pièce jointe") }}</a></p>
+    {{ piece_jointe_annonce(annonce) }}
   {% endif %}
 
   <p class="lien-secondaire"><a href="{{ url_for('communication.liste') }}">{{ _("← Toutes les annonces") }}</a></p>

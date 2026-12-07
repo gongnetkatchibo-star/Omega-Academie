@@ -9,7 +9,7 @@ from app.models.user import User
 from app.models.salaire import Salaire, STATUTS_SALAIRE, LIBELLES_STATUT_SALAIRE, MOIS_LIBELLES
 from app.models.mouvement_caisse import MouvementCaisse, TYPE_SALAIRE_AUTO
 from app.salaires import salaires_bp
-from app.utils import roles_required, export_csv, export_xlsx, export_pdf_liste, piece_jointe
+from app.utils import roles_required, export_csv, export_xlsx, export_pdf_liste, en_ligne
 from app.services.journal import journaliser
 from app.services.temps import maintenant
 
@@ -98,7 +98,9 @@ def exporter(format_fichier):
 def nouveau():
     # Tout compte actif peut être payé ici — pas seulement les enseignants,
     # la direction et le personnel administratif ont aussi un salaire.
-    personnel = User.query.filter_by(statut="actif").filter(User.role != "eleve").order_by(User.nom_complet).all()
+    # Seulement le personnel : ni les élèves ni les parents ne touchent un salaire.
+    personnel = (User.query.filter_by(statut="actif").filter(User.role.notin_(("eleve", "parent")))
+                 .order_by(User.nom_complet).all())
 
     # Dernière fonction utilisée pour chaque personne, pour pré-remplir
     # le champ automatiquement (évite de la retaper à chaque salaire).
@@ -269,7 +271,7 @@ def _fiche_pdf(salaire):
     )
     reponse = make_response(html_vers_pdf(html))
     reponse.headers["Content-Type"] = "application/pdf"
-    reponse.headers["Content-Disposition"] = piece_jointe(f"fiche_paie_{reference}.pdf")
+    reponse.headers["Content-Disposition"] = en_ligne(f"fiche_paie_{reference}.pdf")
     return reponse
 
 
