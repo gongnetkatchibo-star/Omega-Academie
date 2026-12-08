@@ -6,10 +6,10 @@
   <form method="post" class="formulaire-etroit" target="_blank">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Nom du signataire
-      <input type="text" name="signataire_nom" value="{{ parametre.nom_directeur or '' }}">
+      <input type="text" name="signataire_nom" maxlength="120" value="{{ parametre.nom_directeur or '' }}">
     </label>
     <label>Qualité
-      <input type="text" name="signataire_qualite" value="{{ parametre.titre_directeur or 'Directeur' }}" required>
+      <input type="text" name="signataire_qualite" maxlength="120" value="{{ parametre.titre_directeur or 'Directeur' }}" required>
     </label>
     <label>Genre du signataire
       <select name="signataire_genre">

@@ -76,8 +76,23 @@ class Config:
     PROXY_COUCHES = int(os.environ.get("PROXY_COUCHES", "0"))
 
     # Compteur des tentatives de connexion. « memory:// » = un compteur
-    # par processus ; indiquer une adresse Redis pour un compteur commun.
+    # par processus ; une adresse Redis (redis://127.0.0.1:6379/0, posée
+    # par deploiement/installer.sh) = un compteur commun à tous les
+    # processus, qui survit aussi à un redémarrage de l'application.
     RATELIMIT_STORAGE_URI = os.environ.get("RATELIMIT_STORAGE_URI", "memory://")
+    # Redis en panne : le site continue de répondre, avec le compteur par
+    # processus le temps que Redis revienne (jamais de site bloqué, jamais
+    # de connexion sans limite).
+    RATELIMIT_IN_MEMORY_FALLBACK_ENABLED = True
+    RATELIMIT_STORAGE_OPTIONS = (
+        {"socket_connect_timeout": 1, "socket_timeout": 1}
+        if RATELIMIT_STORAGE_URI.startswith(("redis", "rediss")) else {}
+    )
+
+    # Copie des sauvegardes hors du serveur : adresse d'un conteneur de
+    # stockage Azure avec sa signature d'accès (services/sauvegarde_distante.py).
+    # Un secret : dans .env seulement.
+    SAUVEGARDE_DISTANTE_URL = os.environ.get("SAUVEGARDE_DISTANTE_URL", "").strip()
 
     # Durée pendant laquelle un processus garde les permissions en mémoire.
     PERMISSIONS_CACHE_SECONDES = int(os.environ.get("PERMISSIONS_CACHE_SECONDES", "20"))
@@ -146,6 +161,9 @@ class TestingConfig(Config):
     # la production (base d'essai VIDÉE à chaque test — jamais la vraie).
     SQLALCHEMY_DATABASE_URI = avec_pilote(os.environ.get("TEST_DATABASE_URL")) or "sqlite:///:memory:"
     SQLALCHEMY_ENGINE_OPTIONS = {}
+    SAUVEGARDE_DISTANTE_URL = ""  # jamais le vrai stockage
+    RATELIMIT_STORAGE_URI = "memory://"  # jamais le Redis du serveur
+    RATELIMIT_STORAGE_OPTIONS = {}
     PERMISSIONS_CACHE_SECONDES = 0  # toujours relues : un test voit tout de suite ses changements
     AFFICHER_SECRETS_SANS_EMAIL = True
 

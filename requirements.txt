@@ -12,16 +12,20 @@ psycopg2-binary==2.9.10
 gunicorn==23.0.0
 sentry-sdk[flask]==2.17.0
 Flask-Limiter==3.8.0
+# Compteur de tentatives de connexion commun à tous les processus.
+redis==8.2.0
 SQLAlchemy==2.1.1
 tzdata==2025.2
 qrcode==8.0
-Pillow>=10.0
+Pillow>=13.0
 # Versions fixées (audit oct. 2026) : plus de mise à jour imprévue au déploiement.
 Werkzeug==3.1.9
 Jinja2==3.1.6
 # Figé : pypdf 7 fait échouer les PDF avec filigrane produits par xhtml2pdf
 # (constaté déc. 2026). Même version que deploiement/contraintes.txt.
-pypdf==6.19.0
+pypdf==6.21.4
+# Chiffrement du secret de la double vérification par application.
+cryptography>=44
 # Lecture sûre des fichiers Excel importés (openpyxl s'en sert s'il est présent).
 defusedxml==0.7.1
 # Première page d'un PDF en image, pour les couvertures de la bibliothèque.

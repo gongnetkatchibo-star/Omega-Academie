@@ -87,6 +87,12 @@ class User(AppartientEcole, UserMixin, db.Model):
     # Change à chaque nouveau mot de passe : les sessions ouvertes avant
     # (un téléphone perdu, un cookie volé) ne sont plus reconnues.
     version_session = db.Column(db.Integer, default=0, nullable=False)
+    # Double vérification par application (services/totp.py) : secret
+    # partagé avec le téléphone (chiffré), actif une fois un premier code
+    # saisi, et dernier pas de temps accepté (un code ne sert qu'une fois).
+    totp_secret = db.Column(db.String(255))
+    totp_actif = db.Column(db.Boolean, default=False, nullable=False)
+    totp_dernier_pas = db.Column(db.Integer)
     # Dernière connexion réussie (console de la plateforme).
     derniere_connexion = db.Column(db.DateTime)
 

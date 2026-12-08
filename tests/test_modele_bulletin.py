@@ -123,6 +123,10 @@ def test_bulletin_du_college_au_modele_officiel(client, db, creer_utilisateur, c
     _evaluer(db, classe, "Anglais", "composition", {awa: 15, ali: 11})
     _evaluer(db, classe, "Géographie", "devoir", {awa: 9, ali: 13})
     _evaluer(db, classe, "EPS", "devoir", {awa: 17, ali: 15})
+    from app.models.discipline import Incident
+    for jour in (3, 4):
+        db.session.add(Incident(eleve_id=awa.id, classe_id=classe.id, date=date(2026, 11, jour), type="retard", minutes=10))
+    db.session.commit()
     connecter(client, "f@t.com")
     _choisir_modele_officiel(client)
 
@@ -139,7 +143,7 @@ def test_bulletin_du_college_au_modele_officiel(client, db, creer_utilisateur, c
         # (20 + 15) / 3 ; (43,5 + 9) / 4 ; 17 / 1.
         "Moy. Matières littéraires 11.67", "Moy. Matières scientifiques 13.12", "Moy. Matières diverses 17.00",
         "TOTAL 8 104.50", "Moyenne du trimestre 13.06 / 20", "Rang 1er / 2",
-        "Moyenne supérieure de la classe 13.06 / 20", "Distinctions Félicitations", "Tableau d'honneur",
+        "Moyenne supérieure de la classe 13.06 / 20", "Retard 2", "Distinctions Félicitations", "Tableau d'honneur",
         "Avertissement de conduite", "Blâme de travail", "Exclusion", "Observation générale",
     ):
         assert attendu in texte, attendu

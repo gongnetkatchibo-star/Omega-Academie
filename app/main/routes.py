@@ -262,7 +262,55 @@ def guide(cle):
 @login_required
 def profil():
     numeros = NumeroTelephone.query.filter_by(user_id=current_user.id).all()
-    return render_template("main/profil.html", numeros=numeros, operateurs=OPERATEURS_TCHAD)
+    from app.services import totp
+    return render_template(
+        "main/profil.html", numeros=numeros, operateurs=OPERATEURS_TCHAD,
+        application_proposee=totp.proposee_a(current_user), application_active=totp.active(current_user),
+    )
+
+
+@main_bp.route("/profil/double-verification", methods=["GET", "POST"])
+@login_required
+@limiter.limit("10 per minute", methods=["POST"])
+def double_verification():
+    """Activer, confirmer ou retirer la double vérification par
+    application (services/totp.py)."""
+    from app.services import totp
+    from app.services.journal import journaliser
+    from app.services.verification import qr_code_data_uri
+
+    if not totp.proposee_a(current_user):
+        abort(403)
+    user = current_user._get_current_object()
+    if request.method == "POST":
+        action = request.form.get("action")
+        if action in ("preparer", "retirer") and not user.verifier_mot_de_passe(request.form.get("mot_de_passe", "")):
+            flash("Le mot de passe actuel est incorrect.", "error")
+        elif action == "preparer":
+            totp.preparer(user)
+            db.session.commit()
+        elif action == "retirer":
+            totp.retirer(user)
+            journaliser("double_verification_retiree", cible_type="User", cible_id=user.id)
+            db.session.commit()
+            flash("Double vérification par application retirée.", "info")
+            return redirect(url_for("main.profil"))
+        elif action == "confirmer" and user.totp_secret and not user.totp_actif:
+            if totp.verifier(user, request.form.get("code", "")):
+                user.totp_actif = True
+                journaliser("double_verification_activee", cible_type="User", cible_id=user.id)
+                db.session.commit()
+                flash("Double vérification activée : le code de l'application sera demandé à chaque connexion.", "info")
+                return redirect(url_for("main.profil"))
+            flash("Code invalide ou expiré.", "error")
+        return redirect(url_for("main.double_verification"))
+
+    secret = None if user.totp_actif else totp.secret_de(user)
+    return render_template(
+        "main/double_verification.html", active=totp.active(user),
+        secret=totp.secret_lisible(secret) if secret else None,
+        qr=qr_code_data_uri(totp.adresse_otpauth(user, secret)) if secret else None,
+    )
 
 
 @main_bp.route("/profil/mot-de-passe", methods=["POST"])

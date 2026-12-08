@@ -40,6 +40,16 @@
     <button type="submit">{{ _("Changer le mot de passe") }}</button>
   </form>
 
+  {% if application_proposee %}
+    <h2>{{ _("Double vérification") }}</h2>
+    {% if application_active %}
+      <p>{{ icone("bouclier") }} {{ _("Activée : un code de l'application de ton téléphone est demandé à chaque connexion.") }}</p>
+    {% else %}
+      <p>{{ _("Protège ton compte même si ton mot de passe est découvert : à la connexion, un code affiché par une application de ton téléphone est demandé.") }}</p>
+    {% endif %}
+    <p><a class="bouton" href="{{ url_for('main.double_verification') }}">{{ _("Gérer la double vérification") if application_active else _("Activer la double vérification") }}</a></p>
+  {% endif %}
+
   <h2>{{ _("Mes numéros") }}</h2>
   {% if numeros %}
     <ul class="liste-demandes">

@@ -12,7 +12,12 @@ deploiement/LISEZMOI.md.
 
 Copie complète de la base (toutes les écoles, tous les comptes), faite
 par l'outil de PostgreSQL : c'est elle qui sert à tout remettre en place
-après une panne du serveur."""
+après une panne du serveur.
+
+    flask copier-sauvegardes-ailleurs --dossier /var/sauvegardes/toumai --garder 30
+
+Recopie ces fichiers hors du serveur (services/sauvegarde_distante.py),
+pour qu'ils survivent à la perte de la machine."""
 
 import os
 import re
@@ -87,6 +92,28 @@ def enregistrer_commandes(app):
         os.replace(chemin + ".partiel", chemin)  # jamais de copie à moitié écrite
         _garder_les_plus_recentes(dossier, re.compile(r"^base_\d{8}_\d{6}\.(dump|sqlite)$"), garder)
         click.echo(f"✓ Base copiée : {chemin} ({os.path.getsize(chemin) // 1024} Ko)")
+
+    @app.cli.command("copier-sauvegardes-ailleurs")
+    @click.option("--dossier", default=None, help="Dossier des sauvegardes (défaut : instance/sauvegardes).")
+    @click.option("--garder", default=30, show_default=True, help="Copies conservées dans le stockage, pour la base et pour chaque école.")
+    def copier_sauvegardes_ailleurs(dossier, garder):
+        """Recopie les sauvegardes dans le stockage hors du serveur."""
+        from app.services import sauvegarde_distante
+
+        adresse = app.config.get("SAUVEGARDE_DISTANTE_URL")
+        if not adresse:
+            # Pas une erreur : la sauvegarde de la nuit ne doit pas
+            # passer pour ratée tant que le stockage n'est pas réglé.
+            click.echo("Copie hors du serveur non réglée (SAUVEGARDE_DISTANTE_URL vide) : rien n'est envoyé.")
+            return
+        dossier = dossier or os.path.join(app.instance_path, "sauvegardes")
+        if not os.path.isdir(dossier):
+            raise click.ClickException(f"Dossier introuvable : {dossier}")
+        try:
+            envoyees, supprimees = sauvegarde_distante.copier(dossier, adresse, garder, journal=click.echo)
+        except sauvegarde_distante.EchecCopie as erreur:
+            raise click.ClickException(str(erreur))
+        click.echo(f"✓ Copie hors du serveur : {envoyees} fichier(s) envoyé(s), {supprimees} ancienne(s) copie(s) retirée(s)")
 
     @app.cli.command("sauvegarder-ecoles")
     @click.option("--dossier", default=None, help="Dossier où écrire les archives (défaut : instance/sauvegardes).")

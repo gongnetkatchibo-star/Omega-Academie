@@ -127,6 +127,16 @@ def _statuts(eleves, classe):
     return statuts
 
 
+def _retards(classe):
+    """{eleve_id: nombre de retards} notés au registre de discipline pour la classe."""
+    from app.models.discipline import Incident
+
+    compte = defaultdict(int)
+    for incident in Incident.query.filter_by(classe_id=classe.id, type="retard").all():
+        compte[incident.eleve_id] += 1
+    return compte
+
+
 def _enseignant_de_la_classe(classe):
     """Au primaire, l'enseignant de la classe : celui qui y a le plus de matières."""
     from app.models.enseignant import Affectation
@@ -213,7 +223,7 @@ def contexte(classe, calcul, pages):
         "email_ecole": parametre.email_documents or "",
         "titre_periode": TITRES_PERIODE.get(calcul["periode"], f"— {calcul['libelle_periode'].upper()}"),
         "cycle": classe.cycle.upper(),
-        "statuts": _statuts(eleves, classe),
+        "statuts": _statuts(eleves, classe), "retards": {} if primaire else _retards(classe),
         "enseignant": _enseignant_de_la_classe(classe) if primaire else "",
         "directeur_primaire": _directeur_du_primaire(parametre) if primaire else "",
     }

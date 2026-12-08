@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block title %}{{ nom_plateforme() }}{% endblock %}
 {% block content %}
-  <section class="hero">
+  <section class="hero hero-avec-globe">
+    <div class="hero-contenu">
     <img class="hero-logo" src="{{ url_for('static', filename='images/logo-toumai.svg') }}?v={{ version_fichier_statique('images/logo-toumai.svg') }}" alt="" width="150" height="123">
     <h1>{{ nom_plateforme() }}</h1>
     <p class="hero-texte">{{ _("Gestion scolaire : inscriptions, notes, finances, emploi du temps et communication.") }}</p>
@@ -13,5 +14,12 @@
       {{ _("Vous avez reçu un bulletin, un certificat ou un reçu ?") }}
       <a href="{{ url_for('main.verifier_formulaire') }}">{{ _("Vérifier qu'il est authentique") }}</a>
     </p>
+    </div>
+    <div class="hero-globe">
+      <canvas id="globe-accueil" role="img" aria-label="{{ _('Globe terrestre en rotation, le Tchad mis en valeur') }}" data-etiquette="{{ _('Tchad') }}"></canvas>
+    </div>
   </section>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/globe.js') }}?v={{ version_fichier_statique('js/globe.js') }}" defer></script>
 {% endblock %}

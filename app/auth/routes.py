@@ -378,6 +378,14 @@ def connexion():
             destination = None
 
         if exige_double_authentification(user) and not appareil_de_confiance(user):
+            from app.services import totp
+
+            if totp.active(user):
+                # Code de l'application du téléphone : rien à envoyer.
+                user.essais_code = 0
+                db.session.commit()
+                session["double_auth"] = {"id": user.id, "next": destination, "mode": "application"}
+                return redirect(url_for("auth.code_connexion"))
             return _demander_code_connexion(user, destination)
         return _ouvrir_session(user, destination)
 
@@ -394,6 +402,10 @@ ESSAIS_CODE_MAX = 5
 def exige_double_authentification(user):
     """Direction et comptabilité d'une école qui a activé l'option (et le
     développeur si la plateforme l'exige, DOUBLE_AUTH_DEVELOPPEUR)."""
+    from app.services import totp
+
+    if totp.active(user):
+        return True  # la personne l'a activée elle-même : toujours demandée
     if user.role == "developpeur":
         return bool(current_app.config.get("DOUBLE_AUTH_DEVELOPPEUR"))
     return user.role in ROLES_DOUBLE_AUTH and bool(user.ecole and user.ecole.double_authentification)
@@ -481,7 +493,36 @@ def code_connexion():
     user, etat = _compte_en_double_auth()
     if user is None:
         return redirect(url_for("auth.connexion"))
-    if request.method == "POST":
+    par_application = etat.get("mode") == "application"
+    if request.method == "POST" and par_application:
+        from datetime import timedelta
+        from app.services import totp
+        from app.services.journal import adresse_ip
+
+        if totp.verifier(user, request.form.get("code", "")):
+            user.essais_code = 0
+            db.session.commit()
+            session.pop("double_auth", None)
+            return _ouvrir_session(user, etat.get("next"), request.form.get("se_souvenir") == "on")
+        user.essais_code = (user.essais_code or 0) + 1
+        if user.essais_code >= ESSAIS_CODE_MAX:
+            # Le mot de passe est connu de celui qui essaie des codes : le
+            # compte est mis à l'abri le temps du blocage habituel.
+            from app.models.journal import JournalAction
+
+            user.essais_code = 0
+            user.bloque_jusqua = maintenant() + timedelta(minutes=current_app.config["BLOCAGE_MINUTES"])
+            db.session.add(JournalAction(
+                ecole_id=user.ecole_id, action="compte_bloque", cible_type="User", cible_id=user.id,
+                details=f"{user.email} — codes de l'application faux répétés", adresse_ip=adresse_ip(),
+            ))
+            db.session.commit()
+            session.pop("double_auth", None)
+            flash("Trop de codes faux : ce compte est bloqué quelques minutes.", "error")
+            return redirect(url_for("auth.connexion"))
+        db.session.commit()
+        flash("Code invalide ou expiré.", "error")
+    elif request.method == "POST":
         if user.verifier_code_2fa(request.form.get("code", "")):
             user.invalider_code_2fa()
             db.session.commit()
@@ -494,7 +535,23 @@ def code_connexion():
             flash("Trop de codes faux. Reconnecte-toi pour recevoir un nouveau code.", "error")
             return redirect(url_for("auth.connexion"))
         flash("Code invalide ou expiré.", "error")
-    return render_template("auth/code_connexion.html", email=user.email)
+    return render_template("auth/code_connexion.html", email=user.email, par_application=par_application)
+
+
+@auth_bp.route("/code-connexion/par-email", methods=["POST"])
+@limiter.limit("3 per minute")
+def code_connexion_par_email():
+    """Téléphone perdu ou déchargé : le code part par email à la place."""
+    user, etat = _compte_en_double_auth()
+    if user is None:
+        return redirect(url_for("auth.connexion"))
+    if _envoyer_code_connexion(user):
+        session["double_auth"] = {"id": user.id, "next": etat.get("next"), "essais": 0}
+        from app.services.journal import journaliser_securite
+        journaliser_securite("code_par_email_au_lieu_de_l_application", user.email, utilisateur=user, cible_type="User", cible_id=user.id)
+    else:
+        flash("Le code de connexion n'a pas pu partir par email. Réessaie dans quelques minutes.", "error")
+    return redirect(url_for("auth.code_connexion"))
 
 
 @auth_bp.route("/code-connexion/renvoyer", methods=["POST"])
@@ -503,6 +560,8 @@ def renvoyer_code_connexion():
     user, _etat = _compte_en_double_auth()
     if user is None:
         return redirect(url_for("auth.connexion"))
+    if _etat.get("mode") == "application":
+        return redirect(url_for("auth.code_connexion"))
     if _envoyer_code_connexion(user):
         flash("Nouveau code envoyé.", "info")
     else:

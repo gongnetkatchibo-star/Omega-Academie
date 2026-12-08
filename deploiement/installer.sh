@@ -52,7 +52,7 @@ etape "1/8 Paquets du système"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 apt-get install -y -qq python3 python3-venv python3-pip python3-dev build-essential libpq-dev \
-    postgresql postgresql-client nginx rsync curl > /dev/null
+    postgresql postgresql-client nginx rsync curl redis-server > /dev/null
 python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)' \
     || arret "Python 3.10 ou plus récent est nécessaire (trouvé : $(python3 --version))."
 echo "✓ $(python3 --version), PostgreSQL et nginx installés"
@@ -99,6 +99,17 @@ SQL
     echo "✓ Base « $BASE » et fichier .env créés"
 else
     echo "✓ Fichier .env déjà en place : réglages conservés"
+fi
+# Compteur de tentatives de connexion commun à tous les processus : Redis,
+# joignable depuis le serveur seulement. Un réglage déjà présent est gardé.
+systemctl enable --now redis-server > /dev/null 2>&1 || true
+if ! grep -q "^RATELIMIT_STORAGE_URI=" "$ENV"; then
+    if redis-cli -h 127.0.0.1 ping 2> /dev/null | grep -q PONG; then
+        regler RATELIMIT_STORAGE_URI "redis://127.0.0.1:6379/0"
+        echo "✓ Compteur de connexions commun (Redis)"
+    else
+        echo "  (Redis ne répond pas : compteur de connexions par processus)"
+    fi
 fi
 chown "$COMPTE:" "$ENV"
 chmod 600 "$ENV"

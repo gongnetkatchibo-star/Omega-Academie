@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_macros.html" import champ_mot_de_passe %}
+{% block title %}{{ _("Double vérification") }}{% endblock %}
+{% block content %}
+  {{ fil_ariane(("Mon profil", url_for("main.profil")), ("Double vérification", None)) }}
+  <h1>{{ _("Double vérification") }}</h1>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<ul class="flashes">{% for category, message in messages %}<li class="flash-{{ category }}">{{ _(message) }}</li>{% endfor %}</ul>{% endif %}
+  {% endwith %}
+
+  {% if active %}
+    <p>{{ _("Activée : un code de l'application de ton téléphone est demandé à chaque connexion.") }}</p>
+    <p class="lien-secondaire">{{ _("Téléphone changé ou perdu : retire-la ici, puis active-la de nouveau avec le nouveau téléphone.") }}</p>
+    <form method="post" class="formulaire-etroit" autocomplete="off" onsubmit="return confirm({{ _("Retirer la double vérification de ce compte ?")|tojson|forceescape }});">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="retirer">
+      <label>{{ _("Mot de passe actuel") }}
+        {{ champ_mot_de_passe("mot_de_passe", autocomplete="current-password") }}
+      </label>
+      <button type="submit" class="bouton-danger">{{ _("Retirer la double vérification") }}</button>
+    </form>
+  {% elif secret %}
+    <ol>
+      <li>{{ _("Installe sur ton téléphone une application de codes : Google Authenticator ou Microsoft Authenticator (gratuites).") }}</li>
+      <li>{{ _("Dans l'application, choisis « Ajouter un compte » puis scanne ce code QR.") }}</li>
+      <li>{{ _("Saisis ci-dessous le code à 6 chiffres que l'application affiche.") }}</li>
+    </ol>
+    <p><img src="{{ qr }}" alt="{{ _("Code QR à scanner avec l'application de codes") }}" width="220" height="220"></p>
+    <p class="lien-secondaire">{{ _("Impossible de scanner ? Saisis cette clé dans l'application :") }} <strong dir="ltr">{{ secret }}</strong></p>
+    <form method="post" class="formulaire-etroit" autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="confirmer">
+      <label>{{ _("Code de l'application") }}
+        <input type="text" name="code" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" autocomplete="one-time-code" required autofocus>
+      </label>
+      <button type="submit" class="bouton bouton-plein">{{ _("Activer") }}</button>
+    </form>
+    <p class="lien-secondaire">{{ _("Ne montre ce code QR à personne : il permet de fabriquer tes codes de connexion.") }}</p>
+  {% else %}
+    <p>{{ _("Protège ton compte même si ton mot de passe est découvert : à la connexion, un code affiché par une application de ton téléphone est demandé.") }}</p>
+    <p>{{ _("Le code se calcule sur le téléphone, sans réseau ni email. Sans ton téléphone, un code par email reste possible.") }}</p>
+    <form method="post" class="formulaire-etroit" autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="preparer">
+      <label>{{ _("Mot de passe actuel") }}
+        {{ champ_mot_de_passe("mot_de_passe", autocomplete="current-password") }}
+      </label>
+      <button type="submit" class="bouton bouton-plein">{{ _("Commencer") }}</button>
+    </form>
+  {% endif %}
+{% endblock %}

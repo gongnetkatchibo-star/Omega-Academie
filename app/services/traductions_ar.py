@@ -1524,6 +1524,7 @@ for _cle, _valeur in {
     "Formule": "الصيغة",
     "Factures": "الفواتير",
     "Matricules": "أرقام التسجيل",
+    "Globe terrestre en rotation, le Tchad mis en valeur": "كرة أرضية تدور مع إبراز تشاد",
     "Supprimer le dossier": "حذف الملف",
     "Supprimer définitivement": "حذف نهائي",
     "Supprimer définitivement cet élève ?": "هل تريدون حذف هذا التلميذ نهائيًا؟",
@@ -1662,5 +1663,51 @@ for _cle, _valeur in {
         "بعض نقاط هذه السنة مغلقة: لا يمكن تغيير المعاملات. أعد فتح الفترة أولاً (الإدارة).",
     "L'appel d'une année scolaire passée ne se modifie plus : date ramenée à aujourd'hui.":
         "لا يُعدَّل غياب سنة دراسية سابقة: أُعيد التاريخ إلى اليوم.",
+    "Double vérification":
+        "التحقق المزدوج",
+    "Activée : un code de l'application de ton téléphone est demandé à chaque connexion.":
+        "مفعَّل: يُطلب رمز من تطبيق هاتفك عند كل دخول.",
+    "Protège ton compte même si ton mot de passe est découvert : à la connexion, un code affiché par une application de ton téléphone est demandé.":
+        "احمِ حسابك حتى لو كُشفت كلمة مرورك: عند الدخول يُطلب رمز يعرضه تطبيق على هاتفك.",
+    "Gérer la double vérification":
+        "إدارة التحقق المزدوج",
+    "Activer la double vérification":
+        "تفعيل التحقق المزدوج",
+    "Téléphone changé ou perdu : retire-la ici, puis active-la de nouveau avec le nouveau téléphone.":
+        "تغيّر الهاتف أو ضاع: أزِله هنا ثم فعِّله من جديد بالهاتف الجديد.",
+    "Retirer la double vérification de ce compte ?":
+        "إزالة التحقق المزدوج من هذا الحساب؟",
+    "Retirer la double vérification":
+        "إزالة التحقق المزدوج",
+    "Installe sur ton téléphone une application de codes : Google Authenticator ou Microsoft Authenticator (gratuites).":
+        "ثبّت على هاتفك تطبيق رموز: Google Authenticator أو Microsoft Authenticator (مجانيان).",
+    "Dans l'application, choisis « Ajouter un compte » puis scanne ce code QR.":
+        "في التطبيق اختر «إضافة حساب» ثم امسح رمز QR هذا.",
+    "Saisis ci-dessous le code à 6 chiffres que l'application affiche.":
+        "أدخل أدناه الرمز المكوَّن من 6 أرقام الذي يعرضه التطبيق.",
+    "Code QR à scanner avec l'application de codes":
+        "رمز QR للمسح بتطبيق الرموز",
+    "Impossible de scanner ? Saisis cette clé dans l'application :":
+        "تعذّر المسح؟ أدخل هذا المفتاح في التطبيق:",
+    "Code de l'application":
+        "رمز التطبيق",
+    "Activer":
+        "تفعيل",
+    "Ne montre ce code QR à personne : il permet de fabriquer tes codes de connexion.":
+        "لا تُرِ رمز QR هذا لأحد: به تُصنع رموز دخولك.",
+    "Le code se calcule sur le téléphone, sans réseau ni email. Sans ton téléphone, un code par email reste possible.":
+        "يُحسب الرمز على الهاتف دون شبكة ولا بريد. ودون هاتفك يبقى الرمز عبر البريد ممكناً.",
+    "Commencer":
+        "ابدأ",
+    "Ouvre l'application de codes de ton téléphone et saisis le code à 6 chiffres affiché pour Toumaï Edu School.":
+        "افتح تطبيق الرموز على هاتفك وأدخل الرمز المكوَّن من 6 أرقام المعروض لـ Toumaï Edu School.",
+    "Je n'ai pas mon téléphone : recevoir un code par email":
+        "ليس معي هاتفي: استلام رمز عبر البريد",
+    "Double vérification par application retirée.":
+        "أُزيل التحقق المزدوج بالتطبيق.",
+    "Double vérification activée : le code de l'application sera demandé à chaque connexion.":
+        "فُعِّل التحقق المزدوج: سيُطلب رمز التطبيق عند كل دخول.",
+    "Trop de codes faux : ce compte est bloqué quelques minutes.":
+        "رموز خاطئة كثيرة: هذا الحساب محظور لبضع دقائق.",
 }.items():
     INTERFACE.setdefault(_cle, _valeur)

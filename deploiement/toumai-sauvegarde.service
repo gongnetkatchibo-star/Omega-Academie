@@ -1,6 +1,8 @@
 # Sauvegarde nocturne (lancée par toumai-sauvegarde.timer) :
 # 1. copie complète de la base — celle qui sert après une panne du serveur ;
-# 2. une archive par école, restaurable depuis la console « Plateforme ».
+# 2. une archive par école, restaurable depuis la console « Plateforme » ;
+# 3. copie de ces fichiers hors du serveur (si SAUVEGARDE_DISTANTE_URL est
+#    réglé dans .env) : elles survivent à la perte de la machine.
 [Unit]
 Description=Sauvegarde Toumaï Edu School
 After=postgresql.service
@@ -13,3 +15,4 @@ WorkingDirectory=/opt/toumai_edu_school
 EnvironmentFile=/opt/toumai_edu_school/.env
 ExecStart=/opt/toumai_edu_school/venv/bin/flask --app run.py sauvegarder-base --dossier /var/sauvegardes/toumai --garder 14
 ExecStart=/opt/toumai_edu_school/venv/bin/flask --app run.py sauvegarder-ecoles --dossier /var/sauvegardes/toumai --garder 7
+ExecStart=/opt/toumai_edu_school/venv/bin/flask --app run.py copier-sauvegardes-ailleurs --dossier /var/sauvegardes/toumai --garder 30

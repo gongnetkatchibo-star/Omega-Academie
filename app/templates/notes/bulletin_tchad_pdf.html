@@ -171,7 +171,7 @@
       </tr>
       <tr class="bilan">
         <td class="lib">Absences</td><td>{{ b.absences.non_justifiees + b.absences.justifiees }}{% if b.absences.justifiees %} (dont {{ b.absences.justifiees }} justifiée(s)){% endif %}</td>
-        <td class="lib">Retard</td><td>&nbsp;</td>
+        <td class="lib">Retard</td><td>{{ retards.get(eleve.id, 0) }}</td>
       </tr>
       <tr>
         <td class="lib">Appréciation du travail</td><td><strong>{{ v(b.mention) }}</strong></td>

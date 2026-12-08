@@ -72,8 +72,38 @@ sudo systemctl start toumai-sauvegarde      # en faire une tout de suite
 sudo ls -lh /var/sauvegardes/toumai
 ```
 
-Ces copies sont sur le même serveur que la base : **en recopier
-régulièrement ailleurs** (autre machine, stockage en ligne).
+### Copie hors du serveur
+
+Ces copies sont sur le même serveur que la base : si la machine est
+perdue, elles partent avec elle. La sauvegarde de la nuit les recopie
+donc dans un espace de stockage Azure, dès qu'il est réglé (à faire une
+seule fois) :
+
+1. Portail Azure → **Comptes de stockage** → Créer (redondance « LRS »,
+   la moins chère, suffit), de préférence dans une autre région que le
+   serveur. Dans ce compte : **Conteneurs** → créer `sauvegardes`
+   (accès « Privé »).
+2. Ouvrir le conteneur → **Jetons d'accès partagé** : autorisations
+   Lecture, Écriture, Suppression et Liste, expiration dans un an ou
+   deux, « HTTPS uniquement » → Générer. Copier l'**URL SAS du blob**.
+3. Sur le serveur, `sudo nano /opt/toumai_edu_school/.env` et coller
+   l'adresse entre guillemets simples :
+   `SAUVEGARDE_DISTANTE_URL='https://….blob.core.windows.net/sauvegardes?sv=…&sig=…'`
+4. Essayer tout de suite :
+
+```bash
+sudo systemctl start toumai-sauvegarde
+sudo journalctl -u toumai-sauvegarde -n 20 --no-pager   # « copié hors du serveur »
+```
+
+Le stockage garde 30 copies de la base et 30 archives par école. Cette
+adresse vaut une clé : elle ne va ni dans Git ni dans un message. Noter
+la date d'expiration de la signature : passé ce jour, la copie échoue
+(le service `toumai-sauvegarde` apparaît alors en échec) jusqu'à ce
+qu'une nouvelle signature soit collée dans `.env`.
+
+Récupérer une copie : portail Azure → le conteneur → le fichier →
+Télécharger, puis la remettre comme ci-dessous.
 
 Remettre toute la base après une panne (le site est arrêté le temps de
 l'opération) :
@@ -101,9 +131,10 @@ cd /opt/toumai_edu_school
 sudo -u toumai bash -c 'set -a; . ./.env; set +a; venv/bin/flask creer-compte-initial'
 ```
 
-## Limite connue
+## Compteur de tentatives de connexion
 
-Le compteur de tentatives de connexion est tenu par processus : la
-limite réelle est multipliée par le nombre de processus. Pour un
-compteur commun, installer Redis et définir
-`RATELIMIT_STORAGE_URI=redis://localhost:6379` (et `pip install redis`).
+Le nombre de tentatives par adresse est tenu dans Redis, commun à tous
+les processus : `installer.sh` installe Redis (joignable depuis le
+serveur seulement) et écrit `RATELIMIT_STORAGE_URI=redis://127.0.0.1:6379/0`
+dans `.env`. Si Redis s'arrête, le site continue de répondre avec un
+compteur par processus. Vérifier : `redis-cli ping` doit répondre `PONG`.
