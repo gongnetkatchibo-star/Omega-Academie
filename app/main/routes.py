@@ -423,7 +423,7 @@ def logo_ecole_public(identifiant):
     from app.services.images_ecole import type_image_sur
     reponse = Response(etab.logo, mimetype=type_image_sur(etab.logo_mime))
     reponse.headers["Cache-Control"] = "public, max-age=3600"
-    return reponse
+    return _image_protegee(reponse)
 
 
 @main_bp.route("/e/<identifiant>/pre-inscription")
@@ -448,6 +448,15 @@ def image_ecole(image):
     from app.services.images_ecole import type_image_sur
     reponse = Response(contenu, mimetype=type_image_sur(getattr(ecole, f"{image}_mime")))
     reponse.headers["Cache-Control"] = "private, max-age=3600"
+    return _image_protegee(reponse)
+
+
+def _image_protegee(reponse):
+    """Un logo s'affiche dans les pages de l'application, mais ne s'ouvre
+    pas seul à son adresse et ne s'affiche pas depuis un autre site."""
+    if request.headers.get("Sec-Fetch-Dest") == "document" or request.headers.get("Sec-Fetch-Site") == "cross-site":
+        abort(403)
+    reponse.headers["Cross-Origin-Resource-Policy"] = "same-origin"
     return reponse
 
 
@@ -535,7 +544,7 @@ def _manifeste(etab=None):
         {"src": statique("icone-masquable-512.png"), "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
     ]
     nom = current_app.config.get("PLATEFORME_NOM", "Toumaï Edu School")
-    court, depart, couleur = "Toumaï", url_for("main.index") + "?source=application", "#0A3A9A"
+    court, depart, couleur = "Toumaï", url_for("main.index") + "?source=application", "#0F5FA6"
     if etab is not None:
         nom, court = etab.nom, nom_court(etab)
         depart = url_for("main.page_ecole", identifiant=etab.identifiant) + "?source=application"

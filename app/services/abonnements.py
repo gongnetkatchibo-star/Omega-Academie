@@ -160,7 +160,7 @@ def facture_pdf(facture, nom_plateforme, contact_plateforme=None):
     c = canvas.Canvas(tampon, pagesize=A4)
     c.setTitle(t(f"Facture {facture.numero}"))
     largeur, hauteur = A4
-    bleu = HexColor("#0A3A9A")
+    bleu = HexColor("#0F5FA6")
     c.setFillColor(bleu)
     c.rect(0, hauteur - 32 * mm, largeur, 32 * mm, stroke=0, fill=1)
     c.setFillColorRGB(1, 1, 1)

@@ -184,3 +184,32 @@ def test_un_bouton_met_a_jour_toutes_les_classes_et_les_comptes_suivent(client, 
     for eleve in Eleve.query.filter(Eleve.nom_complet.in_(["awa Deby", "Brahim Idriss"])):
         assert eleve.compte.email == f"{eleve.matricule.lower()}@eleves.local"
     assert "Mettre à jour toutes les classes" not in client.get("/developpeur/matricules").data.decode()
+
+
+def test_enregistrer_les_parametres_rattrape_un_ancien_prefixe(client, db, creer_utilisateur, creer_classe, creer_eleve):
+    """Le préfixe a été changé avant : un simple enregistrement suffit."""
+    from app.models.ecole import Ecole
+    from app.models.eleve import Eleve
+
+    _classe_melangee(creer_classe, creer_eleve)
+    ecole = db.session.get(Ecole, 1)
+    creer_utilisateur("Fondateur", "fondateur@test.com", "fondateur")
+    connecter(client, "fondateur@test.com")
+    client.post("/developpeur/parametres", data={"nom": ecole.nom, "sigle": ecole.sigle, "prefixe_matricule": "ET26"})
+    db.session.expire_all()
+    assert sorted(e.matricule for e in Eleve.query.all()) == [f"ET26-CP1-00{i}" for i in range(1, 5)]
+
+
+def test_la_console_plateforme_met_aussi_les_matricules_a_jour(client, db, creer_utilisateur, creer_classe, creer_eleve):
+    from app.models.ecole import Ecole
+    from app.models.eleve import Eleve
+
+    _classe_melangee(creer_classe, creer_eleve)
+    ecole = db.session.get(Ecole, 1)
+    creer_utilisateur("Dev", "dev@test.com", "developpeur")
+    connecter(client, "dev@test.com")
+    r = client.post("/plateforme/1/modifier", data={"nom": ecole.nom, "sigle": ecole.sigle, "prefixe_matricule": "NV"},
+                    follow_redirects=True)
+    assert r.status_code == 200
+    db.session.expire_all()
+    assert sorted(e.matricule for e in Eleve.query.all()) == [f"NV-CP1-00{i}" for i in range(1, 5)]

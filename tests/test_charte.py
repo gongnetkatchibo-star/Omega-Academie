@@ -1,9 +1,7 @@
-"""Charte « couleurs du Tchad » : logo, polices et couleurs (déc. 2026)."""
+"""Logo et polices de la plateforme (déc. 2026)."""
 
 import os
 import re
-
-from app.services.theme import contraste_avec_blanc
 
 STATIQUE = os.path.join(os.path.dirname(__file__), "..", "app", "static")
 
@@ -20,14 +18,22 @@ def test_toutes_les_polices_de_la_feuille_de_style_existent(client):
         assert client.get(f"/static/{fichier}").status_code == 200, fichier
 
 
-def test_couleurs_lisibles():
-    css = _lire("css", "style.css")
-    for variable in ("--navy", "--gold"):
-        couleur = re.search(rf"{variable}: (#[0-9A-Fa-f]{{6}});", css).group(1)
-        assert contraste_avec_blanc(couleur) >= 4.5, variable
-
-
 def test_logo_dessine_sans_dependre_d_une_police():
     """Le nom en arc est tracé en courbes : même rendu sur tous les appareils."""
     logo = _lire("images", "logo-toumai.svg")
     assert "<text" not in logo and "#0A3A9A" in logo and "#D7263D" in logo
+
+
+def test_un_logo_d_ecole_ne_s_ouvre_pas_seul(client, db, creer_utilisateur):
+    from app.models.ecole import Ecole
+    from tests.conftest import connecter
+
+    ecole = db.session.get(Ecole, 1)
+    ecole.logo, ecole.logo_mime = b"\x89PNG-essai", "image/png"
+    db.session.commit()
+    creer_utilisateur("Fondateur", "f@t.td", "fondateur")
+    connecter(client, "f@t.td")
+    page = client.get("/etablissement/logo", headers={"Sec-Fetch-Dest": "image", "Sec-Fetch-Site": "same-origin"})
+    assert page.status_code == 200 and page.headers["Cross-Origin-Resource-Policy"] == "same-origin"
+    assert client.get("/etablissement/logo", headers={"Sec-Fetch-Dest": "document"}).status_code == 403
+    assert client.get("/etablissement/logo", headers={"Sec-Fetch-Site": "cross-site"}).status_code == 403

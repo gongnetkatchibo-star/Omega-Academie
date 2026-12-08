@@ -28,7 +28,7 @@ def modele_excel(classes):
     feuille.append(COLONNES)
     for cellule in feuille[1]:
         cellule.font = Font(bold=True, color="FFFFFF")
-        cellule.fill = PatternFill("solid", fgColor="0A3A9A")
+        cellule.fill = PatternFill("solid", fgColor="0F5FA6")
     for lettre, largeur in zip("ABCDE", (34, 14, 20, 10, 24)):
         feuille.column_dimensions[lettre].width = largeur
     feuille.freeze_panes = "A2"

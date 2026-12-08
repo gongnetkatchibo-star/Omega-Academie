@@ -160,6 +160,12 @@ def proposition_partout():
     return lignes
 
 
+def hors_prefixe():
+    """True si un élève de l'école porte encore un autre préfixe."""
+    debut = f"{prefixe_de_l_ecole()}-"
+    return any(not eleve.matricule.startswith(debut) for eleve in Eleve.query.all())
+
+
 def appliquer_partout():
     """Remet en ordre toutes les classes de l'école en une fois. Retourne
     (nombre de matricules changés, erreurs) ; rien n'est modifié s'il y a

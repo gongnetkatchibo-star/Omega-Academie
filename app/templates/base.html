@@ -15,7 +15,7 @@
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/application/icone-apple-180.png') }}">
   {% endif %}
   <link rel="manifest" href="{{ url_for('main.manifeste_ecole', identifiant=appli.identifiant) if appli else url_for('main.manifeste') }}">
-  <meta name="theme-color" content="{{ (appli.couleur_theme if appli else None) or '#0A3A9A' }}">
+  <meta name="theme-color" content="{{ (appli.couleur_theme if appli else None) or '#0F5FA6' }}">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="{{ nom_court_ecole(appli) if appli else 'Toumaï' }}">
   <link rel="preload" href="{{ url_for('static', filename='fonts/nunito-sans.woff2') }}" as="font" type="font/woff2" crossorigin>

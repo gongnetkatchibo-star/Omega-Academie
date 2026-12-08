@@ -99,3 +99,13 @@
     tableau.classList.add("table-fiches");
   });
 })();
+
+/* Logos : ni clic droit « enregistrer », ni glisser hors de la page. */
+(function () {
+  var LOGOS = 'img[src*="logo"], img[src*="/icone-"]';
+  ["contextmenu", "dragstart"].forEach(function (nom) {
+    document.addEventListener(nom, function (e) {
+      if (e.target.matches && e.target.matches(LOGOS)) e.preventDefault();
+    });
+  });
+})();

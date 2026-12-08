@@ -450,8 +450,10 @@ def parametres():
                 pass
         journaliser("modification_parametres_etablissement", details=ecole.nom, cible_type="Ecole", cible_id=ecole.id)
         flash("Paramètres enregistrés.", "info")
-        # Nouveau préfixe : les matricules de toutes les classes suivent.
-        if prefixe_change:
+        # Les matricules déjà attribués suivent le préfixe : à chaque
+        # changement, et aussi s'il en reste d'un ancien préfixe.
+        from app.services import matricules as service_matricules
+        if prefixe_change or service_matricules.hors_prefixe():
             _mettre_les_matricules_a_jour(ecole)
         db.session.commit()
         return redirect(url_for("dev.parametres"))

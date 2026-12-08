@@ -39,6 +39,23 @@ def _journaliser(ecole_id, action, details):
     ))
 
 
+def _matricules_au_nouveau_prefixe(ecole):
+    """Comme dans les paramètres de l'école : tous ses matricules suivent."""
+    from flask import g
+    from app.services import matricules
+
+    avant = g.get("ecole_id"), g.get("ecole_obj")
+    g.ecole_id, g.ecole_obj = ecole.id, ecole
+    try:
+        nombre, erreurs = matricules.appliquer_partout()
+    finally:
+        g.ecole_id, g.ecole_obj = avant
+    for erreur in erreurs[:8]:
+        flash(erreur, "error")
+    if nombre:
+        flash(f"{nombre} matricule(s) mis à jour dans toutes les classes.", "info")
+
+
 def _appliquer_formulaire(ecole):
     """Recopie le formulaire dans l'école ; renvoie la liste des erreurs."""
     erreurs = []
@@ -72,12 +89,15 @@ def _appliquer_formulaire(ecole):
     couleurs, erreurs_couleurs = lire_couleurs_formulaire(request.form)
     erreurs += erreurs_couleurs
     if not erreurs:
+        prefixe_change = bool(ecole.id and ecole.prefixe_matricule and ecole.prefixe_matricule != prefixe)
         for champ, valeur in valeurs.items():
             setattr(ecole, champ, prefixe if champ == "prefixe_matricule" else (valeur or None))
         ecole.couleur_theme, ecole.couleur_accent = couleurs["couleur_theme"], couleurs["couleur_accent"]
         ecole.double_authentification = request.form.get("double_authentification") == "on"
         # Champ laissé vide : l'adresse est tirée du nom de l'école.
         ecole.identifiant = identifiant or ecole.identifiant or identifiant_libre(ecole.nom, sauf_id=ecole.id)
+        if prefixe_change:
+            _matricules_au_nouveau_prefixe(ecole)
     return erreurs
 
 
