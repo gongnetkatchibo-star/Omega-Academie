@@ -1,8 +1,8 @@
 <h2>{{ _("Couleurs de l'interface") }}</h2>
 <p class="lien-secondaire">{{ _("Le menu, les en-têtes et les boutons prennent les couleurs de l'école. Une couleur trop claire est refusée : le texte blanc doit rester lisible.") }}</p>
 <div class="ligne-couleurs">
-  <label>{{ _("Couleur principale") }}<input type="color" name="couleur_theme" value="{{ (etab.couleur_theme if etab else None) or '#0F5FA6' }}"></label>
-  <label>{{ _("Couleur d'accent") }}<input type="color" name="couleur_accent" value="{{ (etab.couleur_accent if etab else None) or '#00A99D' }}"></label>
+  <label>{{ _("Couleur principale") }}<input type="color" name="couleur_theme" value="{{ (etab.couleur_theme if etab else None) or '#0A3A9A' }}"></label>
+  <label>{{ _("Couleur d'accent") }}<input type="color" name="couleur_accent" value="{{ (etab.couleur_accent if etab else None) or '#D7263D' }}"></label>
 </div>
 <label class="ligne-case"><input type="checkbox" name="couleurs_plateforme" {% if not etab or (not etab.couleur_theme and not etab.couleur_accent) %}checked{% endif %}>
   {{ _("Garder les couleurs de la plateforme") }}</label>

@@ -1709,5 +1709,17 @@ for _cle, _valeur in {
         "فُعِّل التحقق المزدوج: سيُطلب رمز التطبيق عند كل دخول.",
     "Trop de codes faux : ce compte est bloqué quelques minutes.":
         "رموز خاطئة كثيرة: هذا الحساب محظور لبضع دقائق.",
+    "Mettre à jour toutes les classes":
+        "تحديث جميع الفصول",
+    "Mettre à jour les matricules de toutes les classes ? Les corrections faites à la main sont remplacées et les élèves se connecteront avec leur nouveau matricule.":
+        "تحديث أرقام التسجيل في جميع الفصول؟ تُستبدل التصحيحات اليدوية ويدخل التلاميذ برقمهم الجديد.",
+    "Changer le préfixe met à jour les matricules de tous les élèves, dans toutes les classes, à l'enregistrement. Continuer ?":
+        "تغيير البادئة يحدّث أرقام تسجيل جميع التلاميذ في كل الفصول عند الحفظ. متابعة؟",
+    "En le changeant, les matricules de toutes les classes sont mis à jour à l'enregistrement.":
+        "عند تغييرها تُحدَّث أرقام التسجيل في جميع الفصول عند الحفظ.",
+    "Voir les matricules par classe":
+        "عرض أرقام التسجيل حسب الفصل",
+    "Les matricules n'ont pas été changés.":
+        "لم تتغير أرقام التسجيل.",
 }.items():
     INTERFACE.setdefault(_cle, _valeur)

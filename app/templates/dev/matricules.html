@@ -9,6 +9,12 @@
   <p class="lien-secondaire">{{ _("Préfixe de l'école") }} : <strong dir="ltr">{{ prefixe }}</strong>.
     {{ _("Dans chaque classe, les matricules sont proposés avec ce préfixe, dans l'ordre alphabétique des élèves (001, 002, 003…). Chaque matricule reste modifiable avant d'enregistrer.") }}</p>
   {% if lignes %}
+    {% if lignes|sum(attribute=2) %}
+      <form method="post" action="{{ url_for('dev.matricules_tout') }}" onsubmit="return confirm({{ _("Mettre à jour les matricules de toutes les classes ? Les corrections faites à la main sont remplacées et les élèves se connecteront avec leur nouveau matricule.")|tojson|forceescape }});">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="bouton bouton-plein">{{ _("Mettre à jour toutes les classes") }}</button>
+      </form>
+    {% endif %}
     <table class="table">
       <thead><tr><th>{{ _("Classe") }}</th><th>{{ _("Année scolaire") }}</th><th>{{ _("Élèves") }}</th><th>{{ _("Matricules à corriger") }}</th><th></th></tr></thead>
       <tbody>

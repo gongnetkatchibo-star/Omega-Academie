@@ -142,3 +142,45 @@ def test_page_reservee_a_la_direction(client, creer_utilisateur, creer_classe, c
     connecter(client, "secretaire@test.com")
     assert client.get("/developpeur/matricules").status_code == 403
     assert client.post(f"/developpeur/matricules/{classe.id}", data={}).status_code == 403
+
+
+def test_changer_le_prefixe_met_a_jour_toutes_les_classes(client, db, creer_utilisateur, creer_classe, creer_eleve):
+    from app.models.ecole import Ecole
+    from app.models.eleve import Eleve
+
+    cp1, *_ = _classe_melangee(creer_classe, creer_eleve)
+    sixieme = creer_classe("6ème A")
+    creer_eleve("Moussa Ali", sixieme, matricule="ET-6-009")
+    ecole = db.session.get(Ecole, 1)
+    creer_utilisateur("Fondateur", "fondateur@test.com", "fondateur")
+    connecter(client, "fondateur@test.com")
+
+    r = client.post("/developpeur/parametres", data={"nom": ecole.nom, "sigle": ecole.sigle, "prefixe_matricule": "OA27"},
+                    follow_redirects=True)
+    assert "5 matricule(s) mis à jour dans toutes les classes" in r.data.decode()
+    db.session.expire_all()
+    assert {e.nom_complet: e.matricule for e in Eleve.query.all()} == {
+        "awa Deby": "OA27-CP1-001", "Brahim Idriss": "OA27-CP1-002",
+        "Éric Abakar": "OA27-CP1-003", "Zara Mahamat": "OA27-CP1-004",
+        "Moussa Ali": "OA27-6ÈME A-001",
+    }
+
+
+def test_un_bouton_met_a_jour_toutes_les_classes_et_les_comptes_suivent(client, db, creer_utilisateur, creer_classe, creer_eleve):
+    from app.models.eleve import Eleve
+
+    classe, zara, eric, brahim, awa = _classe_melangee(creer_classe, creer_eleve)
+    # Deux comptes d'élèves dont les matricules vont s'échanger.
+    for eleve in (brahim, awa):
+        eleve.compte = creer_utilisateur(eleve.nom_complet, f"{eleve.matricule.lower()}@eleves.local", "eleve")
+    db.session.commit()
+    creer_utilisateur("Fondateur", "fondateur@test.com", "fondateur")
+    connecter(client, "fondateur@test.com")
+
+    assert "Mettre à jour toutes les classes" in client.get("/developpeur/matricules").data.decode()
+    r = client.post("/developpeur/matricules/tout", follow_redirects=True)
+    assert "4 matricule(s) mis à jour" in r.data.decode()
+    db.session.expire_all()
+    for eleve in Eleve.query.filter(Eleve.nom_complet.in_(["awa Deby", "Brahim Idriss"])):
+        assert eleve.compte.email == f"{eleve.matricule.lower()}@eleves.local"
+    assert "Mettre à jour toutes les classes" not in client.get("/developpeur/matricules").data.decode()

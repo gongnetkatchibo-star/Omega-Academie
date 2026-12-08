@@ -412,6 +412,7 @@ def parametres():
                 flash(e, "error")
             return render_template("dev/parametres.html", parametre=parametre, etab=ecole, images_signature=_images_signature(ecole), modeles_bulletin=_modeles_bulletin())
 
+        prefixe_change = bool(ecole.prefixe_matricule) and ecole.prefixe_matricule != prefixe
         ecole.nom, ecole.sigle, ecole.prefixe_matricule = nom, sigle, prefixe
         ecole.ville = request.form.get("ville", "").strip() or None
         ecole.pays = request.form.get("pays", "").strip() or None
@@ -448,11 +449,42 @@ def parametres():
             except ValueError:
                 pass
         journaliser("modification_parametres_etablissement", details=ecole.nom, cible_type="Ecole", cible_id=ecole.id)
-        db.session.commit()
         flash("Paramètres enregistrés.", "info")
+        # Nouveau préfixe : les matricules de toutes les classes suivent.
+        if prefixe_change:
+            _mettre_les_matricules_a_jour(ecole)
+        db.session.commit()
         return redirect(url_for("dev.parametres"))
 
     return render_template("dev/parametres.html", parametre=parametre, etab=ecole, images_signature=_images_signature(ecole), modeles_bulletin=_modeles_bulletin())
+
+
+def _mettre_les_matricules_a_jour(ecole):
+    """Toutes les classes d'un coup (sans commit). Affiche le résultat."""
+    from app.services import matricules as service
+
+    nombre, erreurs = service.appliquer_partout()
+    if erreurs:
+        for erreur in erreurs[:8]:
+            flash(erreur, "error")
+        flash("Les matricules n'ont pas été changés.", "error")
+    elif nombre:
+        journaliser("correction_matricules", details=f"Toutes les classes : {nombre} matricule(s) changé(s)",
+                    cible_type="Ecole", cible_id=ecole.id)
+        flash(f"{nombre} matricule(s) mis à jour dans toutes les classes. Les élèves se connectent désormais avec leur nouveau matricule.", "info")
+    else:
+        flash("Aucun matricule à changer.", "info")
+
+
+@dev_bp.route("/matricules/tout", methods=["POST"])
+@login_required
+@roles_required("developpeur", "fondateur", module="gestion_roles")
+def matricules_tout():
+    from app.services.tenant import ecole_courante
+
+    _mettre_les_matricules_a_jour(ecole_courante())
+    db.session.commit()
+    return redirect(url_for("dev.matricules"))
 
 
 def _modeles_bulletin():

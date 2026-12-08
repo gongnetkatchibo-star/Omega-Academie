@@ -21,8 +21,9 @@
     <label>{{ _("Ville") }}<input type="text" name="ville" maxlength="80" value="{{ etab.ville or '' }}"></label>
     <label>{{ _("Pays") }}<input type="text" name="pays" maxlength="80" value="{{ etab.pays or '' }}"></label>
     <label>{{ _("Devise") }}<input type="text" name="slogan" maxlength="200" value="{{ etab.slogan or '' }}"></label>
-    <label>{{ _("Préfixe des matricules") }}<input type="text" name="prefixe_matricule" value="{{ etab.prefixe_matricule or '' }}" maxlength="20" required>
-      <small>{{ _("Sert aux prochaines inscriptions. Pour les élèves déjà inscrits :") }} <a href="{{ url_for('dev.matricules') }}">{{ _("remettre les matricules en ordre") }}</a>.</small></label>
+    <label>{{ _("Préfixe des matricules") }}<input type="text" name="prefixe_matricule" value="{{ etab.prefixe_matricule or '' }}" maxlength="20" required
+        onchange="if (this.value.trim().toUpperCase() !== this.defaultValue &amp;&amp; !confirm({{ _("Changer le préfixe met à jour les matricules de tous les élèves, dans toutes les classes, à l'enregistrement. Continuer ?")|tojson|forceescape }})) this.value = this.defaultValue;">
+      <small>{{ _("En le changeant, les matricules de toutes les classes sont mis à jour à l'enregistrement.") }} <a href="{{ url_for('dev.matricules') }}">{{ _("Voir les matricules par classe") }}</a>.</small></label>
     <label>{{ _("Logo") }}{% if etab.logo %} <img src="{{ url_for('main.image_ecole', image='logo') }}" alt="" style="height:32px; vertical-align:middle;">{% endif %}
       <input type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label>
     <label>{{ _("Filigrane des documents") }}{% if etab.filigrane %} <img src="{{ url_for('main.image_ecole', image='filigrane') }}" alt="" style="height:32px; vertical-align:middle;">{% endif %}

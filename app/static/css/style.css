@@ -1,22 +1,22 @@
 :root {
-  --navy: #0F5FA6;        /* bleu vif de l'en-tête, comme Moodle */
-  --gold: #00A99D;        /* sarcelle — accent, onglets actifs (remplace l'or) */
-  --cream: #F4F1EA;       /* fond général */
-  --carte: #E8F6F8;       /* fond bleu clair des cartes de module */
-  --sombre: #3C4858;      /* pied de page fonce */
-  --alerte-fond: #E4F7F7; /* bandeau d'alerte clair */
+  /* Charte « couleurs du Tchad » (déc. 2026) : bleu, rouge, jaune. */
+  --navy: #0A3A9A;        /* bleu : en-tête, menu, titres */
+  --gold: #D7263D;        /* rouge : accent, boutons secondaires, liserés */
+  --jaune: #FFC400;       /* jaune : repères posés sur le bleu */
+  --cream: #F6F7FB;       /* fond général */
+  --carte: #EEF3FD;       /* fond bleu clair des cartes de module */
+  --sombre: #1B2333;      /* pied de page foncé */
+  --alerte-fond: #E8EFFC; /* bandeau d'alerte clair */
 
-  /* Couleurs complémentaires de la charte d'oct. 2026, dérivées des
-     couleurs d'origine ci-dessus (à garder, choix de la direction). */
-  --navy-fonce: #0B4F8C;
+  --navy-fonce: #072C78;
   --encre: #2C2C2C;
   --encre-2: #4A5563;
   --encre-3: #7A8590;
-  --trait: #E2DED2;
+  --trait: #E1E4EE;
   --surface: #FFFFFF;
   --piste: #E3EAEE;
-  --accent-vif: #00A99D;
-  --accent-pale: #E4F7F7;
+  --accent-vif: #1552C8;
+  --accent-pale: #E8EFFC;
   --ok: #1A7A3C;
   --ok-pale: #E8F6EE;
   --attention: #A3720A;
@@ -28,11 +28,11 @@
   --ok-vif: #2E9B57;
   --attention-vif: #D9961A;
   --critique-vif: #C8473F;
-  --accent-fonce: #00776F;
+  --accent-fonce: #0A3A9A;
   /* Les polices latines n'ont pas de lettres arabes : le navigateur prend
      alors Noto Sans Arabic, chargée seulement si la page en contient. */
-  --police-titres: "Bricolage Grotesque", "Noto Sans Arabic", "Segoe UI", system-ui, sans-serif;
-  --police-texte: "Figtree", "Noto Sans Arabic", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --police-titres: "Poppins", "Noto Sans Arabic", "Segoe UI", system-ui, sans-serif;
+  --police-texte: "Nunito Sans", "Noto Sans Arabic", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
 body {
@@ -120,8 +120,8 @@ h1, h2, h3 {
 }
 
 .navbar-liens a:hover {
-  color: var(--gold);
-  border-bottom-color: var(--gold);
+  color: var(--jaune);
+  border-bottom-color: var(--jaune);
 }
 
 .container {
@@ -425,7 +425,7 @@ textarea {
 }
 
 .carte-module:hover {
-  box-shadow: 0 3px 10px rgba(15, 95, 166, 0.14);
+  box-shadow: 0 3px 10px rgba(10, 58, 154, 0.14);
 }
 
 .carte-module:hover {
@@ -570,7 +570,7 @@ textarea {
 .hero {
   text-align: center;
   padding: 56px 20px;
-  background: linear-gradient(135deg, var(--gold), #007b73);
+  background: linear-gradient(135deg, var(--navy), var(--navy-fonce));
   border-radius: 12px;
   margin-top: 24px;
 }
@@ -721,7 +721,7 @@ textarea {
   }
 
   .navbar-liens a:hover {
-    color: var(--gold);
+    color: var(--jaune);
   }
 
   .stats-layout {
@@ -883,7 +883,7 @@ textarea {
   background: #fff;
   border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 4px 18px rgba(15, 95, 166, 0.12);
+  box-shadow: 0 4px 18px rgba(10, 58, 154, 0.12);
   border: 1px solid #e6e2d3;
 }
 
@@ -1481,7 +1481,7 @@ textarea {
 }
 
 .carte-guide:hover, .carte-guide:focus-visible {
-  box-shadow: 0 6px 18px rgba(15, 95, 166, 0.16);
+  box-shadow: 0 6px 18px rgba(10, 58, 154, 0.16);
   transform: translateY(-2px);
 }
 
@@ -1733,16 +1733,30 @@ textarea {
    ========================================================================== */
 
 @font-face {
-  font-family: "Figtree";
-  src: url("../fonts/figtree.woff2") format("woff2");
-  font-weight: 400 700;
+  font-family: "Nunito Sans";
+  src: url("../fonts/nunito-sans.woff2") format("woff2");
+  font-weight: 400 800;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Bricolage Grotesque";
-  src: url("../fonts/bricolage-grotesque.woff2") format("woff2");
-  font-weight: 600 700;
+  font-family: "Poppins";
+  src: url("../fonts/poppins-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("../fonts/poppins-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("../fonts/poppins-800.woff2") format("woff2");
+  font-weight: 800;
   font-display: swap;
 }
 
@@ -1762,7 +1776,7 @@ h1, h2, h3 {
 
 .container a:not([class]) {
   color: var(--navy);
-  text-decoration-color: rgba(15, 95, 166, 0.35);
+  text-decoration-color: rgba(10, 58, 154, 0.35);
   text-underline-offset: 3px;
 }
 
@@ -2026,7 +2040,7 @@ button:hover {
 
 .sidebar-liens a.lien-actif {
   background: rgba(255, 255, 255, 0.12);
-  box-shadow: inset 3px 0 0 var(--accent-vif);
+  box-shadow: inset 3px 0 0 var(--jaune);
 }
 
 .sidebar-liens a.lien-actif svg.icone {
@@ -2049,9 +2063,9 @@ button:hover {
 }
 
 .sidebar-lien-plateforme {
-  background: rgba(0, 169, 157, 0.22);
+  background: rgba(215, 38, 61, 0.22);
   background: color-mix(in srgb, var(--gold) 22%, transparent);
-  box-shadow: inset 3px 0 0 var(--accent-vif);
+  box-shadow: inset 3px 0 0 var(--jaune);
 }
 
 .sidebar-pied {
@@ -2119,7 +2133,7 @@ button:hover {
 }
 
 .carte-guide:hover, .carte-guide:focus-visible {
-  box-shadow: 0 6px 18px rgba(15, 95, 166, 0.16);
+  box-shadow: 0 6px 18px rgba(10, 58, 154, 0.16);
   border-color: #CFD8E0;
 }
 
@@ -2220,7 +2234,7 @@ button:hover {
 /* Chaque chiffre porte un « ton » : la couleur dit tout de suite si ça
    va (vert), s'il faut suivre (ambre) ou agir (rouge). Le bleu plein est
    réservé à l'argent encaissé, le chiffre que la direction cherche en
-   premier ; le sarcelle aux chiffres sans jugement (effectifs). */
+   premier ; le bleu pâle aux chiffres sans jugement (effectifs). */
 .tdb-ton-neutre { --ton: var(--accent-fonce); --ton-pale: var(--accent-pale); --ton-vif: var(--accent-vif); }
 .tdb-ton-ok { --ton: var(--ok); --ton-pale: var(--ok-pale); --ton-vif: var(--ok-vif); }
 .tdb-ton-attention { --ton: var(--attention); --ton-pale: var(--attention-pale); --ton-vif: var(--attention-vif); }
@@ -2275,8 +2289,12 @@ button:hover {
 }
 
 .tdb-indicateur-valeur {
+  /* Un grand montant tient dans sa tuile ; « FCFA » passe dessous s'il le faut. */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
   font-family: var(--police-titres);
-  font-size: 34px;
+  font-size: 29px;
   font-weight: 700;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
@@ -3108,7 +3126,7 @@ form.relances-email {
 
 [dir="rtl"] .sidebar-liens a.lien-actif,
 [dir="rtl"] .sidebar-lien-plateforme {
-  box-shadow: inset -3px 0 0 var(--accent-vif);
+  box-shadow: inset -3px 0 0 var(--jaune);
 }
 
 [dir="rtl"] .sidebar-deroulant summary::after {
@@ -3251,7 +3269,7 @@ form.relances-email {
   margin: 4px 14px 0;
   padding: 9px 12px;
   width: calc(100% - 28px);
-  background: rgba(0, 169, 157, 0.22);
+  background: rgba(215, 38, 61, 0.22);
   background: color-mix(in srgb, var(--gold) 22%, transparent);
   color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.28);
@@ -3261,7 +3279,7 @@ form.relances-email {
   cursor: pointer;
 }
 
-.bouton-installer:hover { background: rgba(0, 169, 157, 0.38); background: color-mix(in srgb, var(--gold) 38%, transparent); }
+.bouton-installer:hover { background: rgba(215, 38, 61, 0.38); background: color-mix(in srgb, var(--gold) 38%, transparent); }
 .bouton-installer:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .bouton-installer .icone { width: 18px; height: 18px; }
 
@@ -4120,10 +4138,10 @@ a.carte-livre-titre:hover { text-decoration: underline; }
   margin-top: 14px;
 }
 
-/* Couleurs fixes : sarcelle pour les filles, bleu pour les garçons,
+/* Couleurs fixes : rouge pour les filles, bleu pour les garçons,
    partout dans l'application (et jamais la couleur seule : le nom et le
    chiffre sont toujours écrits à côté). */
-.stat-filles { background: var(--accent-vif); }
+.stat-filles { background: var(--gold); }
 .stat-garcons { background: var(--navy); }
 .stat-ensemble { background: var(--encre-2); }
 .stat-non-precise { background: #B4BEC7; }
@@ -4231,7 +4249,7 @@ a.carte-livre-titre:hover { text-decoration: underline; }
 /* --- Statistiques : chiffres clés en ligne et graphiques (déc. 2026) ---
    Une couleur par chose, toujours la même : sarcelle pour les filles, bleu
    pour les garçons et pour l'encaissé, gris pour ce qui n'est pas précisé. */
-.ton-filles { background: var(--accent-vif); fill: var(--accent-vif); }
+.ton-filles { background: var(--gold); fill: var(--gold); }
 .ton-garcons, .ton-encaisse { background: var(--navy); fill: var(--navy); }
 .ton-ensemble { background: var(--encre-2); fill: var(--encre-2); }
 .ton-neutre, .ton-attendu { background: #B4BEC7; fill: #B4BEC7; }

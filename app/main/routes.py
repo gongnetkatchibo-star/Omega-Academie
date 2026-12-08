@@ -516,7 +516,7 @@ def changer_langue(code):
 
 FICHIERS_A_PRECHARGER = (
     "css/style.css", "js/application.js", "js/recherche-nom.js",
-    "fonts/figtree.woff2", "fonts/bricolage-grotesque.woff2", "fonts/noto-sans-arabic.woff2",
+    "fonts/nunito-sans.woff2", "fonts/poppins-600.woff2", "fonts/poppins-700.woff2", "fonts/noto-sans-arabic.woff2",
     "images/application/icone-192.png",
 )
 
@@ -535,7 +535,7 @@ def _manifeste(etab=None):
         {"src": statique("icone-masquable-512.png"), "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
     ]
     nom = current_app.config.get("PLATEFORME_NOM", "Toumaï Edu School")
-    court, depart, couleur = "Toumaï", url_for("main.index") + "?source=application", "#0F5FA6"
+    court, depart, couleur = "Toumaï", url_for("main.index") + "?source=application", "#0A3A9A"
     if etab is not None:
         nom, court = etab.nom, nom_court(etab)
         depart = url_for("main.page_ecole", identifiant=etab.identifiant) + "?source=application"

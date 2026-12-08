@@ -317,8 +317,8 @@ def planche_cartes(eleves, ecole, signataire, annee, verifications=None, signatu
         if image:
             verifs[eleve_id] = {"image": image, "code": bloc["code"], "adresse": bloc["adresse"]}
     ctx = {
-        "theme": HexColor(ecole.couleur_theme or "#0F5FA6"),
-        "accent": HexColor(ecole.couleur_accent or "#00A99D"),
+        "theme": HexColor(ecole.couleur_theme or "#0A3A9A"),
+        "accent": HexColor(ecole.couleur_accent or "#D7263D"),
         "logo": _image(ecole.logo),
         "nom_ecole": ecole.nom_officiel,
         "sous_titre": " – ".join(v for v in (ecole.ville, ecole.pays) if v),

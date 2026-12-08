@@ -100,21 +100,32 @@ def controler(classe, nouveaux):
     return erreurs
 
 
-def _suivre_le_compte(eleve, ancien, nouveau):
-    """Le compte de l'élève a un email technique tiré de son matricule
-    (auth/routes.py) : il suit le nouveau matricule quand c'est possible.
-    L'élève se connecte de toute façon avec son matricule."""
+def _ecrire(changes):
+    """Écrit [(élève, ancien, nouveau)] en deux temps : deux élèves peuvent
+    échanger leurs matricules, et la base refuse qu'un matricule (ou
+    l'email technique du compte qui en est tiré) soit porté deux fois,
+    même un instant. L'élève se connecte avec son matricule."""
     from app.models.user import User
 
-    compte = eleve.compte
-    if compte is None or compte.email != f"{ancien.lower()}@eleves.local":
-        return
-    email = f"{nouveau.lower()}@eleves.local"
-    libre = db.session.execute(
-        select(User.id).where(User.email == email).execution_options(tous_etablissements=True)
-    ).first() is None
-    if libre:
-        compte.email = email
+    comptes = [
+        (eleve.compte, eleve.id, nouveau) for eleve, ancien, nouveau in changes
+        if eleve.compte is not None and eleve.compte.email == f"{ancien.lower()}@eleves.local"
+    ]
+    for eleve, _, _ in changes:
+        eleve.matricule = f"~{eleve.id}"
+    for compte, eleve_id, _ in comptes:
+        compte.email = f"~{eleve_id}@eleves.local"
+    db.session.flush()
+    for eleve, _, nouveau in changes:
+        eleve.matricule = nouveau
+    for compte, eleve_id, nouveau in comptes:
+        email = f"{nouveau.lower()}@eleves.local"
+        libre = db.session.execute(
+            select(User.id).where(User.email == email).execution_options(tous_etablissements=True)
+        ).first() is None
+        compte.email = email if libre else f"eleve{eleve_id}@eleves.local"
+        db.session.flush()
+    db.session.flush()
 
 
 def appliquer(classe, nouveaux):
@@ -131,15 +142,46 @@ def appliquer(classe, nouveaux):
 
     eleves = {e.id: e for e in Eleve.query.filter_by(classe_id=classe.id).all()}
     changes = [(eleves[i], eleves[i].matricule, m) for i, m in nouveaux.items() if eleves[i].matricule != m]
-    # Deux temps : deux élèves peuvent échanger leurs matricules, et la
-    # base refuse qu'un matricule soit porté deux fois, même un instant.
-    for eleve, _, _ in changes:
-        eleve.matricule = f"~{eleve.id}"
-    db.session.flush()
-    for eleve, ancien, nouveau in changes:
-        eleve.matricule = nouveau
-        _suivre_le_compte(eleve, ancien, nouveau)
-    db.session.flush()
+    _ecrire(changes)
+    return len(changes), []
+
+
+def proposition_partout():
+    """[(élève, matricule proposé)] pour toutes les classes de l'école.
+    Deux classes de même nom (années différentes) qui gardent des élèves
+    partagent la même numérotation, l'année la plus récente d'abord."""
+    classes = Classe.query.order_by(Classe.annee_scolaire.desc(), Classe.niveau, Classe.nom, Classe.id).all()
+    rangs, lignes = {}, []
+    for classe in classes:
+        debut = debut_de_la_classe(classe)
+        for eleve in eleves_par_ordre_alphabetique(classe):
+            rangs[debut] = rangs.get(debut, 0) + 1
+            lignes.append((eleve, f"{debut}{rangs[debut]:03d}"))
+    return lignes
+
+
+def appliquer_partout():
+    """Remet en ordre toutes les classes de l'école en une fois. Retourne
+    (nombre de matricules changés, erreurs) ; rien n'est modifié s'il y a
+    une erreur. Les matricules suivent la règle de l'inscription (le nom
+    de la classe tel quel, accents et espaces compris)."""
+    db.session.execute(select(Classe.id).with_for_update())
+    lignes = proposition_partout()
+    erreurs = [
+        f"{eleve.nom_complet} : matricule trop long ({LONGUEUR_MAX} caractères au plus)."
+        for eleve, nouveau in lignes if len(nouveau) > LONGUEUR_MAX
+    ]
+    if not erreurs and lignes:
+        pris = db.session.execute(
+            select(Eleve.matricule)
+            .where(Eleve.matricule.in_([m for _, m in lignes]), Eleve.id.notin_([e.id for e, _ in lignes]))
+            .execution_options(tous_etablissements=True)
+        ).scalars().all()
+        erreurs = [f"Le matricule {m} est déjà porté par un autre élève." for m in pris]
+    if erreurs:
+        return 0, erreurs
+    changes = [(eleve, eleve.matricule, nouveau) for eleve, nouveau in lignes if eleve.matricule != nouveau]
+    _ecrire(changes)
     return len(changes), []
 
 

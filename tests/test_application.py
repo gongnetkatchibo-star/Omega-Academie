@@ -7,7 +7,7 @@ def test_manifeste_et_service_worker(client):
     manifeste = client.get("/manifest.webmanifest")
     assert manifeste.status_code == 200 and manifeste.mimetype == "application/manifest+json"
     donnees = manifeste.get_json()
-    assert donnees["display"] == "standalone" and donnees["theme_color"] == "#0F5FA6"
+    assert donnees["display"] == "standalone" and donnees["theme_color"] == "#0A3A9A"
     for icone in donnees["icons"]:
         assert client.get(icone["src"]).status_code == 200
 
@@ -46,7 +46,7 @@ def _logo_png(largeur=300, hauteur=120):
     import io
     from PIL import Image
     tampon = io.BytesIO()
-    Image.new("RGBA", (largeur, hauteur), "#0F5FA6").save(tampon, "PNG")
+    Image.new("RGBA", (largeur, hauteur), "#0A3A9A").save(tampon, "PNG")
     return tampon.getvalue()
 
 
@@ -81,7 +81,7 @@ def test_l_application_installee_porte_le_nom_et_le_logo_de_l_ecole(client, db, 
         cote = int(icone["sizes"].split("x")[0])
         assert image.size == (cote, cote)
         assert image.getpixel((2, 2))[:3] == (255, 255, 255)            # marge blanche
-        assert image.getpixel((cote // 2, cote // 2))[:3] == (15, 95, 166)  # le logo, au centre
+        assert image.getpixel((cote // 2, cote // 2))[:3] == (10, 58, 154)  # le logo, au centre
 
     assert client.get("/e/ecole-test/icone-999.png").status_code == 404
 
