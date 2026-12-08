@@ -7,7 +7,7 @@ calcul que Finances et Statistiques (resume_paiements), jamais d'un
 calcul parallèle."""
 
 from collections import Counter, defaultdict
-from datetime import date
+from datetime import date, timedelta
 
 from app.models.eleve import Eleve
 from app.models.classe import Classe
@@ -142,6 +142,26 @@ def _somme_paiements(debut, fin):
     return total or 0
 
 
+def _appels_manquants(jour, classes, ids_avec_absence):
+    """Classes dont l'appel du jour n'est pas enregistré. Rien le dimanche,
+    les jours fériés et les vacances, ni dans une école qui n'a fait aucun
+    appel en ligne depuis deux semaines (pour ne pas alerter à vide)."""
+    from app.models.absence import AppelFait
+    from app.models.calendrier import EvenementCalendrier
+
+    if jour.weekday() == 6:
+        return []
+    if EvenementCalendrier.query.filter(
+        EvenementCalendrier.type.in_(("vacances", "ferie")),
+        EvenementCalendrier.date_debut <= jour, EvenementCalendrier.date_fin >= jour,
+    ).first():
+        return []
+    if not AppelFait.query.filter(AppelFait.date >= jour - timedelta(days=14)).first():
+        return []
+    faits = {a.classe_id for a in AppelFait.query.filter_by(date=jour).all()} | ids_avec_absence
+    return [c for c in classes if c.id not in faits]
+
+
 def _bloc_absences(eleves, classes):
     from app.models.absence import Absence
 
@@ -162,13 +182,15 @@ def _bloc_absences(eleves, classes):
     ]
     par_classe.sort(key=lambda l: l["absents"], reverse=True)
     return {
+        "appels_manquants": _appels_manquants(
+            jour, [c for c in classes if effectif_par_classe[c.id]], {a.classe_id for a in absences}),
         "absents": len(absents),
         "non_justifies": len(non_justifies),
         "par_classe": par_classe,
     }
 
 
-def _taches(role, eleves, finances):
+def _taches(role, eleves, finances, absences=None):
     """Ce qui attend une action, du plus urgent au moins urgent. Une
     ligne n'apparaît que si elle compte au moins un élément."""
     from app.models.user import User
@@ -188,6 +210,12 @@ def _taches(role, eleves, finances):
                 "nombre": nb, "niveau": "critique", "titre": "Élèves en alerte",
                 "detail": "Absences non justifiées répétées", "endpoint": "alertes.tableau", "params": {},
             })
+    if absences and absences["appels_manquants"]:
+        taches.append({
+            "nombre": len(absences["appels_manquants"]), "niveau": "attention", "titre": "Appels non faits",
+            "detail": "Classes sans appel enregistré aujourd'hui",
+            "endpoint": "main.index", "params": {"_anchor": "absences-du-jour"},
+        })
     if _a_acces(role, "absences"):
         from app.services.temps import aujourd_hui
         from app.services.whatsapp import absences_a_prevenir
@@ -274,6 +302,6 @@ def donnees_tableau_de_bord(user):
         "finances": finances,
         "effectifs": effectifs,
         "absences": absences,
-        "taches": _taches(role, eleves, finances),
+        "taches": _taches(role, eleves, finances, absences),
         "libelles_mode": LIBELLES_MODE,
     }

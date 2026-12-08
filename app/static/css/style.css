@@ -4461,3 +4461,6 @@ a.navbar-marque { color: inherit; text-decoration: none; }
   -webkit-user-drag: none;
   -webkit-touch-callout: none;
 }
+
+/* Lien « Appels non faits » : le titre ne passe pas sous le bouton du menu. */
+#absences-du-jour { scroll-margin-top: 70px; }

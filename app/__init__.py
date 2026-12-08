@@ -795,6 +795,7 @@ def create_app(config_name=None):
         from app.models.preinscription import PreInscription  # noqa: F401
         from app.models.livre import Livre, Pret  # noqa: F401
         from app.models.matiere import MatiereEcole  # noqa: F401
+        from app.models.absence import AppelFait  # noqa: F401
 
         db.create_all()
         from app.services.auto_migration import ajouter_colonnes_manquantes

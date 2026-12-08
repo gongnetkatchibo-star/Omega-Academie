@@ -6,7 +6,7 @@ from flask_login import login_required, current_user
 from app.extensions import db
 from app.models.classe import Classe
 from app.models.eleve import Eleve
-from app.models.absence import Absence
+from app.models.absence import Absence, AppelFait
 from app.absences import absences_bp
 from app.utils import roles_required
 from app.services.cycles import cycle_du_role, classe_dans_le_cycle
@@ -85,6 +85,9 @@ def saisie(classe_id):
                 # Décoché après avoir été marqué absent : on corrige, on ne
                 # laisse pas une absence fantôme.
                 db.session.delete(existante)
+
+        if eleves and not AppelFait.query.filter_by(classe_id=classe_id, date=date_selectionnee).first():
+            db.session.add(AppelFait(classe_id=classe_id, date=date_selectionnee, enseignant_id=profil.id))
 
         from sqlalchemy.exc import IntegrityError
         try:

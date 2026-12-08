@@ -214,11 +214,14 @@
         {% endif %}
 
         {% if a %}
-          <section class="panneau" aria-labelledby="titre-absences">
+          <section class="panneau" id="absences-du-jour" aria-labelledby="titre-absences">
             <div class="panneau-tete">
               <h2 id="titre-absences">{{ _("Absences du jour") }}</h2>
-              <a href="{{ url_for('absences.index') }}">{{ _("Faire l'appel") }}</a>
+              {% if user.role in ("enseignant", "developpeur") %}<a href="{{ url_for('absences.index') }}">{{ _("Faire l'appel") }}</a>{% endif %}
             </div>
+            {% if a.appels_manquants %}
+              <p class="tdb-sous-titre"><strong>{{ _("Appel pas encore fait :") }}</strong> {{ a.appels_manquants|map(attribute="nom")|join(", ") }}</p>
+            {% endif %}
             {% if a.par_classe %}
               <ul class="tdb-absences">
                 {% for l in a.par_classe %}

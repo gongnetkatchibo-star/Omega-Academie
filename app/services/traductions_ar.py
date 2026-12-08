@@ -146,6 +146,9 @@ INTERFACE = {
     "Absences non justifiées du jour, à signaler sur WhatsApp": "غيابات اليوم دون مبرر، للإبلاغ عنها عبر واتساب",
     "Comptes à valider": "حسابات للمصادقة",
     "Demandes d'inscription en attente": "طلبات تسجيل في الانتظار",
+    "Appels non faits": "مناداة لم تتم",
+    "Classes sans appel enregistré aujourd'hui": "أقسام لم تُسجَّل فيها المناداة اليوم",
+    "Appel pas encore fait :": "لم تتم المناداة بعد:",
     "Messages de parents": "رسائل الأولياء",
     "Conversations avec un message non lu": "محادثات بها رسالة غير مقروءة",
 
