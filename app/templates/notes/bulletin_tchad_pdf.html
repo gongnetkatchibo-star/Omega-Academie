@@ -18,6 +18,7 @@
   table.entete { width: 100%; }
   table.entete td { border: none; text-align: center; padding: 1pt 4pt; }
   .tutelle { font-size: 7.4pt; line-height: 1.15; color: #17406D; }
+  .tutelle-ar { font-size: 8pt; line-height: 9pt; color: #17406D; margin: 0; padding: 0; }
   .etoiles { font-size: 6pt; line-height: 1; color: #17406D; }
   .ecole { font-size: 17pt; font-weight: bold; color: #17406D; padding-top: 4pt; }
   .slogan { font-size: 8.5pt; font-style: italic; color: #17406D; }
@@ -53,13 +54,13 @@
       </td>
       <td style="width:22%; vertical-align:top;">
         <div class="tutelle">{{ devise_fr }}</div>
-        {% if devise_ar %}<div class="ar" style="font-size:8pt; color:#17406D;">{{ devise_ar|arabe_pdf }}</div>{% endif %}
+        {% if devise_ar %}<div class="ar tutelle-ar">{{ devise_ar|arabe_pdf }}</div>{% endif %}
         {% if logo_officiel_uri %}<div style="padding-top:6pt;"><img src="{{ logo_officiel_uri }}" style="width:78pt; height:auto;" alt=""></div>{% endif %}
       </td>
       <td style="width:39%; vertical-align:top;">
         {% for bloc in tutelle_ar %}
           {% if not loop.first %}<div class="etoiles">********</div>{% endif %}
-          {% for ligne in bloc %}<div class="ar" style="font-size:8.5pt; line-height:1.2; color:#17406D;">{{ ligne|arabe_pdf }}</div>{% endfor %}
+          {% for ligne in bloc %}<div class="ar tutelle-ar">{{ ligne|arabe_pdf }}</div>{% endfor %}
         {% endfor %}
       </td>
     </tr>

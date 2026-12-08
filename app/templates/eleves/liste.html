@@ -16,6 +16,7 @@
 
   {% set gestion = acces("secretaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general") %}
   {% set peut_modifier = acces("secretaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general", module="eleves") %}
+  {% set peut_supprimer = acces("directeur_primaire", "directeur_college", "fondateur", "administrateur_general") %}
   {% if gestion %}
     <div class="barre-actions">
       <a class="bouton bouton-plein" href="{{ url_for('eleves.nouveau') }}">{{ icone("plus") }} {{ _("Inscrire un élève") }}</a>
@@ -78,7 +79,13 @@
                 <td>{{ e.classe.nom }}</td>
                 <td>{{ _(e.sexe|genre_libelle) }}</td>
                 <td>{% if e.statut_dossier == "complet" %}<span class="badge badge-ok">{{ _("Complet") }}</span>{% else %}<span class="badge badge-attention">{{ _("Incomplet") }}</span>{% endif %}</td>
-                {% if peut_modifier %}<td><a class="lien-action" href="{{ url_for('eleves.modifier', eleve_id=e.id) }}">{{ icone("crayon") }} {{ _("Modifier") }}</a></td>{% endif %}
+                {% if peut_modifier %}<td><a class="lien-action" href="{{ url_for('eleves.modifier', eleve_id=e.id) }}">{{ icone("crayon") }} {{ _("Modifier") }}</a>
+                  {% if peut_supprimer %}
+                    <form method="post" action="{{ url_for('eleves.supprimer', eleve_id=e.id) }}" style="display:inline;" onsubmit="return confirm({{ (_('Supprimer définitivement cet élève ?') ~ ' ' ~ e.nom_complet)|tojson|forceescape }});">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="lien-action" style="color:var(--critique); background:none; border:none; cursor:pointer; padding:0;">{{ _("Supprimer") }}</button>
+                    </form>
+                  {% endif %}</td>{% endif %}
               </tr>
             {% endfor %}
           </tbody>

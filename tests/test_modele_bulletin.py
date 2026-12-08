@@ -21,7 +21,8 @@ def _texte(pdf):
 def _choisir_modele_officiel(client, **autres):
     client.post("/developpeur/parametres", data=dict(
         REGLAGES, modele_bulletin="tchad", delegation_provinciale="du Mayo Kebbi Ouest",
-        inspection_departementale="du Mayo-Dallah", email_documents="ecole@test.com", **autres))
+        inspection_departementale="du Mayo-Dallah", delegation_arabe="بمايو كيبي الغربية", inspection_arabe="بمايو دالا",
+        email_documents="ecole@test.com", **autres))
 
 
 def _evaluer(db, classe, matiere, genre, notes, coefficient=1):
@@ -71,6 +72,8 @@ def test_bulletin_du_primaire_au_modele_officiel(client, db, creer_utilisateur, 
 
     r = client.get(f"/notes/bulletin/{awa.id}/pdf?trimestre=T1")
     assert r.status_code == 200 and r.headers["Content-Type"] == "application/pdf"
+    # L'en-tête est bilingue, comme sur le modèle : la police arabe est dans le PDF.
+    assert b"NotoNaskhArabic" in r.data
     pages, texte = _texte(r.data)
     assert pages == 1
     for attendu in (

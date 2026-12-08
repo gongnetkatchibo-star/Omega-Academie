@@ -141,3 +141,13 @@ def appliquer(classe, nouveaux):
         _suivre_le_compte(eleve, ancien, nouveau)
     db.session.flush()
     return len(changes), []
+
+
+def changer(eleve, saisie):
+    """Donne un autre matricule à un élève (dossier de l'élève). Retourne
+    l'erreur à afficher, ou None. Sans effet si le matricule est le même."""
+    nouveau = normaliser(saisie)
+    if nouveau == eleve.matricule:
+        return None
+    _, erreurs = appliquer(eleve.classe, {eleve.id: nouveau})
+    return erreurs[0] if erreurs else None

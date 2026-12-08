@@ -40,7 +40,7 @@ INSPECTION_FR = "INSPECTION DÉPARTEMENTALE DE L'ÉDUCATION NATIONALE, DU BILING
 DEVISE_FR, DEVISE_AR = "Unité-Travail-Progrès", "وحدة - عمل - تقدم"
 ENTETE_AR = [
     ["جمهورية تشاد"],
-    ["وزارة التربية الوطنية والثنائية اللغوية", "وترقية المواطنة"],
+    ["وزارة التربية الوطنية والثنائية اللغوية وترقية", "المواطنة"],
     ["الأمانة العامة"],
 ]
 DELEGATION_AR = ["المندوبية الإقليمية للتربية الوطنية والثنائية اللغوية", "وترقية المواطنة"]
@@ -194,7 +194,7 @@ def contexte(classe, calcul, pages):
             "annuel": fin_d_annee,
         }
 
-    arabe = bool(parametre.documents_bilingues or parametre.delegation_arabe or parametre.inspection_arabe)
+    # L'en-tête du modèle est toujours bilingue (français à gauche, arabe à droite).
     tutelle_fr = list(ENTETE_FR)
     tutelle_ar = [list(bloc) for bloc in ENTETE_AR]
     if parametre.delegation_provinciale:
@@ -207,8 +207,8 @@ def contexte(classe, calcul, pages):
     lieu = " – ".join(v for v in ((ecole.ville if ecole else None), (ecole.pays if ecole else None)) if v)
     return {
         "primaire": primaire, "details": details, "case_uri": "" if primaire else _case_a_cocher(),
-        "tutelle_fr": tutelle_fr, "tutelle_ar": tutelle_ar if arabe else [],
-        "devise_fr": DEVISE_FR, "devise_ar": DEVISE_AR if arabe else "",
+        "tutelle_fr": tutelle_fr, "tutelle_ar": tutelle_ar,
+        "devise_fr": DEVISE_FR, "devise_ar": DEVISE_AR,
         "slogan": (ecole.slogan if ecole else None) or "", "lieu": lieu,
         "email_ecole": parametre.email_documents or "",
         "titre_periode": TITRES_PERIODE.get(calcul["periode"], f"— {calcul['libelle_periode'].upper()}"),

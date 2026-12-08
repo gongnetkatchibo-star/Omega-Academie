@@ -67,6 +67,20 @@ def _vider_base_postgresql():
     moteur.dispose()
 
 
+@pytest.fixture(autouse=True)
+def _polices_pdf_sous_windows(monkeypatch):
+    """Sous Windows seulement : le moteur PDF recopie chaque police dans
+    un fichier temporaire qu'il ne peut pas rouvrir tant qu'il est
+    ouvert. Sans effet sur Linux (production)."""
+    import os
+    if os.name == "nt":
+        import functools
+        import tempfile
+        import xhtml2pdf.files
+        monkeypatch.setattr(xhtml2pdf.files.tempfile, "NamedTemporaryFile",
+                            functools.partial(tempfile.NamedTemporaryFile, delete=False))
+
+
 @pytest.fixture
 def app():
     if URL_POSTGRESQL:

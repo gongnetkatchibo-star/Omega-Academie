@@ -376,6 +376,10 @@ def modifier(eleve_id):
             nouvelle_classe = next((c for c in classes if c.id == classe_id), None)
             if nouvelle_classe is None:
                 erreur = "Classe introuvable."
+        ancien_matricule = eleve.matricule
+        if not erreur and "matricule" in request.form:
+            from app.services import matricules
+            erreur = matricules.changer(eleve, request.form.get("matricule"))
         if not erreur:
             eleve.nom_complet = nom_complet[:120]
             eleve.sexe = sexe if sexe in ("M", "F") else None
@@ -405,6 +409,9 @@ def modifier(eleve_id):
             eleve.actualiser_statut_dossier()
             if eleve.compte:
                 eleve.compte.nom_complet = eleve.nom_complet
+            if eleve.matricule != ancien_matricule:
+                journaliser("changement_matricule", details=f"{eleve.nom_complet} : {ancien_matricule} → {eleve.matricule}",
+                            cible_type="Eleve", cible_id=eleve.id)
             journaliser("modification_eleve", details=eleve.nom_complet, cible_type="Eleve", cible_id=eleve.id)
             db.session.commit()
             flash("Dossier mis à jour.", "info")
@@ -569,6 +576,66 @@ def radier(eleve_id):
     db.session.commit()
     flash("Départ enregistré. Le dossier reste dans « Anciens élèves ».", "info")
     return redirect(url_for("eleves.detail", eleve_id=eleve.id))
+
+
+# Supprimer efface le dossier pour de bon : réservé à la direction.
+ROLES_SUPPRESSION = ["directeur_primaire", "directeur_college", "fondateur", "administrateur_general"]
+
+
+def _empechements_de_suppression(eleve):
+    """Ce qui interdit de supprimer le dossier : de l'argent encaissé ou
+    des notes. Ces traces doivent rester (comptabilité, bulletins et
+    classements déjà remis) ; l'élève se retire alors par un « départ »."""
+    from app.models.mouvement_caisse import MouvementCaisse
+    from app.models.note import Note
+    from app.models.paiement import Paiement
+
+    raisons = []
+    if Paiement.query.filter_by(eleve_id=eleve.id).count() or MouvementCaisse.query.filter_by(eleve_id=eleve.id).count():
+        raisons.append("des paiements")
+    if Note.query.filter_by(eleve_id=eleve.id).count():
+        raisons.append("des notes")
+    return raisons
+
+
+@eleves_bp.route("/<int:eleve_id>/supprimer", methods=["POST"])
+@login_required
+@roles_required(*ROLES_SUPPRESSION)
+def supprimer(eleve_id):
+    """Suppression définitive d'un élève inscrit par erreur ou en double."""
+    from app.models.absence import Absence
+    from app.models.bulletin import AppreciationBulletin
+    from app.models.discipline import Incident
+    from app.services.journal import journaliser
+    from app.services.suppression import detacher, libelle_tables
+
+    eleve = db.get_or_404(Eleve, eleve_id)
+    if not classe_dans_le_cycle(eleve.classe, cycle_du_role(current_user.role)):
+        abort(403)
+    raisons = _empechements_de_suppression(eleve)
+    if raisons:
+        flash(f"{eleve.nom_complet} a {' et '.join(raisons)} : son dossier ne peut pas être supprimé. "
+              "Enregistre plutôt son départ (fiche de l'élève) : il quitte les listes et tout est conservé.", "error")
+        return redirect(url_for("eleves.detail", eleve_id=eleve.id))
+
+    nom, matricule, compte = eleve.nom_complet, eleve.matricule, eleve.compte
+    for modele in (Absence, AppreciationBulletin, Incident, HistoriqueScolaire):
+        modele.query.filter_by(eleve_id=eleve.id).delete()
+    eleve.parents = []  # les comptes des parents restent
+    db.session.flush()
+    bloquantes = detacher("eleves", eleve.id)
+    if bloquantes:
+        db.session.rollback()
+        flash(f"{nom} est encore lié à {libelle_tables(bloquantes)} : suppression impossible.", "error")
+        return redirect(url_for("eleves.detail", eleve_id=eleve_id))
+    if compte is not None:
+        # Le compte de connexion ne sert plus à rien : il est verrouillé.
+        compte.statut = "verrouille"
+    db.session.delete(eleve)
+    journaliser("suppression_eleve", details=f"{nom} ({matricule})", cible_type="Eleve", cible_id=eleve_id)
+    db.session.commit()
+    flash(f"{nom} ({matricule}) a été supprimé.", "info")
+    return redirect(url_for("eleves.liste"))
 
 
 @eleves_bp.route("/<int:eleve_id>/reintegrer", methods=["POST"])
