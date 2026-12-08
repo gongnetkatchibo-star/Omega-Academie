@@ -13,6 +13,9 @@ class MatiereEcole(AppartientEcole, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     nom = db.Column(db.String(80), nullable=False)
     ordre = db.Column(db.Integer, nullable=False, default=0)
+    # Groupe sur le bulletin du collège : litteraire, scientifique ou
+    # divers (services/modele_bulletin.py) ; vide : déduit du nom.
+    groupe = db.Column(db.String(15))
 
     def __repr__(self):
         return f"<MatiereEcole {self.nom}>"

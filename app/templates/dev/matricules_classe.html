@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Matricules") }} — {{ classe.nom }}{% endblock %}
+{% block content %}
+  {{ fil_ariane(("Établissement", url_for('dev.parametres')), ("Matricules", url_for('dev.matricules')), (classe.nom, None)) }}
+  <h1>{{ _("Matricules") }} — {{ classe.nom }} <small>{{ classe.annee_scolaire }}</small></h1>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<ul class="flashes">{% for category, message in messages %}<li class="flash-{{ category }}">{{ _(message) }}</li>{% endfor %}</ul>{% endif %}
+  {% endwith %}
+  <p class="lien-secondaire">{{ _("Proposition : liste alphabétique, numéros à la suite, avec le début") }} <strong dir="ltr">{{ debut }}</strong>.
+    {{ _("Corrige une ligne si le registre papier porte un autre numéro, puis enregistre : rien ne change avant.") }}</p>
+  <p class="lien-secondaire">{{ _("Les élèves continuent de se connecter avec leur matricule : préviens ceux dont il change. Les cartes d'élève et documents déjà imprimés gardent l'ancien.") }}</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <table class="table">
+      <thead><tr><th>{{ _("N°") }}</th><th>{{ _("Nom et prénom(s)") }}</th><th>{{ _("Matricule actuel") }}</th><th>{{ _("Nouveau matricule") }}</th></tr></thead>
+      <tbody>
+        {% for eleve, propose in lignes %}
+          {% set valeur = saisie.get(eleve.id, propose) %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ eleve.nom_complet }}{% if not eleve.actif %} <small>({{ _("a quitté l'école") }})</small>{% endif %}</td>
+            <td dir="ltr" class="{{ 'solde-ok' if eleve.matricule == valeur else 'solde-du' }}">{{ eleve.matricule }}</td>
+            <td><input type="text" name="matricule_{{ eleve.id }}" value="{{ valeur }}" maxlength="{{ longueur }}" dir="ltr" required
+                       aria-label="{{ _('Nouveau matricule') }} — {{ eleve.nom_complet }}" style="text-transform:uppercase; min-width:11em;"></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <button type="submit" class="bouton bouton-plein">{{ _("Enregistrer ces matricules") }}</button>
+    <a href="{{ url_for('dev.matricules') }}">{{ _("Annuler") }}</a>
+  </form>
+{% endblock %}

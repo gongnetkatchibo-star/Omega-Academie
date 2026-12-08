@@ -57,14 +57,14 @@ def _moyenne(valeurs):
 
 
 def _moyenne_ponderee(notes):
-    """Moyenne de [(valeur, coefficient de l'évaluation), …]."""
-    poids = sum(c for _, c in notes)
-    return round(sum(v * c for v, c in notes) / poids, 2) if poids else None
+    """Moyenne de [(valeur, coefficient de l'évaluation, type), …]."""
+    poids = sum(n[1] for n in notes)
+    return round(sum(n[0] * n[1] for n in notes) / poids, 2) if poids else None
 
 
 def _periode(notes_par_eleve, coefficients, bareme):
     """Bulletins d'une période à partir de
-    {eleve_id: {matiere: [(valeur, coefficient de l'évaluation), …]}}."""
+    {eleve_id: {matiere: [(valeur, coefficient de l'évaluation, type), …]}}."""
     par_eleve, generales = {}, {}
     par_matiere = defaultdict(dict)  # {matiere: {eleve_id: moyenne}}
 
@@ -75,7 +75,14 @@ def _periode(notes_par_eleve, coefficients, bareme):
             if moyenne is None:
                 continue
             coefficient = coefficients.get(matiere, 1)
-            lignes[matiere] = {"moyenne": moyenne, "coefficient": coefficient}
+            # Détail affiché par certains modèles de bulletin (devoirs d'un
+            # côté, composition de l'autre) ; la moyenne de la matière reste
+            # celle de toutes ses évaluations, pondérées par leur coefficient.
+            lignes[matiere] = {
+                "moyenne": moyenne, "coefficient": coefficient,
+                "devoirs": _moyenne_ponderee([n for n in valeurs if n[2] != "composition"]),
+                "composition": _moyenne_ponderee([n for n in valeurs if n[2] == "composition"]),
+            }
             par_matiere[matiere][eleve_id] = moyenne
             total += moyenne * coefficient
             poids += coefficient
@@ -100,6 +107,7 @@ def _periode(notes_par_eleve, coefficients, bareme):
             ligne, stats = lignes[matiere], stats_matiere[matiere]
             detail.append({
                 "matiere": matiere, "moyenne": ligne["moyenne"], "coefficient": ligne["coefficient"],
+                "devoirs": ligne["devoirs"], "composition": ligne["composition"],
                 "points": round(ligne["moyenne"] * ligne["coefficient"], 2),
                 "classe": stats["classe"], "min": stats["min"], "max": stats["max"],
                 "rang": stats["rangs"][eleve_id], "mention": mention(ligne["moyenne"], bareme),
@@ -131,13 +139,14 @@ def bulletins_de_la_classe(classe, periode, annee):
 
     par_trimestre = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
     from app.models.evaluation import Evaluation
-    poids_evaluation = {
-        e.id: e.coefficient for e in Evaluation.query.filter_by(classe_id=classe.id, annee_scolaire=annee).all()
-    }
+    evaluations = Evaluation.query.filter_by(classe_id=classe.id, annee_scolaire=annee).all()
+    poids_evaluation = {e.id: e.coefficient for e in evaluations}
+    type_evaluation = {e.id: e.type for e in evaluations}
     for n in Note.query.filter_by(classe_id=classe.id, annee_scolaire=annee).all():
         if n.eleve_id in eleves_actifs and n.trimestre and n.bareme:
             par_trimestre[n.trimestre][n.eleve_id][n.matiere].append(
-                (n.valeur * bareme / n.bareme, poids_evaluation.get(n.evaluation_id, 1) or 1)
+                (n.valeur * bareme / n.bareme, poids_evaluation.get(n.evaluation_id, 1) or 1,
+                 type_evaluation.get(n.evaluation_id, "devoir"))
             )
 
     absences = defaultdict(lambda: {"justifiees": 0, "non_justifiees": 0})

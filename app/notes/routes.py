@@ -311,8 +311,14 @@ def _pdf_bulletins(classe, periode, eleves, nom_fichier):
     from app.services.verification import emettre_bulletin, bloc_verification
     verifs = {e.id: bloc_verification(emettre_bulletin(e, classe, calcul, b)) for e, b in pages}
     db.session.commit()
+    # Modèle choisi par l'école ; le récapitulatif annuel garde le bulletin standard.
+    from app.services import modele_bulletin
+    from app.services.periodes import ANNUEL
+    gabarit, complement = "notes/bulletin_pdf.html", {}
+    if periode != ANNUEL and modele_bulletin.modele_de_l_ecole() == modele_bulletin.TCHAD:
+        gabarit, complement = "notes/bulletin_tchad_pdf.html", modele_bulletin.contexte(classe, calcul, pages)
     html = render_template(
-        "notes/bulletin_pdf.html", classe=classe, calcul=calcul, pages=pages, verifs=verifs, **contexte_entete_officiel(),
+        gabarit, classe=classe, calcul=calcul, pages=pages, verifs=verifs, **contexte_entete_officiel(), **complement,
     )
     reponse = make_response(html_vers_pdf(html))
     reponse.headers["Content-Type"] = "application/pdf"

@@ -1,0 +1,219 @@
+{# Modèle officiel (Tchad), remis par le Complexe scolaire Oméga Académie
+   (déc. 2026) : voir services/modele_bulletin.py. Une page par élève. #}
+{# Une cellule vide fait perdre sa largeur à toute la colonne (moteur PDF) : toujours un contenu. #}
+{% macro note(valeur) %}{{ "%.2f"|format(valeur) if valeur is not none else "&nbsp;"|safe }}{% endmacro %}
+{% macro v(texte) %}{{ texte if texte else "&nbsp;"|safe }}{% endmacro %}
+{% macro case() %} &nbsp; <img src="{{ case_uri }}" style="width:13pt; height:8pt;">{% endmacro %}
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: 595pt 842pt; margin: 22pt 30pt 20pt 30pt; }
+  body { font-family: Times-Roman, "Times New Roman", serif; font-size: 9.5pt; color: #000; }
+  table { border-collapse: collapse; }
+  td, th { vertical-align: middle; }
+  table.cadre { width: 100%; }
+  table.cadre td.bord { border: 2pt solid #1F6F8B; padding: 3pt 2pt; }
+  table.entete { width: 100%; }
+  table.entete td { border: none; text-align: center; padding: 1pt 4pt; }
+  .tutelle { font-size: 7.4pt; line-height: 1.15; color: #17406D; }
+  .etoiles { font-size: 6pt; line-height: 1; color: #17406D; }
+  .ecole { font-size: 17pt; font-weight: bold; color: #17406D; padding-top: 4pt; }
+  .slogan { font-size: 8.5pt; font-style: italic; color: #17406D; }
+  .bandeau { width: 100%; background: #0B2A5B; color: #fff; font-weight: bold; font-size: 13pt; text-align: center; padding: 4pt 0 3pt 0; margin-top: 2pt; }
+  table.grille { width: 100%; }
+  table.grille td, table.grille th { border: 0.5pt solid #9BB3CC; padding-top: 1.5pt; padding-bottom: 0; padding-left: 4pt; padding-right: 4pt; font-size: 9.5pt; line-height: 1.05; }
+  table.grille th { background: #0B2A5B; color: #fff; font-weight: bold; text-align: center; }
+  td.lib { background: #DCE9F7; color: #17406D; font-weight: bold; }
+  td.ctr { text-align: center; }
+  tr.groupe td { background: #FCEFC7; font-weight: bold; }
+  tr.total td { background: #D9A62E; font-weight: bold; }
+  tr.bilan td { font-weight: bold; }
+  .legende { font-size: 6.5pt; font-style: italic; color: #17406D; margin: 2pt 0 0 0; }
+  table.choix td { border: none; padding: 1pt 3pt; font-size: 9.5pt; }
+  .verif { font-size: 6.5pt; color: #333; line-height: 1.25; }
+</style>
+</head>
+<body>
+{% for eleve, b in pages %}
+  {% if not loop.first %}<pdf:nextpage />{% endif %}
+  {% set d = details[eleve.id] %}
+  {% set verification = verifs.get(eleve.id) if verifs else None %}
+  {% set genre = "Féminin" if eleve.sexe == "F" else ("Masculin" if eleve.sexe == "M" else "") %}
+
+  <table class="cadre"><tr><td class="bord">
+  <table class="entete">
+    <tr>
+      <td style="width:39%; vertical-align:top;">
+        {% for ligne in tutelle_fr %}
+          {% if not loop.first %}<div class="etoiles">********</div>{% endif %}
+          <div class="tutelle">{{ ligne }}</div>
+        {% endfor %}
+      </td>
+      <td style="width:22%; vertical-align:top;">
+        <div class="tutelle">{{ devise_fr }}</div>
+        {% if devise_ar %}<div class="ar" style="font-size:8pt; color:#17406D;">{{ devise_ar|arabe_pdf }}</div>{% endif %}
+        {% if logo_officiel_uri %}<div style="padding-top:6pt;"><img src="{{ logo_officiel_uri }}" style="width:78pt; height:auto;" alt=""></div>{% endif %}
+      </td>
+      <td style="width:39%; vertical-align:top;">
+        {% for bloc in tutelle_ar %}
+          {% if not loop.first %}<div class="etoiles">********</div>{% endif %}
+          {% for ligne in bloc %}<div class="ar" style="font-size:8.5pt; line-height:1.2; color:#17406D;">{{ ligne|arabe_pdf }}</div>{% endfor %}
+        {% endfor %}
+      </td>
+    </tr>
+    <tr><td colspan="3" class="ecole">{{ nom_etablissement }}</td></tr>
+    {% if slogan %}<tr><td colspan="3" class="slogan">« {{ slogan }} »</td></tr>{% endif %}
+    <tr>
+      <td colspan="3" style="padding:2pt 14pt 4pt 14pt;">
+        <table style="width:100%;"><tr>
+          <td class="slogan" style="text-align:left; width:50%;">{{ lieu }}</td>
+          <td class="slogan" style="text-align:right; width:50%;">{% if email_ecole %}Email: {{ email_ecole }}{% endif %}</td>
+        </tr></table>
+      </td>
+    </tr>
+  </table>
+  </td></tr></table>
+
+  <div class="bandeau">BULLETIN DE NOTES {{ titre_periode }}</div>
+
+  <table class="grille">
+    <tr>
+      <td class="lib" style="width:21%;">Année scolaire</td><td style="width:27%;">{{ calcul.annee }}</td>
+      <td class="lib" style="width:12%;">Cycle</td><td style="width:17%;"><strong>{{ cycle }}</strong></td>
+      <td class="lib" style="width:9%;">Classe</td><td style="width:14%;">{{ classe.nom }}</td>
+    </tr>
+    {% if primaire %}
+      <tr>
+        <td class="lib">Directeur du primaire</td><td>{{ v(directeur_primaire) }}</td>
+        <td class="lib">Enseignant</td><td colspan="3">{{ v(enseignant) }}</td>
+      </tr>
+    {% endif %}
+    <tr>
+      <td class="lib">Nom et prénoms</td><td><strong>{{ eleve.nom_complet }}</strong></td>
+      <td class="lib">Matricule</td><td>{{ eleve.matricule }}</td>
+      <td class="lib">Genre</td><td>{{ v(genre) }}</td>
+    </tr>
+    <tr>
+      <td class="lib">Adresse parent/tuteur</td><td colspan="3">{{ v(eleve.adresse) }}</td>
+      <td class="lib">Statut</td><td>{{ v(statuts.get(eleve.id)) }}</td>
+    </tr>
+  </table>
+
+  {% if primaire %}
+    <table class="grille" style="margin-top:12pt;">
+      <tr><th style="width:21%;">Disciplines</th><th style="width:29%;">Note</th><th style="width:23%;">Maîtrise*</th><th style="width:27%;">Appréciation</th></tr>
+      {% for l in d.lignes %}
+        <tr><td>{{ l.matiere }}</td><td class="ctr">{{ note(l.moyenne) }}</td><td class="ctr">{{ v(l.maitrise) }}</td><td>{{ v(l.mention) }}</td></tr>
+      {% endfor %}
+      <tr class="bilan"><td class="lib">TOTAL</td><td class="ctr">{{ note(d.total_notes) }}</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+      <tr class="bilan"><td class="lib">MOYENNE</td><td class="ctr">{{ note(b.moyenne) }} / {{ calcul.bareme }}</td><td>&nbsp;</td><td>{{ v(b.mention) }}</td></tr>
+      <tr class="bilan"><td class="lib">RANG</td><td class="ctr">{{ b.rang }}{{ "er" if b.rang == 1 else "e" }} / {{ calcul.effectif_classe }}</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+      <tr class="bilan">
+        <td class="lib">Moyenne annuelle</td><td class="ctr">{% if d.annuel %}{{ note(d.annuel.moyenne) }} / {{ calcul.bareme }}{% else %}&nbsp;{% endif %}</td>
+        <td class="lib">Rang</td><td class="ctr">{% if d.annuel %}{{ d.annuel.rang }}{{ "er" if d.annuel.rang == 1 else "e" }} / {{ calcul.effectif_classe }}{% else %}&nbsp;{% endif %}</td>
+      </tr>
+      <tr>
+        <td class="lib">Décision pédagogique</td><td>{{ v(b.appreciation) }}</td>
+        <td><strong>{{ v(d.annuel.decision if d.annuel else "") }}</strong></td><td>Motif :</td>
+      </tr>
+    </table>
+    <p class="legende">* Maîtrise : M = maîtrisé ; EC = en cours d'acquisition ; AR = à renforcer.</p>
+
+    <table style="width:100%; margin-top:6pt;"><tr>
+      <td class="verif" style="width:55%;">{% if verification %}<table><tr>
+        <td style="padding:0;"><img src="{{ verification.qr }}" style="width:40pt; height:40pt;"></td>
+        <td class="verif" style="padding-left:5pt;">Vérifier ce document : code <strong>{{ verification.code }}</strong><br>sur {{ verification.adresse }}</td>
+      </tr></table>{% endif %}</td>
+      <td style="width:45%; text-align:right; font-size:10.5pt;">Fait à {{ lieu_et_date }}</td>
+    </tr></table>
+
+    <table class="grille" style="margin-top:4pt;">
+      <tr><td class="lib ctr" style="width:33%;">L'Enseignant(e)</td><td class="lib ctr" style="width:33%;">Parent / Tuteur</td><td class="lib ctr" style="width:34%;">Le Directeur du primaire</td></tr>
+      <tr>
+        <td style="height:46pt;">&nbsp;</td><td>&nbsp;</td>
+        <td class="ctr">{% if signature_uri %}<img src="{{ signature_uri }}" style="width:90pt; height:42pt;">{% else %}&nbsp;{% endif %}</td>
+      </tr>
+    </table>
+
+  {% else %}
+    <table class="grille" style="margin-top:3pt;">
+      <tr>
+        <th style="width:24%;">DISCIPLINES</th><th style="width:9%;">Coeff.</th><th style="width:12%;">Moy. Dev.</th><th style="width:13%;">Composition</th>
+        <th style="width:12%;">Moy. G</th><th style="width:13%;">Moy. Coeff.</th><th style="width:17%;">Appréciations</th>
+      </tr>
+      {% for g in d.groupes %}
+        {% for l in g.lignes %}
+          <tr>
+            <td>{{ l.matiere }}</td><td class="ctr">{{ "%g"|format(l.coefficient) }}</td><td class="ctr">{{ note(l.devoirs) }}</td><td class="ctr">{{ note(l.composition) }}</td>
+            <td class="ctr">{{ note(l.moyenne) }}</td><td class="ctr">{{ note(l.points) }}</td><td>{{ v(l.mention) }}</td>
+          </tr>
+        {% endfor %}
+        <tr class="groupe">
+          <td>Moy. {{ g.libelle }}</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td class="ctr">{{ note(g.moyenne) }}</td><td>&nbsp;</td><td>&nbsp;</td>
+        </tr>
+      {% endfor %}
+      <tr class="total">
+        <td>TOTAL</td><td class="ctr">{{ "%g"|format(b.total_coefficients) }}</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td class="ctr">{{ note(b.total_points) }}</td><td>&nbsp;</td>
+      </tr>
+    </table>
+
+    <table class="grille" style="margin-top:8pt;">
+      <tr class="bilan">
+        <td class="lib" style="width:22%;">Moyenne du trimestre</td><td style="width:27%;">{{ note(b.moyenne) }} / {{ calcul.bareme }}</td>
+        <td class="lib" style="width:29%;">Rang</td><td style="width:22%;">{{ b.rang }}{{ "er" if b.rang == 1 else "e" }} / {{ calcul.effectif_classe }}</td>
+      </tr>
+      <tr class="bilan">
+        <td class="lib">Moyenne de la classe</td><td>{{ note(calcul.moyenne_classe) }} / {{ calcul.bareme }}</td>
+        <td class="lib">Moyenne supérieure de la classe</td><td>{{ note(calcul.plus_forte) }} / {{ calcul.bareme }}</td>
+      </tr>
+      <tr class="bilan">
+        <td class="lib">Absences</td><td>{{ b.absences.non_justifiees + b.absences.justifiees }}{% if b.absences.justifiees %} (dont {{ b.absences.justifiees }} justifiée(s)){% endif %}</td>
+        <td class="lib">Retard</td><td>&nbsp;</td>
+      </tr>
+      <tr>
+        <td class="lib">Appréciation du travail</td><td><strong>{{ v(b.mention) }}</strong></td>
+        <td class="lib">Décision du conseil</td><td>&nbsp;</td>
+      </tr>
+      <tr>
+        <td class="lib">Distinctions</td>
+        <td colspan="3"><table class="choix" style="width:100%;"><tr>
+          <td style="width:34%;">Félicitations{{ case() }}</td>
+          <td style="width:33%;">Encouragement{{ case() }}</td>
+          <td style="width:33%;">Tableau d'honneur{{ case() }}</td>
+        </tr></table></td>
+      </tr>
+      <tr>
+        <td class="lib">Sanctions</td>
+        <td colspan="3"><table class="choix" style="width:100%;">
+          <tr>
+            <td style="width:34%;">Avertissement de conduite{{ case() }}</td>
+            <td style="width:33%;">Blâme de conduite{{ case() }}</td>
+            <td style="width:33%;">Exclusion{{ case() }}</td>
+          </tr>
+          <tr>
+            <td>Avertissement de travail{{ case() }}</td>
+            <td>Blâme de travail{{ case() }}</td>
+            <td>Motif :</td>
+          </tr>
+        </table></td>
+      </tr>
+      <tr><td class="lib">Observation générale</td><td colspan="3">{{ v(b.appreciation) }}<br>&nbsp;</td></tr>
+    </table>
+
+    <table style="width:100%; margin-top:6pt;"><tr>
+      <td class="verif" style="width:55%; vertical-align:top;">{% if verification %}<table><tr>
+        <td style="padding:0;"><img src="{{ verification.qr }}" style="width:46pt; height:46pt;"></td>
+        <td class="verif" style="padding-left:5pt;">Vérifier ce document : code <strong>{{ verification.code }}</strong><br>sur {{ verification.adresse }}</td>
+      </tr></table>{% endif %}</td>
+      <td style="width:45%; text-align:center; font-size:10.5pt;">
+        Fait à {{ lieu_et_date }}<br>{{ "La" if signataire.genre == "F" else "Le" }} {{ signataire.qualite }}<br>
+        {% if signature_uri %}<img src="{{ signature_uri }}" style="width:95pt; height:45pt;"><br>{% else %}<br><br>{% endif %}
+        <strong>{{ signataire.nom or "" }}</strong>
+      </td>
+    </tr></table>
+  {% endif %}
+{% endfor %}
+</body>
+</html>

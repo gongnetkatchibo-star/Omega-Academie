@@ -50,6 +50,27 @@
           </li>
         {% endfor %}
       </ul>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="groupes_matieres">
+        <h3>{{ _("Groupes sur le bulletin du collège") }}</h3>
+        <p class="lien-secondaire">{{ _("Pour le modèle officiel de bulletin : chaque matière compte dans la moyenne de son groupe.") }}</p>
+        <table class="table">
+          <thead><tr><th>{{ _("Matière") }}</th><th>{{ _("Groupe") }}</th></tr></thead>
+          <tbody>
+            {% for m in matieres %}
+              {% set actuel = m.groupe or groupe_par_defaut(m.nom) %}
+              <tr>
+                <td>{{ _(m.nom) }}</td>
+                <td><select name="groupe_{{ m.id }}" aria-label="{{ _('Groupe') }} — {{ m.nom }}">
+                  {% for cle, libelle in groupes %}<option value="{{ cle }}" {% if actuel == cle %}selected{% endif %}>{{ _(libelle) }}</option>{% endfor %}
+                </select></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <button type="submit" class="bouton bouton-plein">{{ _("Enregistrer les groupes") }}</button>
+      </form>
     {% else %}
       <p class="lien-secondaire">{{ _("Aucune liste : les matières se saisissent librement, comme aujourd'hui.") }}</p>
     {% endif %}

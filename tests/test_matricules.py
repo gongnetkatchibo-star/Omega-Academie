@@ -1,0 +1,144 @@
+"""Remise en ordre des matricules d'une classe après un changement de
+préfixe : ordre alphabétique, préfixe de l'école, matricules modifiables."""
+
+from tests.conftest import connecter
+
+
+def _classe_melangee(creer_classe, creer_eleve):
+    """Une classe comme après un changement de préfixe : deux anciens
+    matricules « ET- », puis deux nouveaux « ET26- » repartis de 001."""
+    classe = creer_classe("CP1")
+    zara = creer_eleve("Zara Mahamat", classe, matricule="ET-CP1-001")
+    eric = creer_eleve("Éric Abakar", classe, matricule="ET-CP1-002")
+    brahim = creer_eleve("Brahim Idriss", classe, matricule="ET26-CP1-001")
+    awa = creer_eleve("awa Deby", classe, matricule="ET26-CP1-002")
+    return classe, zara, eric, brahim, awa
+
+
+def _saisie(lignes):
+    return {f"matricule_{eleve.id}": matricule for eleve, matricule in lignes}
+
+
+def test_proposition_par_ordre_alphabetique_avec_le_prefixe_de_l_ecole(client, creer_utilisateur, creer_classe, creer_eleve):
+    import re
+
+    classe, zara, eric, brahim, awa = _classe_melangee(creer_classe, creer_eleve)
+    creer_utilisateur("Fondateur", "fondateur@test.com", "fondateur")
+    connecter(client, "fondateur@test.com")
+
+    page = client.get(f"/developpeur/matricules/{classe.id}").data.decode()
+    proposes = re.findall(r'name="matricule_(\d+)" value="([^"]+)"', page)
+    # Ni les majuscules ni les accents ne changent l'ordre.
+    assert proposes == [
+        (str(awa.id), "ET26-CP1-001"), (str(brahim.id), "ET26-CP1-002"),
+        (str(eric.id), "ET26-CP1-003"), (str(zara.id), "ET26-CP1-004"),
+    ]
+    liste = client.get("/developpeur/matricules").data.decode()
+    assert "Voir et corriger" in liste and "ET26" in liste
+
+
+def test_la_page_applique_la_proposition_meme_quand_des_matricules_s_echangent(client, db, creer_utilisateur, creer_classe, creer_eleve):
+    from app.models.eleve import Eleve
+    from app.services import matricules
+
+    classe, zara, eric, brahim, awa = _classe_melangee(creer_classe, creer_eleve)
+    creer_utilisateur("Fondateur", "fondateur@test.com", "fondateur")
+    connecter(client, "fondateur@test.com")
+
+    page = client.get(f"/developpeur/matricules/{classe.id}").data.decode()
+    assert "ET-CP1-001" in page and 'value="ET26-CP1-004"' in page
+
+    # Brahim et Awa échangent 001 et 002 : la base ne doit pas s'y opposer.
+    r = client.post(f"/developpeur/matricules/{classe.id}", data=_saisie(matricules.proposition(classe)), follow_redirects=True)
+    assert "4 matricule(s) changé(s)" in r.data.decode()
+    db.session.expire_all()
+    assert {e.nom_complet: e.matricule for e in Eleve.query.all()} == {
+        "awa Deby": "ET26-CP1-001", "Brahim Idriss": "ET26-CP1-002",
+        "Éric Abakar": "ET26-CP1-003", "Zara Mahamat": "ET26-CP1-004",
+    }
+    assert matricules.a_corriger(classe) == 0
+    assert "En ordre" in client.get("/developpeur/matricules").data.decode()
+
+
+def test_un_matricule_peut_etre_corrige_a_la_main(client, db, creer_utilisateur, creer_classe, creer_eleve):
+    from app.services import matricules
+
+    classe, zara, eric, brahim, awa = _classe_melangee(creer_classe, creer_eleve)
+    creer_utilisateur("Fondateur", "fondateur@test.com", "fondateur")
+    connecter(client, "fondateur@test.com")
+
+    saisie = _saisie(matricules.proposition(classe))
+    saisie[f"matricule_{zara.id}"] = " et26-cp1-017 "  # le numéro du registre papier
+    client.post(f"/developpeur/matricules/{classe.id}", data=saisie)
+    db.session.expire_all()
+    assert db.session.get(type(zara), zara.id).matricule == "ET26-CP1-017"
+
+
+def test_doublon_ou_matricule_deja_pris_rien_ne_change(client, db, creer_utilisateur, creer_classe, creer_eleve):
+    from app.services import matricules
+
+    classe, zara, eric, brahim, awa = _classe_melangee(creer_classe, creer_eleve)
+    autre = creer_classe("CP2", niveau=2)
+    creer_eleve("Moussa Ali", autre, matricule="ET26-CP2-001")
+    creer_utilisateur("Fondateur", "fondateur@test.com", "fondateur")
+    connecter(client, "fondateur@test.com")
+
+    saisie = _saisie(matricules.proposition(classe))
+    saisie[f"matricule_{zara.id}"] = "ET26-CP1-001"  # déjà proposé à Awa
+    r = client.post(f"/developpeur/matricules/{classe.id}", data=saisie)
+    assert "est donné à la fois" in r.data.decode()
+    # La saisie est gardée à l'écran.
+    assert r.data.decode().count('value="ET26-CP1-001"') == 2
+
+    saisie[f"matricule_{zara.id}"] = "ET26-CP2-001"  # porté par un élève d'une autre classe
+    r = client.post(f"/developpeur/matricules/{classe.id}", data=saisie)
+    assert "déjà porté par Moussa Ali" in r.data.decode()
+
+    saisie[f"matricule_{zara.id}"] = "ET26 CP1 004"
+    r = client.post(f"/developpeur/matricules/{classe.id}", data=saisie)
+    assert "ne doit contenir que" in r.data.decode()
+
+    db.session.expire_all()
+    assert db.session.get(type(zara), zara.id).matricule == "ET-CP1-001"
+    assert db.session.get(type(awa), awa.id).matricule == "ET26-CP1-002"
+
+
+def test_le_compte_de_l_eleve_suit_son_matricule(client, db, creer_utilisateur, creer_classe, creer_eleve):
+    from app.models.user import User
+    from app.services import matricules
+
+    classe, zara, eric, brahim, awa = _classe_melangee(creer_classe, creer_eleve)
+    compte = creer_utilisateur("Zara Mahamat", "et-cp1-001@eleves.local", "eleve")
+    zara.user_id = compte.id
+    db.session.commit()
+    creer_utilisateur("Fondateur", "fondateur@test.com", "fondateur")
+    connecter(client, "fondateur@test.com")
+
+    client.post(f"/developpeur/matricules/{classe.id}", data=_saisie(matricules.proposition(classe)))
+    db.session.expire_all()
+    assert db.session.get(User, compte.id).email == "et26-cp1-004@eleves.local"
+
+    # La connexion par matricule retrouve bien ce compte.
+    from app.auth.routes import _eleve_par_matricule
+    assert _eleve_par_matricule("et26-cp1-004").compte.id == compte.id
+    assert _eleve_par_matricule("ET-CP1-001") is None
+
+
+def test_inscription_suivante_prend_la_suite(client, creer_utilisateur, creer_classe, creer_eleve):
+    from app.models.eleve import Eleve
+    from app.services import matricules
+
+    classe, *_ = _classe_melangee(creer_classe, creer_eleve)
+    creer_utilisateur("Fondateur", "fondateur@test.com", "fondateur")
+    connecter(client, "fondateur@test.com")
+    with client:
+        client.post(f"/developpeur/matricules/{classe.id}", data=_saisie(matricules.proposition(classe)))
+        assert Eleve.generer_matricule(classe) == "ET26-CP1-005"
+
+
+def test_page_reservee_a_la_direction(client, creer_utilisateur, creer_classe, creer_eleve):
+    classe, *_ = _classe_melangee(creer_classe, creer_eleve)
+    creer_utilisateur("Secrétaire", "secretaire@test.com", "secretaire")
+    connecter(client, "secretaire@test.com")
+    assert client.get("/developpeur/matricules").status_code == 403
+    assert client.post(f"/developpeur/matricules/{classe.id}", data={}).status_code == 403

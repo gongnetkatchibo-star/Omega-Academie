@@ -410,7 +410,7 @@ def parametres():
         if erreurs:
             for e in erreurs:
                 flash(e, "error")
-            return render_template("dev/parametres.html", parametre=parametre, etab=ecole, images_signature=_images_signature(ecole))
+            return render_template("dev/parametres.html", parametre=parametre, etab=ecole, images_signature=_images_signature(ecole), modeles_bulletin=_modeles_bulletin())
 
         ecole.nom, ecole.sigle, ecole.prefixe_matricule = nom, sigle, prefixe
         ecole.ville = request.form.get("ville", "").strip() or None
@@ -430,6 +430,12 @@ def parametres():
             elif request.form.get(f"retirer_{champ}") == "on":
                 setattr(ecole, champ, None)
         parametre.signature_imprimee = request.form.get("signature_imprimee") == "on"
+        from app.services.modele_bulletin import MODELES
+        modele = request.form.get("modele_bulletin")
+        parametre.modele_bulletin = modele if modele in MODELES else None
+        for champ in ("delegation_provinciale", "inspection_departementale", "delegation_arabe",
+                      "inspection_arabe", "email_documents", "directeur_primaire"):
+            setattr(parametre, champ, request.form.get(champ, "").strip() or None)
         parametre.nom_directeur = request.form.get("nom_directeur", "").strip() or None
         parametre.titre_directeur = request.form.get("titre_directeur", "").strip() or "Directeur"
         genre = request.form.get("genre_directeur", "M")
@@ -446,7 +452,12 @@ def parametres():
         flash("Paramètres enregistrés.", "info")
         return redirect(url_for("dev.parametres"))
 
-    return render_template("dev/parametres.html", parametre=parametre, etab=ecole, images_signature=_images_signature(ecole))
+    return render_template("dev/parametres.html", parametre=parametre, etab=ecole, images_signature=_images_signature(ecole), modeles_bulletin=_modeles_bulletin())
+
+
+def _modeles_bulletin():
+    from app.services.modele_bulletin import MODELES
+    return MODELES
 
 
 def _images_signature(ecole):
@@ -469,3 +480,54 @@ def image_signature(image):
     reponse = Response(contenu, mimetype="image/png")
     reponse.headers["Cache-Control"] = "private, no-store"
     return reponse
+
+
+@dev_bp.route("/matricules")
+@login_required
+@roles_required("developpeur", "fondateur", module="gestion_roles")
+def matricules():
+    """Classes de l'école, avec le nombre de matricules à remettre en ordre."""
+    from app.models.classe import Classe
+    from app.models.eleve import Eleve
+    from app.services import matricules as service
+
+    classes = Classe.query.order_by(Classe.annee_scolaire.desc(), Classe.niveau, Classe.nom).all()
+    lignes = []
+    for classe in classes:
+        effectif = Eleve.query.filter_by(classe_id=classe.id).count()
+        if effectif:
+            lignes.append((classe, effectif, service.a_corriger(classe)))
+    return render_template("dev/matricules.html", lignes=lignes, prefixe=service.prefixe_de_l_ecole())
+
+
+@dev_bp.route("/matricules/<int:classe_id>", methods=["GET", "POST"])
+@login_required
+@roles_required("developpeur", "fondateur", module="gestion_roles")
+def matricules_classe(classe_id):
+    """Remise en ordre des matricules d'une classe : préfixe de l'école,
+    ordre alphabétique, chaque matricule modifiable avant d'enregistrer."""
+    from app.models.classe import Classe
+    from app.services import matricules as service
+
+    classe = db.get_or_404(Classe, classe_id)
+    lignes = service.proposition(classe)
+    saisie = {}
+    if request.method == "POST":
+        saisie = {eleve.id: service.normaliser(request.form.get(f"matricule_{eleve.id}")) for eleve, _ in lignes}
+        nombre, erreurs = service.appliquer(classe, saisie)
+        if erreurs:
+            db.session.rollback()
+            for erreur in erreurs[:8]:
+                flash(erreur, "error")
+            lignes = service.proposition(classe)
+        else:
+            if nombre:
+                journaliser("correction_matricules", details=f"{classe.nom} {classe.annee_scolaire} : {nombre} matricule(s) changé(s)",
+                            cible_type="Classe", cible_id=classe.id)
+            db.session.commit()
+            flash(f"{nombre} matricule(s) changé(s) en {classe.nom}." if nombre else "Aucun matricule à changer.", "info")
+            return redirect(url_for("dev.matricules"))
+    return render_template(
+        "dev/matricules_classe.html", classe=classe, lignes=lignes, saisie=saisie,
+        longueur=service.LONGUEUR_MAX, debut=service.debut_de_la_classe(classe),
+    )

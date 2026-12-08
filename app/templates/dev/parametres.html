@@ -21,7 +21,8 @@
     <label>{{ _("Ville") }}<input type="text" name="ville" maxlength="80" value="{{ etab.ville or '' }}"></label>
     <label>{{ _("Pays") }}<input type="text" name="pays" maxlength="80" value="{{ etab.pays or '' }}"></label>
     <label>{{ _("Devise") }}<input type="text" name="slogan" maxlength="200" value="{{ etab.slogan or '' }}"></label>
-    <label>{{ _("Préfixe des matricules") }}<input type="text" name="prefixe_matricule" value="{{ etab.prefixe_matricule or '' }}" maxlength="20" required></label>
+    <label>{{ _("Préfixe des matricules") }}<input type="text" name="prefixe_matricule" value="{{ etab.prefixe_matricule or '' }}" maxlength="20" required>
+      <small>{{ _("Sert aux prochaines inscriptions. Pour les élèves déjà inscrits :") }} <a href="{{ url_for('dev.matricules') }}">{{ _("remettre les matricules en ordre") }}</a>.</small></label>
     <label>{{ _("Logo") }}{% if etab.logo %} <img src="{{ url_for('main.image_ecole', image='logo') }}" alt="" style="height:32px; vertical-align:middle;">{% endif %}
       <input type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label>
     <label>{{ _("Filigrane des documents") }}{% if etab.filigrane %} <img src="{{ url_for('main.image_ecole', image='filigrane') }}" alt="" style="height:32px; vertical-align:middle;">{% endif %}
@@ -55,6 +56,23 @@
       {{ _("Bulletins, certificats, attestations et reçus en français et en arabe") }}</label>
     <label>{{ _("Nom de l'établissement en arabe") }}<input type="text" name="nom_arabe" maxlength="200" dir="rtl" lang="ar" value="{{ etab.nom_arabe or '' }}" placeholder="مثال: أكاديمية أوميغا"></label>
     <label>{{ _("Ville en arabe") }}<input type="text" name="ville_arabe" maxlength="80" dir="rtl" lang="ar" value="{{ etab.ville_arabe or '' }}" placeholder="مثال: انجامينا"></label>
+
+    <h2>{{ _("Modèle de bulletin") }}</h2>
+    <label>{{ _("Bulletin imprimé") }}
+      <select name="modele_bulletin">
+        {% for cle, libelle in modeles_bulletin.items() %}
+          <option value="{{ cle }}" {% if (parametre.modele_bulletin or "standard") == cle %}selected{% endif %}>{{ _(libelle) }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <p class="lien-secondaire">{{ _("Les lignes suivantes complètent l'en-tête du modèle officiel. L'ordre des disciplines est celui de la liste des matières (Classes, Structure de l'école).") }}</p>
+    <label>{{ _("Délégation provinciale (fin de la ligne)") }}<input type="text" name="delegation_provinciale" maxlength="120" value="{{ parametre.delegation_provinciale or '' }}" placeholder="DU MAYO KEBBI OUEST"></label>
+    <label>{{ _("Inspection départementale (fin de la ligne)") }}<input type="text" name="inspection_departementale" maxlength="120" value="{{ parametre.inspection_departementale or '' }}" placeholder="DU MAYO-DALLAH"></label>
+    <label>{{ _("Délégation provinciale, en arabe (fin de la ligne)") }}<input type="text" name="delegation_arabe" maxlength="160" dir="rtl" lang="ar" value="{{ parametre.delegation_arabe or '' }}" placeholder="بمايو كيبي الغربية"></label>
+    <label>{{ _("Inspection départementale, en arabe (fin de la ligne)") }}<input type="text" name="inspection_arabe" maxlength="160" dir="rtl" lang="ar" value="{{ parametre.inspection_arabe or '' }}" placeholder="بمايو دالا"></label>
+    <label>{{ _("Email affiché sur le bulletin") }}<input type="email" name="email_documents" maxlength="120" value="{{ parametre.email_documents or '' }}"></label>
+    <label>{{ _("Directeur du primaire") }}<input type="text" name="directeur_primaire" maxlength="120" value="{{ parametre.directeur_primaire or '' }}">
+      <small>{{ _("Vide : le compte qui a le rôle « Directeur du primaire ».") }}</small></label>
 
     <h2>{{ _("Dates limites de paiement") }}</h2>
     <label>{{ _("Inscription") }}

@@ -29,6 +29,16 @@ class ParametreEtablissement(AppartientEcole, db.Model):
     systeme_periodes = db.Column(db.String(20), nullable=False, default="trimestres")
     cycle_maternelle = db.Column(db.Boolean, nullable=False, default=False)
     cycle_lycee = db.Column(db.Boolean, nullable=False, default=False)
+    # Modèle de bulletin imprimé (services/modele_bulletin.py) ; vide :
+    # le bulletin standard de la plateforme. Les lignes qui suivent
+    # complètent l'en-tête du modèle officiel (tutelle, email, direction).
+    modele_bulletin = db.Column(db.String(20))
+    delegation_provinciale = db.Column(db.String(120))
+    inspection_departementale = db.Column(db.String(120))
+    delegation_arabe = db.Column(db.String(160))
+    inspection_arabe = db.Column(db.String(160))
+    email_documents = db.Column(db.String(120))
+    directeur_primaire = db.Column(db.String(120))
 
     @staticmethod
     def get():

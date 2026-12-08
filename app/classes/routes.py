@@ -341,6 +341,13 @@ def structure():
                     db.session.add(MatiereEcole(nom=nom[:80], ordre=rang))
             db.session.commit()
             flash("Liste des matières mise à jour.", "info")
+        elif action == "groupes_matieres":
+            from app.services.modele_bulletin import LIBELLES_GROUPES
+            for matiere in MatiereEcole.query.all():
+                groupe = request.form.get(f"groupe_{matiere.id}")
+                matiere.groupe = groupe if groupe in LIBELLES_GROUPES else None
+            db.session.commit()
+            flash("Groupes des matières enregistrés.", "info")
         elif action == "retirer_matiere":
             matiere = db.session.get(MatiereEcole, request.form.get("matiere_id", type=int) or 0)
             if matiere:
@@ -349,7 +356,9 @@ def structure():
                 flash("Matière retirée de la liste.", "info")
         return redirect(url_for("classes.structure"))
 
+    from app.services.modele_bulletin import GROUPES, groupe_par_defaut
     return render_template(
         "classes/structure.html", parametre=parametre, systemes=LIBELLES_SYSTEMES,
+        groupes=GROUPES, groupe_par_defaut=groupe_par_defaut,
         matieres=MatiereEcole.query.order_by(MatiereEcole.ordre, MatiereEcole.nom).all(),
     )
