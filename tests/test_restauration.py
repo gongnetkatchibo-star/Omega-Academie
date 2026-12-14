@@ -270,3 +270,36 @@ def test_archive_retouchee_ou_d_une_autre_ecole_refusee(client, db, creer_utilis
     r = client.post("/plateforme/2/restaurer", data={"confirmation": "AU", "archive": (io.BytesIO(archive), "s.zip")},
                     content_type="multipart/form-data", follow_redirects=True)
     assert "pas de « Autre »" in r.get_data(as_text=True)
+
+
+def test_restauration_avec_demande_d_assistance_d_un_compte_de_l_ecole(client, db, creer_utilisateur, creer_classe, creer_eleve):
+    """Incident du 14/12/2026 : une demande d'assistance (table de la
+    plateforme) citait un compte de l'école ; la base refusait alors de
+    remplacer les comptes et toute la restauration était annulée. La
+    demande est gardée, détachée du compte."""
+    from app.models.gouvernance import DemandeSupport, MessageSupport
+    from app.models.user import User
+
+    creer_utilisateur("Dev", "dev@t.com", "developpeur")
+    _peupler(db, creer_utilisateur, creer_classe, creer_eleve)
+    archive = _sauvegarder(client)
+
+    fondateur = db.session.query(User).execution_options(**TOUS).filter_by(email="f@t.com").one()
+    demande = DemandeSupport(ecole_id=1, auteur_id=fondateur.id, sujet="Matricules")
+    db.session.add(demande)
+    db.session.flush()
+    db.session.add(MessageSupport(demande_id=demande.id, auteur_id=fondateur.id, contenu="Aide"))
+    db.session.commit()
+    db.session.execute(db.text("PRAGMA foreign_keys=ON")) if db.engine.dialect.name == "sqlite" else None
+    db.session.remove()
+    g.pop("_login_user", None)
+
+    r = client.post("/plateforme/1/restaurer", data={
+        "confirmation": "et", "archive": (io.BytesIO(archive), "sauvegarde.zip"),
+    }, content_type="multipart/form-data", follow_redirects=True)
+    assert "restauré depuis la sauvegarde" in r.get_data(as_text=True)
+
+    db.session.remove()
+    demande = db.session.query(DemandeSupport).execution_options(**TOUS).one()
+    assert demande.sujet == "Matricules" and demande.auteur_id is None
+    assert db.session.query(MessageSupport).execution_options(**TOUS).one().auteur_id is None

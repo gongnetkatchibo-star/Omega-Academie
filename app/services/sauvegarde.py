@@ -246,8 +246,34 @@ def _vider_ecole(ecole_id):
         parents.delete().where(parents.c.eleve_id.in_(select(eleves.c.id).where(eleves.c.ecole_id == ecole_id))),
         execution_options=TOUS,
     )
+    _detacher_comptes_hors_ecole(ecole_id)
     for table in reversed(tables_de_l_ecole()):
         db.session.execute(table.delete().where(table.c.ecole_id == ecole_id), execution_options=TOUS)
+
+
+def _detacher_comptes_hors_ecole(ecole_id):
+    """Les tables de la plateforme qui ne sont pas sauvegardées avec l'école
+    (demandes d'assistance et leurs messages, par exemple) peuvent citer un
+    compte de l'école. Ces lignes sont gardées, mais le lien vers le compte
+    est vidé : sinon la base refuse de remplacer les comptes et toute la
+    restauration échoue (incident du 14/12/2026)."""
+    users = db.metadata.tables["users"]
+    comptes = select(users.c.id).where(users.c.ecole_id == ecole_id)
+    rattachees = {t.name for t in tables_de_l_ecole()}
+    for table in db.metadata.sorted_tables:
+        if table.name in rattachees or table.name in ("users", _table_parents().name):
+            continue
+        for colonne in table.columns:
+            if _cible(colonne) != "users":
+                continue
+            if not colonne.nullable:
+                raise ErreurRestauration(
+                    f"Restauration impossible : la table {table.name} cite des comptes de l'école sans pouvoir s'en détacher."
+                )
+            db.session.execute(
+                table.update().where(colonne.in_(comptes)).values({colonne.name: None}),
+                execution_options=TOUS,
+            )
 
 
 def _cible(colonne):
