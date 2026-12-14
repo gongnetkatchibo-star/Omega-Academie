@@ -120,3 +120,26 @@ def normaliser_numero_ecole(saisie, longueur=30):
         return ""
     ecole = ecole_courante()
     return (normaliser_numero(saisie, ecole.pays if ecole else None) or saisie)[:longueur]
+
+
+_SEPARATEURS = re.compile(r"[/;,\\|]|\s(?:et|ou|and)\s", re.IGNORECASE)
+
+
+def verifier_numero(saisie):
+    """(numéro à enregistrer, erreur) pour un champ « un seul numéro ».
+    Deux numéros sur une même ligne (séparés par « / », « ; », « , » ou
+    « et ») rendent le contact WhatsApp invalide : on refuse et on
+    renvoie vers le champ « Autre numéro ». Un numéro non reconnu est
+    signalé plutôt que gardé tel quel. Vide : accepté."""
+    from app.services.tenant import ecole_courante
+
+    saisie = (saisie or "").strip()
+    if not saisie:
+        return "", None
+    if _SEPARATEURS.search(saisie):
+        return saisie, "Un seul numéro par champ : mets le second dans « Autre numéro » (pas de « / » entre deux numéros)."
+    ecole = ecole_courante()
+    numero = normaliser_numero(saisie, ecole.pays if ecole else None)
+    if numero is None:
+        return saisie, f"Le numéro « {saisie} » n'est pas valide pour le pays de l'école : vérifie le nombre de chiffres."
+    return numero, None

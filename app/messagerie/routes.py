@@ -96,7 +96,7 @@ def mon_fil():
 @messagerie_bp.route("/envoyer", methods=["POST"])
 @login_required
 def envoyer():
-    """Une famille écrit dans son propre fil — jamais dans celui d'un
+    """Une famille écrit dans son propre fil - jamais dans celui d'un
     autre (sept. 2026)."""
     if not _est_famille(current_user):
         abort(403)

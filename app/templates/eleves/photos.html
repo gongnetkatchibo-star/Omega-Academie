@@ -18,7 +18,7 @@
 
   <div id="photos" data-jeton="{{ csrf_token() }}" data-importer="{{ url_for('eleves.importer_photos') }}">
     {% if classe %}
-      <p><strong>{{ classe.nom }}</strong> — <span id="photos-manquantes">{{ sans_photo }}</span> {{ _("élève(s) sans photo sur") }} {{ eleves|length }}.
+      <p><strong>{{ classe.nom }}</strong> - <span id="photos-manquantes">{{ sans_photo }}</span> {{ _("élève(s) sans photo sur") }} {{ eleves|length }}.
         <a href="{{ url_for('documents_officiels.cartes', classe_id=classe.id) }}">{{ _("Générer les cartes de la classe") }}</a></p>
       {% if eleves %}
         <div class="grille-photos">

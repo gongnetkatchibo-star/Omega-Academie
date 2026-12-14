@@ -4,7 +4,7 @@ from datetime import datetime
 from app.extensions import db
 from app.services.temps import maintenant
 
-# Enregistrement manuel du paiement — pas d'appel réel à une API Mobile
+# Enregistrement manuel du paiement - pas d'appel réel à une API Mobile
 # Money ici (nécessiterait des identifiants marchands Orange/MTN, voir §9
 # du cahier des charges).
 MODES_PAIEMENT = ["especes", "mobile_money", "virement_bancaire"]
@@ -48,7 +48,7 @@ class Paiement(AppartientEcole, db.Model):
 
     @staticmethod
     def generer_numero_recu():
-        """Référence unique et lisible, générée automatiquement — jamais
+        """Référence unique et lisible, générée automatiquement - jamais
         saisie à la main (exigence de la direction, sept. 2026)."""
         # Compteur propre à l'école et à l'année : un numéro attribué
         # n'est jamais redonné, même après la suppression d'un paiement.

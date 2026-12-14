@@ -21,5 +21,5 @@
     {{ etat_vide("Aucun guide pour cet espace.") }}
   {% endif %}
 
-  <p class="lien-secondaire"><a href="{{ url_for('main.a_propos') }}">{{ _("À propos") }} — {{ nom_plateforme() }}</a></p>
+  <p class="lien-secondaire"><a href="{{ url_for('main.a_propos') }}">{{ _("À propos") }} - {{ nom_plateforme() }}</a></p>
 {% endblock %}

@@ -175,7 +175,7 @@ def nouvelle():
                          role="fondateur", statut="actif", email_verifie=True, ecole_id=ecole.id)
         fondateur.set_mot_de_passe(mdp_fondateur)
         db.session.add(fondateur)
-        _journaliser(ecole.id, "creation_etablissement", f"{ecole.nom} — fondateur {email_fondateur}")
+        _journaliser(ecole.id, "creation_etablissement", f"{ecole.nom} - fondateur {email_fondateur}")
         db.session.commit()
         flash(f"Établissement « {ecole.nom} » créé. Le fondateur peut se connecter avec {email_fondateur}.", "info")
         return redirect(url_for("plateforme.index"))
@@ -262,7 +262,7 @@ def restaurer(ecole_id):
                 flash(str(erreur), "error")
             else:
                 _journaliser(ecole.id, "restauration_sauvegarde",
-                             f"{ecole.nom} — sauvegarde du {donnees.get('date', '?')}, {sum(bilan.values())} lignes")
+                             f"{ecole.nom} - sauvegarde du {donnees.get('date', '?')}, {sum(bilan.values())} lignes")
                 db.session.commit()
                 flash(
                     f"« {ecole.nom} » restauré depuis la sauvegarde du {donnees.get('date', '?')[:10]} : "

@@ -33,7 +33,7 @@
       <label>{{ _("Email") }}<input type="email" name="fondateur_email" maxlength="120" value="{{ form.get('fondateur_email', '') }}" required></label>
       <label>{{ _("Genre") }}
         <select name="fondateur_genre" required>
-          <option value="">—</option>
+          <option value="">-</option>
           <option value="M" {% if form.get('fondateur_genre') == 'M' %}selected{% endif %}>{{ _("Masculin") }}</option>
           <option value="F" {% if form.get('fondateur_genre') == 'F' %}selected{% endif %}>{{ _("Féminin") }}</option>
         </select>

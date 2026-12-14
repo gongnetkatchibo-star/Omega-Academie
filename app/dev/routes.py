@@ -23,7 +23,7 @@ def rang_du_role(role):
 @login_required
 @roles_required("developpeur", module="gestion_roles")
 def utilisateurs():
-    """Attribution des rôles et statuts — accessible au développeur et au
+    """Attribution des rôles et statuts - accessible au développeur et au
     fondateur (décision du fondateur, sept. 2026). Le secrétariat ne peut
     qu'approuver/refuser (statut) les comptes en attente ; il ne peut pas
     changer un rôle une fois le compte créé."""
@@ -49,7 +49,7 @@ def utilisateurs():
 @roles_required("developpeur", "fondateur", "administrateur_general", module="gestion_roles")
 def basculer_verrouillage_utilisateur(user_id):
     """Bloque ou débloque l'accès d'un compte instantanément, sans le
-    supprimer ni perdre son historique — distinct de la suppression, qui
+    supprimer ni perdre son historique - distinct de la suppression, qui
     reste réservée au développeur seul (sept. 2026)."""
     utilisateur = db.get_or_404(User, user_id)
 
@@ -103,7 +103,7 @@ def modifier_utilisateur(user_id):
         return redirect(url_for("dev.utilisateurs"))
 
     if utilisateur.id == current_user.id and nouveau_role != current_user.role:
-        flash("Tu ne peux pas changer ton propre rôle depuis cet écran — demande à un autre développeur ou fondateur de le faire.", "error")
+        flash("Tu ne peux pas changer ton propre rôle depuis cet écran - demande à un autre développeur ou fondateur de le faire.", "error")
         return redirect(url_for("dev.utilisateurs"))
 
     # Hors administrateur de la plateforme, on ne touche qu'aux comptes
@@ -139,7 +139,7 @@ def modifier_utilisateur(user_id):
 @login_required
 @roles_required("developpeur")
 def supprimer_utilisateur(user_id):
-    """Suppression réelle d'un compte — jamais un simple changement de
+    """Suppression réelle d'un compte - jamais un simple changement de
     statut. On nettoie d'abord tout ce qui pointe vers lui pour ne
     jamais laisser une donnée orpheline ni casser l'intégrité de la
     base (sept. 2026)."""
@@ -162,7 +162,7 @@ def supprimer_utilisateur(user_id):
         flash("Tu ne peux pas supprimer ton propre compte depuis cet écran.", "error")
         return redirect(url_for("dev.utilisateurs"))
 
-    # On bloque si des salaires existent pour cette personne — les
+    # On bloque si des salaires existent pour cette personne - les
     # supprimer silencieusement effacerait un historique de paiement
     # réel. Il faut d'abord les traiter (ex. les réaffecter) à la main.
     if Salaire.query.filter_by(personnel_id=utilisateur.id).count() > 0:
@@ -335,7 +335,7 @@ def enregistrer_permissions():
 @login_required
 @roles_required("developpeur", *ROLES_DELEGANTS)
 def reinitialiser_permissions():
-    """L'école reprend le réglage commun — pour la partie de la matrice
+    """L'école reprend le réglage commun - pour la partie de la matrice
     que la personne connectée a le droit de régler."""
     from app.services.tenant import ecole_courante_id
 
@@ -370,7 +370,7 @@ def journal_emails():
 
 @dev_bp.route("/parametres", methods=["GET", "POST"])
 @login_required
-@roles_required("developpeur", "fondateur", module="gestion_roles")
+@roles_required("fondateur", "administrateur_general", module="parametres_ecole")
 def parametres():
     from app.models.parametre import ParametreEtablissement
     from app.models.ecole import Ecole
@@ -404,19 +404,31 @@ def parametres():
                 signatures[champ] = contenu
             elif erreur:
                 erreurs.append(f"{champ.capitalize()} : {erreur}")
+        from app.services.accueil_ecole import verifier_lien
+        from app.services.numeros import verifier_numero
+        reseaux = {}
+        for champ, libelle in (("lien_facebook", "Facebook"), ("lien_linkedin", "LinkedIn"), ("site_web", "Site web")):
+            reseaux[champ], erreur = verifier_lien(champ, request.form.get(champ))
+            if erreur:
+                erreurs.append(f"{libelle} : {erreur}.")
+        reseaux["whatsapp"], erreur = verifier_numero(request.form.get("whatsapp"))
+        if erreur:
+            erreurs.append(f"WhatsApp de l'école : {erreur}")
         from app.services.theme import lire_couleurs_formulaire
         couleurs, erreurs_couleurs = lire_couleurs_formulaire(request.form)
         erreurs += erreurs_couleurs
         if erreurs:
             for e in erreurs:
                 flash(e, "error")
-            return render_template("dev/parametres.html", parametre=parametre, etab=ecole, images_signature=_images_signature(ecole), modeles_bulletin=_modeles_bulletin())
+            return render_template("dev/parametres.html", parametre=parametre, etab=ecole, images_signature=_images_signature(ecole), modeles_bulletin=_modeles_bulletin(), **_signataires_gabarit(parametre))
 
         prefixe_change = bool(ecole.prefixe_matricule) and ecole.prefixe_matricule != prefixe
         ecole.nom, ecole.sigle, ecole.prefixe_matricule = nom, sigle, prefixe
         ecole.ville = request.form.get("ville", "").strip() or None
         ecole.pays = request.form.get("pays", "").strip() or None
         ecole.slogan = request.form.get("slogan", "").strip() or None
+        for champ, valeur in reseaux.items():
+            setattr(ecole, champ, valeur or None)
         ecole.nom_arabe = request.form.get("nom_arabe", "").strip() or None
         ecole.ville_arabe = request.form.get("ville_arabe", "").strip() or None
         parametre.documents_bilingues = request.form.get("documents_bilingues") == "on"
@@ -441,6 +453,16 @@ def parametres():
         parametre.titre_directeur = request.form.get("titre_directeur", "").strip() or "Directeur"
         genre = request.form.get("genre_directeur", "M")
         parametre.genre_directeur = genre if genre in ("M", "F") else "M"
+        import json
+        from app.services.documents_officiels import TYPES_SIGNATAIRE
+        propres = {}
+        for type_doc in TYPES_SIGNATAIRE:
+            nom = request.form.get(f"signataire_{type_doc}_nom", "").strip()
+            qualite = request.form.get(f"signataire_{type_doc}_qualite", "").strip()
+            if nom or qualite:
+                genre_doc = request.form.get(f"signataire_{type_doc}_genre", "")
+                propres[type_doc] = {"nom": nom[:120], "qualite": qualite[:120], "genre": genre_doc if genre_doc in ("M", "F") else ""}
+        parametre.signataires_json = json.dumps(propres, ensure_ascii=False) if propres else None
         from datetime import datetime as _dt
         for echeance in ("inscription", "tranche_1", "tranche_2"):
             saisie = request.form.get(f"date_limite_{echeance}", "")
@@ -453,12 +475,21 @@ def parametres():
         # Les matricules déjà attribués suivent le préfixe : à chaque
         # changement, et aussi s'il en reste d'un ancien préfixe.
         from app.services import matricules as service_matricules
-        if prefixe_change or service_matricules.hors_prefixe():
-            _mettre_les_matricules_a_jour(ecole)
         db.session.commit()
+        if prefixe_change or service_matricules.hors_prefixe():
+            # Jamais de renumérotation silencieuse : la direction voit
+            # d'abord les changements proposés, classe par classe, puis
+            # confirme (incident du 10/12/2026).
+            flash("Des matricules portent encore un ancien préfixe. Vérifiez les changements proposés puis confirmez-les.", "info")
+            return redirect(url_for("dev.matricules"))
         return redirect(url_for("dev.parametres"))
 
-    return render_template("dev/parametres.html", parametre=parametre, etab=ecole, images_signature=_images_signature(ecole), modeles_bulletin=_modeles_bulletin())
+    return render_template("dev/parametres.html", parametre=parametre, etab=ecole, images_signature=_images_signature(ecole), modeles_bulletin=_modeles_bulletin(), **_signataires_gabarit(parametre))
+
+
+def _signataires_gabarit(parametre):
+    from app.services.documents_officiels import TYPES_SIGNATAIRE, signataires_par_type
+    return {"types_signataire": TYPES_SIGNATAIRE, "signataires_propres": signataires_par_type(parametre)}
 
 
 def _mettre_les_matricules_a_jour(ecole):
@@ -480,7 +511,7 @@ def _mettre_les_matricules_a_jour(ecole):
 
 @dev_bp.route("/matricules/tout", methods=["POST"])
 @login_required
-@roles_required("developpeur", "fondateur", module="gestion_roles")
+@roles_required("fondateur", "administrateur_general", module="parametres_ecole")
 def matricules_tout():
     from app.services.tenant import ecole_courante
 
@@ -500,9 +531,9 @@ def _images_signature(ecole):
 
 @dev_bp.route("/parametres/<any(signature, cachet):image>")
 @login_required
-@roles_required("developpeur", "fondateur", module="gestion_roles")
+@roles_required("fondateur", "administrateur_general", module="parametres_ecole")
 def image_signature(image):
-    """Aperçu de la signature ou du cachet — réservé à ceux qui règlent
+    """Aperçu de la signature ou du cachet - réservé à ceux qui règlent
     l'établissement : ces images ne sont servies nulle part ailleurs."""
     from flask import Response, abort
     from app.services.tenant import ecole_courante
@@ -518,7 +549,7 @@ def image_signature(image):
 
 @dev_bp.route("/matricules")
 @login_required
-@roles_required("developpeur", "fondateur", module="gestion_roles")
+@roles_required("fondateur", "administrateur_general", module="parametres_ecole")
 def matricules():
     """Classes de l'école, avec le nombre de matricules à remettre en ordre."""
     from app.models.classe import Classe
@@ -536,10 +567,10 @@ def matricules():
 
 @dev_bp.route("/matricules/<int:classe_id>", methods=["GET", "POST"])
 @login_required
-@roles_required("developpeur", "fondateur", module="gestion_roles")
+@roles_required("fondateur", "administrateur_general", module="parametres_ecole")
 def matricules_classe(classe_id):
     """Remise en ordre des matricules d'une classe : préfixe de l'école,
-    ordre alphabétique, chaque matricule modifiable avant d'enregistrer."""
+    numéro conservé (ordre d'inscription), chaque matricule modifiable avant d'enregistrer."""
     from app.models.classe import Classe
     from app.services import matricules as service
 

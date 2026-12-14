@@ -22,7 +22,7 @@
       </label>
       <label>{{ _("Classe concernée") }}
         <select name="classe_id">
-          {% if current_user.role != "enseignant" %}<option value="">{{ _("Toute l'école") }}</option>{% else %}<option value="">{{ _("— Choisir —") }}</option>{% endif %}
+          {% if current_user.role != "enseignant" %}<option value="">{{ _("Toute l'école") }}</option>{% else %}<option value="">{{ _("- Choisir -") }}</option>{% endif %}
           {% for c in classes %}<option value="{{ c.id }}">{{ c.nom }}</option>{% endfor %}
         </select>
       </label>

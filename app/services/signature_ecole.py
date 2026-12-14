@@ -4,7 +4,7 @@ l'école le choisit (oct. 2026).
 Par défaut rien n'est imprimé : le signataire signe et tamponne le
 papier à la main. Si l'école a téléversé sa signature et son cachet
 (réglages de l'établissement, direction seulement), elle peut choisir
-de les faire imprimer — par défaut pour tous ses documents, ou document
+de les faire imprimer - par défaut pour tous ses documents, ou document
 par document au moment de la génération.
 
 Les images sont nettoyées à l'enregistrement : le fond blanc d'une

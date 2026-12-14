@@ -50,7 +50,7 @@ def resumes_paiements(eleves, annee=None, classe_de=None):
 
 def resume_paiements(eleve, annee=None, classe=None, paiements=None):
     """Montant attendu/payé détaillé par échéance, plus un statut global.
-    Partagé par Finances et Statistiques — un seul calcul, jamais deux
+    Partagé par Finances et Statistiques - un seul calcul, jamais deux
     définitions différentes du même chiffre.
 
     Tient compte de la remise de l'élève, des dates limites (ce qui reste
@@ -58,7 +58,7 @@ def resume_paiements(eleve, annee=None, classe=None, paiements=None):
 
     `classe` (optionnel) : à préciser pour une année passée, où la classe
     actuelle de l'élève (eleve.classe) n'est plus celle de l'année
-    consultée — sinon les montants attendus seraient faux.
+    consultée - sinon les montants attendus seraient faux.
     `paiements` (optionnel) : paiements de l'élève pour cette année, déjà
     lus (voir resumes_paiements)."""
     from app.services.temps import aujourd_hui
@@ -251,14 +251,14 @@ def enregistrer_paiement(eleve, montant, mode, echeance, utilisateur, reference=
     utilisé à la fois par Finances et par le formulaire officiel de Caisse.
 
     Fait deux choses de façon atomique :
-    1. Crée le Paiement (référence/reçu généré automatiquement — jamais
+    1. Crée le Paiement (référence/reçu généré automatiquement - jamais
        saisi à la main).
     2. Crée la ligne correspondante dans la Caisse (Option A validée avec
        la direction, sept. 2026) : toute échéance encaissée apparaît
        immédiatement dans l'historique de caisse, sans ressaisie, avec
        l'élève, le mode, la date, l'utilisateur et la référence.
 
-    Ni l'un ni l'autre appelant n'a besoin de connaître ces détails —
+    Ni l'un ni l'autre appelant n'a besoin de connaître ces détails -
     évite que Finances et Caisse se désynchronisent avec le temps.
     """
     numero_recu = Paiement.generer_numero_recu()
@@ -273,14 +273,14 @@ def enregistrer_paiement(eleve, montant, mode, echeance, utilisateur, reference=
     db.session.add(paiement)
     db.session.flush()  # pour obtenir paiement.id avant de lier la ligne de caisse
 
-    parent_txt = f" — parent(s) : {', '.join(p.nom_complet for p in eleve.parents)}" if eleve.parents else ""
+    parent_txt = f" - parent(s) : {', '.join(p.nom_complet for p in eleve.parents)}" if eleve.parents else ""
     mouvement = MouvementCaisse(
         date=paiement.date_paiement.date(),
         type=TYPE_SCOLARITE_AUTO,
         reference=numero_recu,
         libelle=(
-            f"{frais_annexe.libelle} — {eleve.nom_complet}{parent_txt}" if frais_annexe
-            else f"Scolarité — {eleve.nom_complet} ({LIBELLES_ECHEANCE[echeance]}"
+            f"{frais_annexe.libelle} - {eleve.nom_complet}{parent_txt}" if frais_annexe
+            else f"Scolarité - {eleve.nom_complet} ({LIBELLES_ECHEANCE[echeance]}"
                  f"{', ' + annee if annee and annee != Eleve.annee_scolaire_courante() else ''}){parent_txt}"
         )[:200],
         recette=montant,

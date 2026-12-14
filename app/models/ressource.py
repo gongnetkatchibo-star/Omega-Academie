@@ -39,7 +39,7 @@ class Ressource(AppartientEcole, db.Model):
 
     # Page de couverture (petite image JPEG) : choisie à l'ajout, ou tirée
     # de la première page du document. `couverture_mime` vaut « aucune »
-    # quand on a essayé sans succès — voir services/couvertures.py.
+    # quand on a essayé sans succès - voir services/couvertures.py.
     couverture = db.deferred(db.Column(db.LargeBinary))
     couverture_mime = db.Column(db.String(40))
 

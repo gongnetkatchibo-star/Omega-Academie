@@ -1,6 +1,5 @@
-{# Bouton FR / ع (oct. 2026) : propose l'autre langue que celle affichée. #}
-{% if langue_courante() == "ar" %}
-  <a class="choix-langue" href="{{ url_for('main.changer_langue', code='fr') }}" lang="fr" title="{{ _('Afficher en français') }}">FR</a>
-{% else %}
-  <a class="choix-langue" href="{{ url_for('main.changer_langue', code='ar') }}" lang="ar" title="Afficher en arabe · العرض بالعربية">ع</a>
-{% endif %}
+{# Choix de la langue : FR / EN / ع. Chaque lien propose une autre langue que celle affichée. #}
+{% set courante = langue_courante() %}
+{% if courante != "fr" %}<a class="choix-langue" href="{{ url_for('main.changer_langue', code='fr') }}" lang="fr" title="{{ _('Afficher en français') }}">FR</a>{% endif %}
+{% if courante != "en" %}<a class="choix-langue" href="{{ url_for('main.changer_langue', code='en') }}" lang="en" title="Display in English">EN</a>{% endif %}
+{% if courante != "ar" %}<a class="choix-langue" href="{{ url_for('main.changer_langue', code='ar') }}" lang="ar" title="Afficher en arabe · العرض بالعربية">ع</a>{% endif %}

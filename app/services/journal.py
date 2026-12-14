@@ -1,7 +1,7 @@
 """Journalisation centralisée des actions sensibles (sept. 2026).
 
 Utilisation : appeler journaliser(...) juste avant le commit qui
-effectue l'action — la ligne de journal fait partie de la même
+effectue l'action - la ligne de journal fait partie de la même
 transaction, donc elle ne peut jamais exister sans que l'action ait
 réellement eu lieu, ni l'inverse.
 

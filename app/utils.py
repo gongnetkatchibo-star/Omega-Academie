@@ -7,13 +7,13 @@ from flask_login import current_user
 
 def roles_required(*roles, module=None):
     """Restreint une vue aux utilisateurs dont le rôle figure dans
-    `roles` — sauf si `module` est précisé et qu'une permission
+    `roles` - sauf si `module` est précisé et qu'une permission
     explicite existe pour ce couple (rôle, module) depuis la matrice de
     permissions de l'espace développeur ; dans ce cas, elle prend le
     dessus sur `roles` (sept. 2026).
 
     Le rôle « developpeur » a toujours accès complet à toute vue protégée
-    par ce décorateur, quels que soient les rôles listés — c'est la seule
+    par ce décorateur, quels que soient les rôles listés - c'est la seule
     exception volontaire (décision du fondateur)."""
 
     def decorateur(f):
@@ -243,7 +243,7 @@ def export_xlsx(entetes, lignes, nom_fichier, titre_feuille="Export"):
 
 def export_pdf_liste(titre, sous_titre, entetes, lignes, nom_fichier):
     """Génère un PDF imprimable listant des lignes sous forme de tableau
-    simple — utilisé pour les exports de listes (enseignants, élèves…).
+    simple - utilisé pour les exports de listes (enseignants, élèves…).
     Porte l'en-tête officiel de l'école courante, comme tout document imprimé
     de l'établissement (sept. 2026)."""
     from flask import make_response, render_template
@@ -261,7 +261,7 @@ def export_pdf_liste(titre, sous_titre, entetes, lignes, nom_fichier):
     return reponse
 
 
-# Extensions autorisées pour les fichiers envoyés par les utilisateurs —
+# Extensions autorisées pour les fichiers envoyés par les utilisateurs -
 # jamais d'exécutable ni de script, quel que soit le module (sept. 2026).
 EXTENSIONS_DOCUMENTS = {"pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "txt", "csv"}
 EXTENSIONS_IMAGES = {"jpg", "jpeg", "png", "gif", "webp"}
@@ -362,7 +362,7 @@ def normaliser_numero_tchad(saisie):
     format +235XXXXXXXX, ou None si invalide.
 
     Remarque : depuis la portabilité des numéros (2020), le premier
-    chiffre ne garantit plus l'opérateur d'origine à 100% — c'est pour
+    chiffre ne garantit plus l'opérateur d'origine à 100% - c'est pour
     ça que l'opérateur est choisi par la personne elle-même dans le
     formulaire, plutôt que deviné automatiquement à partir du numéro."""
     import re
@@ -400,3 +400,15 @@ def montant_positif_ou_nul(valeur):
     if texte in ("", "0", "0.0", "0.00"):
         return 0
     return montant_entier(texte)
+
+
+_MOTS_DE_PASSE_COURANTS = {
+    "12345678", "123456789", "1234567890", "00000000", "11111111", "87654321", "password", "password1",
+    "passw0rd", "motdepasse", "azertyui", "azerty123", "azertyuiop", "qwertyui", "qwerty123", "iloveyou",
+    "abcd1234", "admin123", "administrateur", "bienvenue", "toumai123", "ecole123", "chad2026", "tchad2026",
+}
+
+
+def mot_de_passe_courant(mot_de_passe):
+    """True si le mot de passe figure parmi les plus courants (insensible à la casse)."""
+    return (mot_de_passe or "").strip().lower() in _MOTS_DE_PASSE_COURANTS

@@ -67,7 +67,7 @@ def test_paiements_et_inscriptions_simultanes_sans_doublon(app, db, creer_utilis
             try:
                 enregistrer_paiement(db.session.get(Eleve, eleve_id), 1000, "especes", "inscription",
                                      db.session.get(User, comptable_id))
-            except Exception as erreur:  # noqa: BLE001 — on veut voir toute erreur
+            except Exception as erreur:  # noqa: BLE001 - on veut voir toute erreur
                 db.session.rollback()
                 erreurs.append(repr(erreur)[:120])
             finally:

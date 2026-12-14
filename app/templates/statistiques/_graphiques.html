@@ -55,7 +55,7 @@
     {% endfor %}
     {% for bloc in c.blocs %}
       {% for b in bloc.barres %}
-        <rect class="ton-{{ b.ton }}" x="{{ b.x }}" y="{{ b.y }}" width="{{ b.largeur }}" height="{{ b.hauteur }}" rx="3"><title>{{ _(bloc.libelle) }} — {{ _(b.serie) }} : {{ b.valeur|fcfa }}</title></rect>
+        <rect class="ton-{{ b.ton }}" x="{{ b.x }}" y="{{ b.y }}" width="{{ b.largeur }}" height="{{ b.hauteur }}" rx="3"><title>{{ _(bloc.libelle) }} - {{ _(b.serie) }} : {{ b.valeur|fcfa }}</title></rect>
         <text class="valeur" x="{{ b.x + b.largeur / 2 }}" y="{{ b.y - 5 }}" text-anchor="middle">{{ b.court }}</text>
       {% endfor %}
       <text class="axe axe-nom" x="{{ bloc.centre }}" y="{{ c.base + 16 }}" text-anchor="middle">{{ _(bloc.libelle) }}</text>

@@ -6,7 +6,7 @@ OPERATEURS_TCHAD = [("airtel", "Airtel Tchad"), ("moov", "Moov Africa Tchad")]
 
 class NumeroTelephone(AppartientEcole, db.Model):
     """Un utilisateur peut avoir plusieurs numéros (principal, autre
-    membre de la famille joignable, etc.) — pour être contacté en dehors
+    membre de la famille joignable, etc.) - pour être contacté en dehors
     de l'application, par exemple par SMS plus tard (sept. 2026)."""
     __tablename__ = "numeros_telephone"
 

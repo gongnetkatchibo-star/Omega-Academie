@@ -32,7 +32,7 @@ def _montant_formulaire(nom_champ):
     return 0
 
 # Niveaux du Module 1 du cahier des charges, dans l'ordre. Le champ
-# Classe.niveau stocke la position dans cette liste (1 = CP1, etc.) —
+# Classe.niveau stocke la position dans cette liste (1 = CP1, etc.) -
 # c'est ce qui permet de calculer la classe supérieure pour le passage.
 NIVEAUX = ["CP1", "CP2", "CE1", "CE2", "CM1", "CM2", "6ème", "5ème", "4ème", "3ème"]
 
@@ -49,7 +49,7 @@ def liste():
 
     toutes = Classe.query.filter_by(annee_scolaire=annee_selectionnee).order_by(Classe.niveau).all()
     # Un directeur de cycle ne voit que les classes de son cycle
-    # (document complémentaire, §5) — fondateur/administrateur général
+    # (document complémentaire, §5) - fondateur/administrateur général
     # voient tout.
     toutes = filtrer_par_cycle(toutes, cycle_du_role(current_user.role))
     from sqlalchemy import func
@@ -226,7 +226,7 @@ def annee_valide(annee):
 def demarrer_annee():
     """Crée les classes CP1 à 3ème pour une année scolaire donnée. Si des
     classes existent déjà pour l'année précédente, leur échéancier de
-    frais est repris automatiquement (à ajuster ensuite si besoin) —
+    frais est repris automatiquement (à ajuster ensuite si besoin) -
     l'ancienne année reste intacte et consultable (document
     complémentaire, sept. 2026)."""
     from app.models.eleve import Eleve

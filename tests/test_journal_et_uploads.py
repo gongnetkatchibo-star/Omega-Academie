@@ -70,7 +70,7 @@ def test_upload_bibliotheque_accepte_pdf(client, creer_utilisateur):
 def test_fichier_bibliotheque_telechargeable_et_supprimable(client, creer_utilisateur):
     """Régression : le fichier doit survivre en base (pas sur un disque
     éphémère), et le bouton Supprimer doit réellement fonctionner (jeton
-    CSRF présent) — sept. 2026."""
+    CSRF présent) - sept. 2026."""
     creer_utilisateur("Biblio", "biblio@test.com", "bibliothecaire")
     connecter(client, "biblio@test.com")
 

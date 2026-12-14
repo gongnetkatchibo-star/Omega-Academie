@@ -29,7 +29,7 @@
     </p>
     <p style="margin-left: 30px;">
       <strong>Nom et prénom(s) :</strong> {{ eleve.nom_complet }}<br>
-      <strong>Genre :</strong> {{ "Féminin" if f else ("Masculin" if eleve.sexe == "M" else "—") }}<br>
+      <strong>Genre :</strong> {{ "Féminin" if f else ("Masculin" if eleve.sexe == "M" else "-") }}<br>
       <strong>Matricule :</strong> {{ eleve.matricule }}<br>
       {% if eleve.date_naissance %}<strong>{{ "Née" if f else "Né" }} le :</strong> {{ eleve.date_naissance.strftime("%d/%m/%Y") }}<br>{% endif %}
       <strong>Classe :</strong> {{ eleve.classe.nom }}<br>

@@ -19,13 +19,24 @@ TRIMESTRES = ["T1", "T2", "T3"]  # compatibilité ; voir services/periodes.py
 
 # (part minimale du barème, mention)
 MENTIONS = [(0.9, "Excellent"), (0.8, "Très bien"), (0.7, "Bien"), (0.6, "Assez bien"), (0.5, "Passable")]
+# Seuils des classeurs de l'école (Oméga Académie, 2026-2027) : au
+# primaire, Très bien dès 85 %, puis Bien, Assez bien, Passable,
+# Insuffisant (40 %), Faible (30 %), Très faible ; au collège (sur 20),
+# Excellent dès 18, puis 16, 14, 12, 10, 8 (Insuffisant), 6 (Faible).
+MENTIONS_PRIMAIRE = [(0.85, "Très bien"), (0.7, "Bien"), (0.6, "Assez bien"), (0.5, "Passable"), (0.4, "Insuffisant"), (0.3, "Faible")]
+MENTIONS_COLLEGE = [(0.9, "Excellent"), (0.8, "Très bien"), (0.7, "Bien"), (0.6, "Assez bien"), (0.5, "Passable"), (0.4, "Insuffisant"), (0.3, "Faible")]
 
 
-def mention(moyenne, bareme):
+def mention(moyenne, bareme, primaire=None):
+    """Appréciation d'une moyenne. `primaire` : True / False pour les
+    seuils du primaire / du collège de l'école ; None : seuils d'origine."""
     if moyenne is None:
         return ""
     part = moyenne / bareme
-    return next((libelle for seuil, libelle in MENTIONS if part >= seuil), "Insuffisant")
+    if primaire is None:
+        return next((libelle for seuil, libelle in MENTIONS if part >= seuil), "Insuffisant")
+    seuils = MENTIONS_PRIMAIRE if primaire else MENTIONS_COLLEGE
+    return next((libelle for seuil, libelle in seuils if part >= seuil), "Très faible")
 
 
 def coefficients_de_la_classe(classe_id):
@@ -62,7 +73,7 @@ def _moyenne_ponderee(notes):
     return round(sum(n[0] * n[1] for n in notes) / poids, 2) if poids else None
 
 
-def _periode(notes_par_eleve, coefficients, bareme):
+def _periode(notes_par_eleve, coefficients, bareme, primaire=None):
     """Bulletins d'une période à partir de
     {eleve_id: {matiere: [(valeur, coefficient de l'évaluation, type), …]}}."""
     par_eleve, generales = {}, {}
@@ -110,12 +121,12 @@ def _periode(notes_par_eleve, coefficients, bareme):
                 "devoirs": ligne["devoirs"], "composition": ligne["composition"],
                 "points": round(ligne["moyenne"] * ligne["coefficient"], 2),
                 "classe": stats["classe"], "min": stats["min"], "max": stats["max"],
-                "rang": stats["rangs"][eleve_id], "mention": mention(ligne["moyenne"], bareme),
+                "rang": stats["rangs"][eleve_id], "mention": mention(ligne["moyenne"], bareme, primaire),
             })
         generale = generales.get(eleve_id)
         bulletins[eleve_id] = {
             "lignes": detail, "moyenne": generale, "rang": rangs.get(eleve_id),
-            "mention": mention(generale, bareme),
+            "mention": mention(generale, bareme, primaire),
             "total_coefficients": sum(l["coefficient"] for l in detail),
             "total_points": round(sum(l["points"] for l in detail), 2),
         }
@@ -139,6 +150,10 @@ def bulletins_de_la_classe(classe, periode, annee):
 
     par_trimestre = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
     from app.models.evaluation import Evaluation
+    # Seuils d'appréciation des classeurs de l'école avec le modèle officiel.
+    from app.services.modele_bulletin import TCHAD, modele_de_l_ecole
+    from app.services.moyennes import est_primaire
+    primaire = est_primaire(classe) if modele_de_l_ecole() == TCHAD else None
     evaluations = Evaluation.query.filter_by(classe_id=classe.id, annee_scolaire=annee).all()
     poids_evaluation = {e.id: e.coefficient for e in evaluations}
     type_evaluation = {e.id: e.type for e in evaluations}
@@ -164,9 +179,9 @@ def bulletins_de_la_classe(classe, periode, annee):
     # comme dans services/moyennes.py).
     codes = trier(list(periodes_de_l_ecole()) + list(par_trimestre))
     if periode != ANNUEL:
-        resultat = _periode(par_trimestre[periode], coefficients, bareme)
+        resultat = _periode(par_trimestre[periode], coefficients, bareme, primaire)
     else:
-        trimestres = {t: _periode(par_trimestre[t], coefficients, bareme) for t in codes}
+        trimestres = {t: _periode(par_trimestre[t], coefficients, bareme, primaire) for t in codes}
         annuelles, bulletins = {}, {}
         for eleve_id in eleves_actifs:
             moyennes = {t: trimestres[t]["bulletins"].get(eleve_id, {}).get("moyenne") for t in codes}
@@ -178,7 +193,7 @@ def bulletins_de_la_classe(classe, periode, annee):
         for eleve_id, bulletin in bulletins.items():
             moyenne = annuelles[eleve_id]
             bulletin.update({
-                "lignes": [], "moyenne": moyenne, "rang": rangs[eleve_id], "mention": mention(moyenne, bareme),
+                "lignes": [], "moyenne": moyenne, "rang": rangs[eleve_id], "mention": mention(moyenne, bareme, primaire),
                 "decision": "Admis en classe supérieure" if moyenne >= seuil else "Redouble",
             })
         resultat = {

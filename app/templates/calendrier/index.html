@@ -49,7 +49,7 @@
     <details>
       <summary>{{ _("Dates passées de l'année") }} ({{ passes|length }})</summary>
       <ul>
-        {% for e in passes %}<li>{{ e.titre }} — {% include "calendrier/_date.html" %}</li>{% endfor %}
+        {% for e in passes %}<li>{{ e.titre }} - {% include "calendrier/_date.html" %}</li>{% endfor %}
       </ul>
     </details>
   {% endif %}

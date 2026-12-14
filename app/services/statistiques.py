@@ -1,4 +1,4 @@
-"""Calculs statistiques partagés — utilisés par le module Statistiques ET
+"""Calculs statistiques partagés - utilisés par le module Statistiques ET
 par l'Assistant, pour ne jamais avoir deux définitions différentes du
 même chiffre (même principe que app/services/moyennes.py)."""
 
@@ -9,7 +9,7 @@ from app.services.moyennes import moyennes_et_reussites
 
 def stats_reussite(eleves, annee, resultats=None):
     """Moyenne générale + taux de réussite/échec pour un ensemble
-    d'élèves — seuls ceux ayant au moins une note comptent (on ne peut
+    d'élèves - seuls ceux ayant au moins une note comptent (on ne peut
     pas juger un élève sans notes).
 
     `resultats` (optionnel) : {eleve_id: (moyenne, a réussi)} déjà
@@ -40,7 +40,7 @@ def stats_reussite(eleves, annee, resultats=None):
 
 def stats_par_classe(eleves, annee, classes, classe_de, resultats=None):
     """Une ligne par classe (dans l'ordre de `classes`) : effectif, filles,
-    garçons, nombre d'élèves notés et taux de réussite — le même calcul
+    garçons, nombre d'élèves notés et taux de réussite - le même calcul
     que `stats_reussite`, fait une seule fois pour toute l'école."""
     if resultats is None:
         resultats = moyennes_et_reussites(eleves, annee)
@@ -65,7 +65,7 @@ def stats_par_classe(eleves, annee, classes, classe_de, resultats=None):
 
 def tableau_par_sexe(eleves, annee, resultats=None):
     """Tableau à double entrée (indicateur x sexe) : effectif, taux de
-    réussite et taux d'échec, ventilés Garçons / Filles / Total —
+    réussite et taux d'échec, ventilés Garçons / Filles / Total -
     demandé par la direction pour chaque écran de statistiques."""
     colonnes = {
         "Garçons": [e for e in eleves if e.sexe == "M"],
@@ -91,7 +91,7 @@ def stats_financieres(eleves, annee, classe_de=None, resumes=None):
     annexes, comme l'encaissé.
 
     `classe_de` (optionnel) : dict {eleve_id: Classe} à utiliser à la
-    place de `eleve.classe` — indispensable pour une année passée, où la
+    place de `eleve.classe` - indispensable pour une année passée, où la
     classe actuelle de l'élève n'est plus celle de l'année consultée.
     `resumes` (optionnel) : {eleve_id: résumé} déjà calculés."""
     from app.services.paiements import resumes_paiements
@@ -124,7 +124,7 @@ LIBELLES_FILTRE_FINANCE = {
 
 def stats_finance_par_tranche(eleves, annee, classe_de=None):
     """Statistiques financières ventilées par échéance (Inscription,
-    Tranche 1, Tranche 2) — même principe que le tableau par sexe, mais
+    Tranche 1, Tranche 2) - même principe que le tableau par sexe, mais
     pour l'argent (document complémentaire, sept. 2026)."""
     from app.services.paiements import resumes_paiements
 
@@ -143,7 +143,7 @@ def stats_finance_par_tranche(eleves, annee, classe_de=None):
 
 def filtrer_eleves_par_situation(eleves, annee, filtre, classe_de=None, resumes=None):
     """Retourne les élèves correspondant à un filtre de situation de
-    paiement — chaque liste est ensuite téléchargeable telle quelle.
+    paiement - chaque liste est ensuite téléchargeable telle quelle.
     `resumes` (optionnel) : {eleve_id: résumé} déjà calculés."""
     from app.services.paiements import resumes_paiements
 

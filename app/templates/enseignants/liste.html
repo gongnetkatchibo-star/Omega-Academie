@@ -8,7 +8,8 @@
   {% endwith %}
 
   {% if acces("directeur_primaire", "directeur_college", "fondateur", "administrateur_general", "responsable_pedagogique") %}
-    <div class="barre-actions"><a class="bouton bouton-plein" href="{{ url_for('enseignants.nouveau') }}">{{ icone("plus") }} {{ _("Créer un profil enseignant") }}</a></div>
+    <div class="barre-actions"><a class="bouton bouton-plein" href="{{ url_for('enseignants.nouveau') }}">{{ icone("plus") }} {{ _("Créer un profil enseignant") }}</a>
+    <a class="bouton" href="{{ url_for('enseignants.nouveau_compte') }}">{{ icone("plus") }} {{ _("Créer un compte enseignant") }}</a></div>
     <p class="lien-secondaire">
       {{ _("Exporter :") }}
       <a href="{{ url_for('enseignants.export', fmt='csv') }}">CSV</a> ·
@@ -23,7 +24,7 @@
         <li class="carte-demande">
           <div class="infos">
             <strong>{{ e.nom_complet }}</strong>
-            <span>{{ _(e.user.genre|genre_libelle) }} — {{ e.specialite or _("Spécialité non précisée") }} — {{ e.affectations|length }} {{ _("classe(s)") }}</span>
+            <span>{{ _(e.user.genre|genre_libelle) }} - {{ e.specialite or _("Spécialité non précisée") }} - {{ e.affectations|length }} {{ _("classe(s)") }}</span>
           </div>
           <div class="actions"><a href="{{ url_for('enseignants.detail', enseignant_id=e.id) }}">{{ _("Voir") }}</a></div>
         </li>

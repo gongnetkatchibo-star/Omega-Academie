@@ -128,7 +128,7 @@ def supprimer(seance_id):
 @cahier_textes_bp.route("/eleve/<int:eleve_id>")
 @login_required
 def eleve(eleve_id):
-    """Devoirs à faire et dernières séances de la classe d'un élève —
+    """Devoirs à faire et dernières séances de la classe d'un élève -
     pour ses parents, lui-même, ses enseignants et la direction."""
     eleve_obj = db.get_or_404(Eleve, eleve_id)
     if not peut_suivre(eleve_obj, MODULE, ROLES_SUPERVISION):

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ _("Fil —") }} {{ parent.nom_complet }}{% endblock %}
+{% block title %}{{ _("Fil -") }} {{ parent.nom_complet }}{% endblock %}
 {% block content %}
   {{ fil_ariane(("Messages", url_for('messagerie.index')), (parent.nom_complet, None)) }}
   <h1>{{ _("Discussion avec") }} {{ parent.nom_complet }}</h1>
@@ -13,7 +13,7 @@
       {% for m in messages %}
         <p>
           <strong>{{ _("École") if m.auteur_id != parent.id else parent.nom_complet }}</strong>
-          <span class="lien-secondaire">— {{ m.date_envoi.strftime("%d/%m/%Y %H:%M") }}</span><br>
+          <span class="lien-secondaire">- {{ m.date_envoi.strftime("%d/%m/%Y %H:%M") }}</span><br>
           {{ m.contenu }}
         </p>
       {% endfor %}

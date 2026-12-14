@@ -116,10 +116,10 @@ def _prevenir_les_parents(incident):
         ).count()
         if nb != 3:
             return
-        sujet = f"Retards répétés — {eleve.nom_complet}"
+        sujet = f"Retards répétés - {eleve.nom_complet}"
         texte = f"{eleve.nom_complet} est arrivé(e) en retard {nb} fois ce mois-ci (dernier retard le {date_txt})."
     else:
-        sujet = f"{incident.libelle} — {eleve.nom_complet}"
+        sujet = f"{incident.libelle} - {eleve.nom_complet}"
         texte = f"{incident.libelle} pour {eleve.nom_complet} le {date_txt}"
         if incident.duree_jours:
             texte += f", pour {incident.duree_jours} jour(s)"
@@ -134,7 +134,7 @@ def supprimer(incident_id):
     if not _peut_gerer(incident):
         abort(403)
     from app.services.journal import journaliser
-    journaliser("suppression_incident", details=f"{incident.libelle} — {incident.eleve.nom_complet} ({incident.date})",
+    journaliser("suppression_incident", details=f"{incident.libelle} - {incident.eleve.nom_complet} ({incident.date})",
                 cible_type="Eleve", cible_id=incident.eleve_id)
     eleve_id = incident.eleve_id
     db.session.delete(incident)

@@ -4,7 +4,7 @@ L'identifiant est un mot court tiré du nom de l'école (« lycee-toumai »).
 Arriver par ce lien montre le nom, le logo et les couleurs de l'école sur
 les pages publiques (accueil, connexion, création de compte) : c'est
 « l'école d'accueil » du visiteur, gardée dans sa session. Elle ne sert
-qu'à l'affichage — les données restent cloisonnées par le compte
+qu'à l'affichage - les données restent cloisonnées par le compte
 connecté, jamais par le lien."""
 
 import re

@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% from "_whatsapp.html" import boutons_whatsapp with context %}
-{% block title %}{{ _("Finances —") }} {{ eleve.nom_complet }}{% endblock %}
+{% block title %}{{ _("Finances -") }} {{ eleve.nom_complet }}{% endblock %}
 {% block content %}
   {{ fil_ariane(("Finances", url_for('finances.liste')), (eleve.nom_complet, None)) }}
-  <h1>{{ _("Finances —") }} {{ eleve.nom_complet }}</h1>
+  <h1>{{ _("Finances -") }} {{ eleve.nom_complet }}</h1>
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}<ul class="flashes">{% for category, message in messages %}<li class="flash-{{ category }}">{{ _(message) }}</li>{% endfor %}</ul>{% endif %}
   {% endwith %}
@@ -31,7 +31,7 @@
     <p class="solde-du"><strong>{{ _("En retard :") }} {{ resume.retard|fcfa }}</strong> {{ _("(date limite dépassée)") }}</p>
   {% endif %}
   {% if resume.remise %}
-    <p>{{ _("Remise de") }} <strong>{{ "%g"|format(resume.remise) }} %</strong> {{ _("sur la scolarité") }}{% if eleve.remise_motif %} — {{ eleve.remise_motif }}{% endif %}.</p>
+    <p>{{ _("Remise de") }} <strong>{{ "%g"|format(resume.remise) }} %</strong> {{ _("sur la scolarité") }}{% if eleve.remise_motif %} - {{ eleve.remise_motif }}{% endif %}.</p>
   {% endif %}
 
   <h2>{{ _("Détail par échéance") }}</h2>
@@ -41,7 +41,7 @@
       {% for e in resume.echeances + resume.annexes %}
         <tr>
           <td>{{ _(e.libelle) }}</td>
-          <td class="{% if e.en_retard %}solde-du{% endif %}">{{ e.date_limite.strftime("%d/%m/%Y") if e.date_limite else "—" }}{% if e.en_retard %} {{ _("· en retard") }}{% endif %}</td>
+          <td class="{% if e.en_retard %}solde-du{% endif %}">{{ e.date_limite.strftime("%d/%m/%Y") if e.date_limite else "-" }}{% if e.en_retard %} {{ _("· en retard") }}{% endif %}</td>
           <td>{{ e.attendu|fcfa }}</td>
           <td>{{ e.paye|fcfa }}</td>
           <td class="{% if e.reste > 0 %}solde-du{% else %}solde-ok{% endif %}">{{ e.reste|fcfa }}</td>
@@ -70,7 +70,7 @@
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>{{ _("Échéance") }}
       <select name="echeance" required>
-        {% for e in resume.echeances + resume.annexes %}<option value="{{ e.cle }}">{{ e.libelle }}{% if e.reste > 0 %} {{ _("— reste") }} {{ e.reste|fcfa }}{% endif %}</option>{% endfor %}
+        {% for e in resume.echeances + resume.annexes %}<option value="{{ e.cle }}">{{ e.libelle }}{% if e.reste > 0 %} {{ _("- reste") }} {{ e.reste|fcfa }}{% endif %}</option>{% endfor %}
       </select>
     </label>
     <label>{{ _("Montant") }}
@@ -88,13 +88,13 @@
   </form>
 
   {% for annee_arr, resume_arr in arrieres %}
-    <h2>{{ _("Arriéré") }} {{ annee_arr }} — {{ _("reste") }} {{ resume_arr.solde|fcfa }}</h2>
+    <h2>{{ _("Arriéré") }} {{ annee_arr }} - {{ _("reste") }} {{ resume_arr.solde|fcfa }}</h2>
     <form method="post" class="formulaire-etroit">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="annee" value="{{ annee_arr }}">
       <label>{{ _("Échéance") }}
         <select name="echeance" required>
-          {% for e in resume_arr.echeances if e.reste > 0 %}<option value="{{ e.cle }}">{{ e.libelle }} {{ _("— reste") }} {{ e.reste|fcfa }}</option>{% endfor %}
+          {% for e in resume_arr.echeances if e.reste > 0 %}<option value="{{ e.cle }}">{{ e.libelle }} {{ _("- reste") }} {{ e.reste|fcfa }}</option>{% endfor %}
         </select>
       </label>
       <label>{{ _("Montant") }}<input type="number" step="1" min="1" name="montant" required></label>
@@ -118,8 +118,8 @@
             <td>{{ _(p.libelle_echeance) }}</td>
             <td>{{ p.montant|fcfa }}</td>
             <td>{{ p.mode.replace('_', ' ') }}</td>
-            <td>{{ p.numero_recu or "—" }}</td>
-            <td>{{ p.reference or "—" }}</td>
+            <td>{{ p.numero_recu or "-" }}</td>
+            <td>{{ p.reference or "-" }}</td>
             {% if acces("comptable", "fondateur", "administrateur_general") %}
               <td>
                 {% if acces("fondateur", "administrateur_general") or (p.date_paiement and p.date_paiement.date().isoformat() == aujourdhui_iso()) %}

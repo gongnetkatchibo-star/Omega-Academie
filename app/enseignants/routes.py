@@ -42,7 +42,7 @@ def _lignes_export_enseignants():
     entetes = ["Nom complet", "Genre", "Email", "Spécialité", "Classes / matières"]
     lignes = [
         (
-            e.nom_complet, {"M": "M", "F": "F"}.get(e.user.genre, "—"), e.user.email, e.specialite or "—",
+            e.nom_complet, {"M": "M", "F": "F"}.get(e.user.genre, "-"), e.user.email, e.specialite or "-",
             ", ".join(f"{a.classe.nom} ({a.matiere})" for a in e.affectations) or "Aucune",
         )
         for e in tous
@@ -90,6 +90,61 @@ def nouveau():
         return redirect(url_for("enseignants.detail", enseignant_id=enseignant.id))
 
     return render_template("enseignants/nouveau.html", candidats=candidats)
+
+
+def _mot_de_passe_provisoire():
+    """Mot de passe lisible de 10 caractères (sans 0/O, 1/l/I)."""
+    import secrets
+    alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"
+    return "".join(secrets.choice(alphabet) for _ in range(10))
+
+
+@enseignants_bp.route("/compte/nouveau", methods=["GET", "POST"])
+@login_required
+@roles_required(*ROLES_GESTION, module="enseignants")
+def nouveau_compte():
+    """L'administration crée le compte d'un enseignant avec un mot de passe
+    provisoire (affiché une seule fois) : l'enseignant doit le changer à
+    sa première connexion."""
+    from app.services.journal import journaliser
+    from app.services.numeros import normaliser_numero_ecole
+    from app.services.tenant import ecole_courante_id
+
+    saisie = {k: request.form.get(k, "").strip() for k in ("nom_complet", "email", "telephone", "specialite")}
+    saisie["genre"] = request.form.get("genre", "")
+    if request.method == "POST":
+        erreurs = []
+        email = saisie["email"].lower()
+        if not saisie["nom_complet"] or not email:
+            erreurs.append("Le nom et l'adresse email sont obligatoires.")
+        elif "@" not in email or " " in email:
+            erreurs.append("L'adresse email n'est pas valide.")
+        elif User.query.filter_by(email=email).first():
+            erreurs.append("Un compte existe déjà avec cet email.")
+        telephone = normaliser_numero_ecole(saisie["telephone"]) if saisie["telephone"] else None
+        if telephone and User.query.filter_by(telephone=telephone).first():
+            erreurs.append("Un compte existe déjà avec ce numéro de téléphone.")
+        if saisie["genre"] not in ("M", "F"):
+            erreurs.append("Merci d'indiquer le genre.")
+        if erreurs:
+            for e in erreurs:
+                flash(e, "error")
+            return render_template("enseignants/nouveau_compte.html", saisie=saisie, mot_de_passe=None)
+
+        mot_de_passe = _mot_de_passe_provisoire()
+        user = User(
+            ecole_id=ecole_courante_id(), nom_complet=saisie["nom_complet"], email=email, telephone=telephone,
+            genre=saisie["genre"], role="enseignant", statut="actif", email_verifie=True, mot_de_passe_provisoire=True,
+        )
+        user.set_mot_de_passe(mot_de_passe)
+        db.session.add(user)
+        db.session.flush()
+        db.session.add(Enseignant(user_id=user.id, specialite=saisie["specialite"]))
+        journaliser("creation_compte_enseignant", cible_type="User", cible_id=user.id, details=email)
+        db.session.commit()
+        return render_template("enseignants/nouveau_compte.html", saisie={}, mot_de_passe=mot_de_passe, cree=user)
+
+    return render_template("enseignants/nouveau_compte.html", saisie=saisie, mot_de_passe=None)
 
 
 @enseignants_bp.route("/<int:enseignant_id>")

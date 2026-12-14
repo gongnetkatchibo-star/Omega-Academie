@@ -12,7 +12,7 @@
       <label>{{ _("Compte enseignant (déjà approuvé)") }}
         <select name="user_id" class="recherche-nom" required>
           <option value="">{{ _("Choisir un compte") }}</option>
-          {% for u in candidats %}<option value="{{ u.id }}">{{ u.nom_complet }} — {{ u.email }}</option>{% endfor %}
+          {% for u in candidats %}<option value="{{ u.id }}">{{ u.nom_complet }} - {{ u.email }}</option>{% endfor %}
         </select>
       </label>
       <label>{{ _("Spécialité / matière principale") }}

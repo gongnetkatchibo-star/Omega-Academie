@@ -10,11 +10,11 @@ ensuite partout, sans dépendre de chaque route :
 - écriture : toute nouvelle ligne sans ecole_id reçoit l'école courante.
 
 Hors requête d'un utilisateur connecté (connexion, inscription, mot de
-passe oublié), g.ecole_id vaut None et aucun filtre n'est appliqué — ces
+passe oublié), g.ecole_id vaut None et aucun filtre n'est appliqué - ces
 écrans ne listent jamais de données d'école.
 
 Une requête peut contourner le filtre de façon explicite avec
-.execution_options(tous_etablissements=True) — réservé au chargement du
+.execution_options(tous_etablissements=True) - réservé au chargement du
 compte connecté et à la console plateforme."""
 
 from flask import g, has_app_context, session

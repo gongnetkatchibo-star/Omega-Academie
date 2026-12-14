@@ -46,6 +46,13 @@ def _cle_secrete_durable(app):
         return fichier.read().strip()
 
 
+SECTIONS_DU_MENU = {
+    **dict.fromkeys(("classes", "eleves", "tests_niveau", "documents_officiels", "preinscriptions"), "Scolarité"),
+    **dict.fromkeys(("notes", "absences", "emploi_du_temps", "enseignants", "suivi_cours", "alertes", "cahier_textes", "discipline"), "Pédagogie"),
+    **dict.fromkeys(("finances", "caisse", "salaires"), "Finances"),
+}
+
+
 def create_app(config_name=None):
     config_name = config_name or os.environ.get("FLASK_ENV") or "default"
     if config_name not in config:
@@ -58,7 +65,7 @@ def create_app(config_name=None):
 
     os.makedirs(app.instance_path, exist_ok=True)
 
-    # Suivi d'erreurs Sentry — actif uniquement si un DSN est configuré
+    # Suivi d'erreurs Sentry - actif uniquement si un DSN est configuré
     # (variable d'environnement SENTRY_DSN). Sans lui, l'application
     # fonctionne exactement comme avant, silencieusement (sept. 2026).
     if app.config.get("SENTRY_DSN"):
@@ -211,7 +218,7 @@ def create_app(config_name=None):
     def ajouter_en_tetes_securite(reponse):
         """En-têtes de sécurité HTTP de base (sept. 2026). Le CSP autorise
         le JS/CSS en ligne ('unsafe-inline') car l'application en utilise
-        largement (boutons afficher/masquer, calculs de billets...) —
+        largement (boutons afficher/masquer, calculs de billets...) -
         un CSP strict casserait ces fonctionnalités. Il bloque quand même
         l'exécution de scripts venant d'ailleurs que le site lui-même,
         et interdit tout affichage du site dans une frame externe
@@ -253,7 +260,7 @@ def create_app(config_name=None):
     @app.errorhandler(500)
     def erreur_500(e):
         # Sans ce rollback, si l'erreur d'origine vient d'une requête SQL
-        # ratée, la session reste "sale" — rendre errors/500.html
+        # ratée, la session reste "sale" - rendre errors/500.html
         # (qui interroge la base via base.html) échoue à son tour, et
         # Flask abandonne en affichant son message générique brut au lieu
         # de notre page (constaté sept. 2026).
@@ -280,7 +287,7 @@ def create_app(config_name=None):
         "classes": "ecole", "eleves": "eleves", "tests_niveau": "crayon", "enseignants": "personne",
         "suivi_cours": "livre", "finances": "portefeuille", "caisse": "recu", "salaires": "billets",
         "statistiques": "graphique", "alertes": "alerte", "messagerie": "message", "bibliotheque": "bibliotheque",
-        "annonces": "annonce", "communication": "annonce", "assistant": "etincelle", "demandes": "boite",
+        "annonces": "annonce", "communication": "annonce", "assistant": "question", "demandes": "boite",
         "secretariat": "boite", "tableau_de_bord": "accueil", "profil": "personne", "deconnexion": "sortie",
         "dev": "outil", "emploi_du_temps": "calendrier", "notes": "liste", "etablissement": "ecole",
         "documents": "document", "sauvegarde": "disque", "scolarite": "chapeau", "pedagogie": "livre",
@@ -389,11 +396,11 @@ def create_app(config_name=None):
 
     @app.template_filter("genre_libelle")
     def genre_libelle(valeur):
-        return {"M": "Masculin", "F": "Féminin"}.get(valeur, "—")
+        return {"M": "Masculin", "F": "Féminin"}.get(valeur, "-")
 
     @app.template_global()
     def etat_vide(texte, cle_icone="dossier"):
-        """Écran vide (liste sans résultat) — un composant cohérent
+        """Écran vide (liste sans résultat) - un composant cohérent
         partout, plutôt qu'un simple texte gris différent d'une page à
         l'autre (sept. 2026). `texte` est échappé (pas de HTML actif) :
         pour un texte contenant un lien, garder le <p> manuel dans le
@@ -411,6 +418,12 @@ def create_app(config_name=None):
         (sept. 2026)."""
         from app.services.langues import traduire as t
         morceaux = [f'<a href="{escape(url_for("main.index"))}">{escape(t("Accueil"))}</a>']
+        # Rubrique du menu latéral où se trouve la page (Accueil › Scolarité
+        # › Élèves) ; elle n'a pas de page propre, donc pas de lien.
+        rubrique = SECTIONS_DU_MENU.get(request.blueprint or "")
+        if rubrique and items and items[0][0] != rubrique:
+            morceaux.append('<span class="fil-ariane-sep">›</span>')
+            morceaux.append(f'<span class="fil-ariane-section">{escape(t(rubrique))}</span>')
         for label, url in items:
             morceaux.append('<span class="fil-ariane-sep">›</span>')
             if url:
@@ -421,7 +434,7 @@ def create_app(config_name=None):
 
     @app.template_global()
     def banniere(cle_icone, titre, description=None):
-        """Bandeau dégradé en haut d'une page de module — remplace un
+        """Bandeau dégradé en haut d'une page de module - remplace un
         simple <h1> par quelque chose de plus soigné, sur le modèle des
         tableaux de bord de référence montrés par l'utilisateur
         (sept. 2026)."""
@@ -438,7 +451,7 @@ def create_app(config_name=None):
     def acces(*roles, module=None):
         """À utiliser dans les templates à la place de
         `current_user.role in [...]`. Inclut toujours le rôle
-        développeur (accès complet, décision du fondateur — sept. 2026),
+        développeur (accès complet, décision du fondateur - sept. 2026),
         pour que les templates ne se désynchronisent plus des permissions
         réelles définies côté serveur (roles_required).
 
@@ -463,7 +476,7 @@ def create_app(config_name=None):
 
     @app.template_filter("initiales")
     def initiales(nom_complet):
-        """Deux lettres pour l'avatar rond du menu (comme Moodle) —
+        """Deux lettres pour l'avatar rond du menu (comme Moodle) -
         premières lettres du premier et du dernier mot du nom."""
         if not nom_complet:
             return "?"
@@ -491,6 +504,16 @@ def create_app(config_name=None):
         if user is None or (user.version_session or 0) != version:
             return None
         return user
+
+    @app.before_request
+    def imposer_le_changement_du_mot_de_passe_provisoire():
+        """Un compte créé par l'administration ne peut rien faire avant
+        d'avoir remplacé son mot de passe provisoire."""
+        if not current_user.is_authenticated or not getattr(current_user, "mot_de_passe_provisoire", False):
+            return None
+        if request.endpoint in ("static", "main.mot_de_passe_provisoire", "auth.deconnexion", "sante", None):
+            return None
+        return redirect(url_for("main.mot_de_passe_provisoire"))
 
     @app.before_request
     def fixer_ecole_courante():
@@ -642,7 +665,7 @@ def create_app(config_name=None):
     @app.before_request
     def verifier_compte_toujours_actif():
         """Un compte verrouillé (ou refusé après coup) perd l'accès
-        immédiatement, même en pleine session déjà ouverte — pas
+        immédiatement, même en pleine session déjà ouverte - pas
         seulement à la prochaine connexion (sept. 2026)."""
         from flask import request as req
         if current_user.is_authenticated and current_user.statut not in ("actif",):
@@ -773,13 +796,13 @@ def create_app(config_name=None):
     from app.sauvegarde.commandes import enregistrer_commandes
     enregistrer_commandes(app)
 
-    # Création automatique des tables manquantes à chaque démarrage —
+    # Création automatique des tables manquantes à chaque démarrage -
     # ne touche jamais aux tables/données déjà existantes. Nécessaire sur
     # le plan gratuit Render, qui n'a pas de Shell pour lancer la
     # commande manuellement (sept. 2026).
     with app.app_context():
         # Import explicite de tout modèle qui ne serait autrement chargé
-        # qu'à l'intérieur d'une fonction (import paresseux) — sans ça,
+        # qu'à l'intérieur d'une fonction (import paresseux) - sans ça,
         # SQLAlchemy ne connaît pas encore sa table au moment de
         # db.create_all() et ne la crée jamais (constaté sept. 2026 avec
         # JournalEmail, jamais importé au niveau module).

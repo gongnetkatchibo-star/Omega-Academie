@@ -1,5 +1,5 @@
-"""Alertes calculées à partir des données déjà présentes — pas besoin
-d'IA pour repérer un élève en difficulté (sept. 2026)."""
+"""Alertes calculées à partir des données déjà présentes - pas besoin
+d'outil externe pour repérer un élève en difficulté (sept. 2026)."""
 
 from app.models.eleve import Eleve
 from app.models.absence import Absence
@@ -23,7 +23,7 @@ def eleves_absences_frequentes(eleves, seuil=SEUIL_ABSENCES_INJUSTIFIEES):
     (toutes périodes confondues, tant que l'absence existe en base)."""
     from collections import Counter
 
-    # Une seule lecture pour toute l'école, puis comptage par élève —
+    # Une seule lecture pour toute l'école, puis comptage par élève -
     # seulement l'année en cours (sinon l'alerte ne s'éteindrait jamais).
     compte = Counter(eleve_id for (eleve_id,) in requete_absences_de_l_annee().with_entities(Absence.eleve_id).all())
     resultat = []
@@ -37,7 +37,7 @@ def eleves_absences_frequentes(eleves, seuil=SEUIL_ABSENCES_INJUSTIFIEES):
 
 def eleves_moyenne_faible(eleves, annee):
     """Élèves dont la moyenne actuelle est sous le seuil de réussite de
-    leur classe (Primaire < 5/10, Collège < 10/20) — exclut les élèves
+    leur classe (Primaire < 5/10, Collège < 10/20) - exclut les élèves
     sans note (rien à évaluer)."""
     resultats = moyennes_et_reussites(eleves, annee)
     resultat = []

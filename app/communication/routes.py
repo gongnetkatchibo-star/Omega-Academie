@@ -203,7 +203,7 @@ def nouvelle():
 @communication_bp.route("/<int:annonce_id>")
 @login_required
 def detail(annonce_id):
-    """Page d'une seule annonce — cible du lien « Voir plus » envoyé par
+    """Page d'une seule annonce - cible du lien « Voir plus » envoyé par
     email (sept. 2026). Si la personne n'est pas connectée, elle est
     d'abord renvoyée vers la connexion, puis ramenée ici."""
     annonce = db.get_or_404(Annonce, annonce_id)
@@ -248,7 +248,7 @@ def supprimer(annonce_id):
     annonce = db.get_or_404(Annonce, annonce_id)
 
     # Volontairement PAS la même liste que pour publier (ROLES_GESTION
-    # inclut "enseignant" en général) — ici, un enseignant ne peut
+    # inclut "enseignant" en général) - ici, un enseignant ne peut
     # supprimer QUE sa propre annonce, jamais celle d'un collègue.
     est_auteur = annonce.auteur_id == current_user.id
     if current_user.role not in ROLES_TOUT_VOIR and not (current_user.role == "enseignant" and est_auteur):

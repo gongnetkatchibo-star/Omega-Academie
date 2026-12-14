@@ -1,5 +1,5 @@
 """Côté école : abonnement, factures, espace de stockage et assistance
-de la plateforme — pour le fondateur et l'administrateur général."""
+de la plateforme - pour le fondateur et l'administrateur général."""
 
 from flask import render_template, redirect, url_for, flash, request, abort, make_response, current_app
 from flask_login import login_required, current_user

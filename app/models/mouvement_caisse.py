@@ -19,7 +19,7 @@ TYPE_SALAIRE_AUTO = "Salaire"
 # d'origine reste dans le registre, le solde est corrigé par celle-ci.
 TYPE_ANNULATION = "Annulation"
 
-# Type réservé aux lignes générées automatiquement depuis Finances —
+# Type réservé aux lignes générées automatiquement depuis Finances -
 # n'apparaît jamais comme choix dans le formulaire de saisie manuelle.
 TYPE_SCOLARITE_AUTO = "Scolarité (Finances)"
 
@@ -39,13 +39,13 @@ class MouvementCaisse(AppartientEcole, db.Model):
     date_saisie = db.Column(db.DateTime, default=maintenant)
 
     # Traçabilité vers l'élève concerné quand la ligne vient d'un paiement
-    # de scolarité — les parents se retrouvent via eleve.parents (pas
+    # de scolarité - les parents se retrouvent via eleve.parents (pas
     # besoin de dupliquer l'information, elle resterait à jour automatiquement).
     eleve_id = db.Column(db.Integer, db.ForeignKey("eleves.id"))
 
     # Traçabilité générique : quand une ligne est générée automatiquement
     # par un autre module (Finances aujourd'hui ; un futur module de
-    # dépenses — salaires, achats — pourra suivre le même principe sans
+    # dépenses - salaires, achats - pourra suivre le même principe sans
     # changer ce modèle). Une ligne automatique ne se modifie/supprime
     # jamais depuis l'écran Caisse : on corrige à la source.
     origine_module = db.Column(db.String(30))

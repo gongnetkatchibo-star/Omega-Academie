@@ -89,7 +89,7 @@ def test_retard_et_sanction_au_registre_et_sur_la_page_de_l_eleve(client, ecole,
     client.post("/discipline/nouveau", data={"eleve_id": awa.id, "type": "retard", "minutes": "15"})
     assert envois == []  # un premier retard ne déclenche pas d'email
     client.post("/discipline/nouveau", data={"eleve_id": awa.id, "type": "avertissement", "motif": "Bavardages"})
-    assert envois == ["Avertissement — Awa"]
+    assert envois == ["Avertissement - Awa"]
     registre = _texte(client.get("/discipline/"))
     assert "Bavardages" in registre and "15 min" in registre
     client.post("/auth/deconnexion")
@@ -105,7 +105,7 @@ def test_troisieme_retard_du_mois_previent_les_parents(client, ecole, monkeypatc
     connecter(client, "prof@t.td")
     for _ in range(3):
         client.post("/discipline/nouveau", data={"eleve_id": ecole["awa"].id, "type": "retard"})
-    assert envois == ["Retards répétés — Awa"]
+    assert envois == ["Retards répétés - Awa"]
 
 
 def test_enseignant_ne_signale_pas_un_eleve_d_une_autre_classe(client, ecole):

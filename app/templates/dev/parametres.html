@@ -23,13 +23,20 @@
     <label>{{ _("Devise") }}<input type="text" name="slogan" maxlength="200" value="{{ etab.slogan or '' }}"></label>
     <label>{{ _("Préfixe des matricules") }}<input type="text" name="prefixe_matricule" value="{{ etab.prefixe_matricule or '' }}" maxlength="20" required
         onchange="if (this.value.trim().toUpperCase() !== this.defaultValue &amp;&amp; !confirm({{ _("Changer le préfixe met à jour les matricules de tous les élèves, dans toutes les classes, à l'enregistrement. Continuer ?")|tojson|forceescape }})) this.value = this.defaultValue;">
-      <small>{{ _("En le changeant, les matricules de toutes les classes sont mis à jour à l'enregistrement.") }} <a href="{{ url_for('dev.matricules') }}">{{ _("Voir les matricules par classe") }}</a>.</small></label>
+      <small>{{ _("En le changeant, seul le préfixe des matricules change (le numéro est conservé) ; les changements vous sont montrés pour confirmation avant d'être appliqués.") }} <a href="{{ url_for('dev.matricules') }}">{{ _("Voir les matricules par classe") }}</a>.</small></label>
     <label>{{ _("Logo") }}{% if etab.logo %} <img src="{{ url_for('main.image_ecole', image='logo') }}" alt="" style="height:32px; vertical-align:middle;">{% endif %}
       <input type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label>
     <label>{{ _("Filigrane des documents") }}{% if etab.filigrane %} <img src="{{ url_for('main.image_ecole', image='filigrane') }}" alt="" style="height:32px; vertical-align:middle;">{% endif %}
       <input type="file" name="filigrane" accept="image/png,image/jpeg,image/webp"></label>
 
     {% include "dev/_couleurs_securite.html" %}
+
+    <h2>{{ _("Réseaux et site web") }}</h2>
+    <p class="lien-secondaire">{{ _("Affichés en icônes sur la page d'accueil de l'école. Un champ laissé vide n'apparaît pas.") }}</p>
+    <label>{{ _("Page Facebook") }}<input type="url" name="lien_facebook" maxlength="255" value="{{ request.form.get('lien_facebook', etab.lien_facebook or '') }}" placeholder="https://facebook.com/votre-ecole"></label>
+    <label>{{ _("Numéro WhatsApp (un seul numéro)") }}<input type="tel" name="whatsapp" maxlength="30" inputmode="tel" data-un-numero value="{{ request.form.get('whatsapp', etab.whatsapp or '') }}" placeholder="+235 66 12 34 56"></label>
+    <label>{{ _("Page LinkedIn") }}<input type="url" name="lien_linkedin" maxlength="255" value="{{ request.form.get('lien_linkedin', etab.lien_linkedin or '') }}" placeholder="https://linkedin.com/company/votre-ecole"></label>
+    <label>{{ _("Site web") }}<input type="url" name="site_web" maxlength="255" value="{{ request.form.get('site_web', etab.site_web or '') }}" placeholder="https://www.votre-ecole.td"></label>
 
     <h2>{{ _("Signataire des documents") }}</h2>
     <label>{{ _("Nom") }}<input type="text" name="nom_directeur" maxlength="120" value="{{ parametre.nom_directeur or '' }}"></label>
@@ -40,6 +47,24 @@
         <option value="F" {% if parametre.genre_directeur == "F" %}selected{% endif %}>{{ _("Féminin") }}</option>
       </select>
     </label>
+
+    <h3>{{ _("Un autre signataire selon le document") }}</h3>
+    <p class="lien-secondaire">{{ _("Laisse vide pour garder le signataire ci-dessus. Renseigne une ligne seulement quand un document doit être signé par quelqu'un d'autre (ex. bulletins du primaire signés par le directeur du primaire).") }}</p>
+    {% for type_doc, libelle in types_signataire.items() %}
+      {% set propre = signataires_propres.get(type_doc, {}) %}
+      <fieldset class="signataire-type">
+        <legend>{{ _(libelle) }}</legend>
+        <label>{{ _("Nom") }}<input type="text" name="signataire_{{ type_doc }}_nom" maxlength="120" value="{{ propre.get('nom', '') }}"></label>
+        <label>{{ _("Qualité") }}<input type="text" name="signataire_{{ type_doc }}_qualite" maxlength="120" value="{{ propre.get('qualite', '') }}"></label>
+        <label>{{ _("Genre") }}
+          <select name="signataire_{{ type_doc }}_genre">
+            <option value="" {% if not propre.get('genre') %}selected{% endif %}>-</option>
+            <option value="M" {% if propre.get('genre') == "M" %}selected{% endif %}>{{ _("Masculin") }}</option>
+            <option value="F" {% if propre.get('genre') == "F" %}selected{% endif %}>{{ _("Féminin") }}</option>
+          </select>
+        </label>
+      </fieldset>
+    {% endfor %}
 
     <h2>{{ _("Signature et cachet") }}</h2>
     <p class="lien-secondaire">{{ _("Facultatif. Photographie la signature et le cachet sur une feuille blanche : le fond blanc est retiré automatiquement.") }}</p>

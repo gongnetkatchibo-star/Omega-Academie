@@ -2,7 +2,7 @@
 
 « standard » : le bulletin de la plateforme (notes/bulletin_pdf.html).
 « tchad » : le modèle officiel remis par le Complexe scolaire Oméga
-Académie — en-tête de la République et de la tutelle, puis
+Académie - en-tête de la République et de la tutelle, puis
   - au primaire : Disciplines / Note / Maîtrise / Appréciation ;
   - au collège : matières littéraires, scientifiques et diverses, avec
     moyenne des devoirs, composition, moyenne générale et points.
@@ -221,7 +221,7 @@ def contexte(classe, calcul, pages):
         "devise_fr": DEVISE_FR, "devise_ar": DEVISE_AR,
         "slogan": (ecole.slogan if ecole else None) or "", "lieu": lieu,
         "email_ecole": parametre.email_documents or "",
-        "titre_periode": TITRES_PERIODE.get(calcul["periode"], f"— {calcul['libelle_periode'].upper()}"),
+        "titre_periode": TITRES_PERIODE.get(calcul["periode"], f"- {calcul['libelle_periode'].upper()}"),
         "cycle": classe.cycle.upper(),
         "statuts": _statuts(eleves, classe), "retards": {} if primaire else _retards(classe),
         "enseignant": _enseignant_de_la_classe(classe) if primaire else "",

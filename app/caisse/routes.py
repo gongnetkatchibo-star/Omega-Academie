@@ -15,7 +15,7 @@ from app.services.paiements import enregistrer_paiement
 from app.services.journal import journaliser
 
 # Même périmètre que le module Finances (le secrétariat n'y a plus accès,
-# décision de la direction — sept. 2026). Le comptable et la direction
+# décision de la direction - sept. 2026). Le comptable et la direction
 # gèrent la caisse générale (recettes/dépenses hors scolarité).
 ROLES_GESTION = ["comptable", "fondateur", "administrateur_general"]
 ROLES_SUPPRESSION = ["fondateur", "administrateur_general"]
@@ -89,7 +89,7 @@ def _lire_mouvement(types_permis):
     if not valeurs["recette"] and not valeurs["depense"]:
         return valeurs, "Indique un montant en recette ou en dépense."
     if valeurs["recette"] and valeurs["depense"]:
-        return valeurs, "Une ligne ne peut être à la fois une recette et une dépense — sépare-les en deux lignes."
+        return valeurs, "Une ligne ne peut être à la fois une recette et une dépense - sépare-les en deux lignes."
     if valeurs["date"] > aujourd_hui():
         return valeurs, "La date ne peut pas être dans le futur."
     return valeurs, periode_close(valeurs["date"])
@@ -99,7 +99,7 @@ def _lire_mouvement(types_permis):
 @login_required
 @roles_required(*ROLES_GESTION, module="caisse")
 def nouveau():
-    """Saisie manuelle — pour tout ce qui n'est PAS un paiement de
+    """Saisie manuelle - pour tout ce qui n'est PAS un paiement de
     scolarité (celui-ci passe par /caisse/nouveau-paiement ou par
     Finances, qui alimentent automatiquement ce registre)."""
     if request.method == "POST":
@@ -109,7 +109,7 @@ def nouveau():
             return render_template("caisse/nouveau.html", types=TYPES_CAISSE, form=request.form)
 
         db.session.add(MouvementCaisse(responsable_id=current_user.id, **valeurs))
-        journaliser("mouvement_caisse", details=f"{valeurs['libelle']} — {valeurs['recette'] or -valeurs['depense']}")
+        journaliser("mouvement_caisse", details=f"{valeurs['libelle']} - {valeurs['recette'] or -valeurs['depense']}")
         db.session.commit()
         flash("Mouvement de caisse enregistré.", "info")
         return redirect(url_for("caisse.liste"))
@@ -121,7 +121,7 @@ def nouveau():
 @login_required
 @roles_required(*ROLES_GESTION, module="caisse")
 def modifier(mouvement_id):
-    """Correction d'un mouvement saisi manuellement uniquement — une ligne
+    """Correction d'un mouvement saisi manuellement uniquement - une ligne
     automatique (paiement de scolarité) se corrige depuis Finances, pour
     ne jamais avoir deux écrans qui modifient la même donnée."""
     mouvement = db.get_or_404(MouvementCaisse, mouvement_id)
@@ -174,7 +174,7 @@ def supprimer(mouvement_id):
         flash(erreur, "error")
         return redirect(url_for("caisse.liste"))
     motif = request.form.get("motif", "").strip()[:200]
-    journaliser("annulation_mouvement_caisse", details=f"{mouvement.libelle}{' — ' + motif if motif else ''}",
+    journaliser("annulation_mouvement_caisse", details=f"{mouvement.libelle}{' - ' + motif if motif else ''}",
                 cible_type="MouvementCaisse", cible_id=mouvement.id)
     contrepasser(mouvement, motif or "Annulation d'une saisie manuelle", current_user)
     mouvement.automatique = True  # ne se modifie plus
@@ -214,7 +214,7 @@ def cloturer():
 @login_required
 @roles_required(*ROLES_GESTION, module="caisse")
 def nouveau_paiement():
-    """Formulaire de paiement officiel directement depuis la Caisse — même
+    """Formulaire de paiement officiel directement depuis la Caisse - même
     mécanisme que Finances (référence auto-générée, historique commun),
     pour un comptable qui travaille depuis cet écran plutôt que la fiche
     de l'élève."""
@@ -248,7 +248,7 @@ def nouveau_paiement():
             return render_template("caisse/nouveau_paiement.html", eleves=eleves, modes=MODES_PAIEMENT, echeances=ECHEANCES, libelles_echeance=LIBELLES_ECHEANCE)
 
         paiement = enregistrer_paiement(eleve, montant, mode, choix[0], current_user, reference=reference or None, frais_annexe=choix[1])
-        flash(f"Paiement enregistré — reçu {paiement.numero_recu}.", "info")
+        flash(f"Paiement enregistré - reçu {paiement.numero_recu}.", "info")
         return redirect(url_for("caisse.liste"))
 
     return render_template("caisse/nouveau_paiement.html", eleves=eleves, modes=MODES_PAIEMENT, echeances=ECHEANCES, libelles_echeance=LIBELLES_ECHEANCE)
@@ -258,7 +258,7 @@ def nouveau_paiement():
 @login_required
 @roles_required(*ROLES_GESTION, module="caisse")
 def recu_pdf(mouvement_id):
-    """Reçu téléchargeable pour une ligne de caisse — exigé par la
+    """Reçu téléchargeable pour une ligne de caisse - exigé par la
     direction pour les paiements de scolarité, utile aussi pour toute
     autre ligne officielle."""
     m = db.get_or_404(MouvementCaisse, mouvement_id)

@@ -111,7 +111,7 @@ def test_nouveau_test_ne_propose_que_l_annee_en_cours(client, db, secretaire, cr
     creer_classe(nom="CM2", niveau=6)
     creer_classe(nom="VIEILLE", niveau=6, annee="2020-2021")
     page = _texte(client.get("/tests-niveau/nouveau"))
-    assert "CM2 — note sur 10" in page
+    assert "CM2 - note sur 10" in page
     assert "VIEILLE" not in page
 
 
@@ -122,7 +122,7 @@ def test_liste_affiche_bareme_et_lien_vers_l_eleve(client, db, secretaire, creer
     client.post(f"/tests-niveau/{test_id}/decision", data={"note_obtenue": "14"})
     db.session.expire_all()
     page = _texte(client.get("/tests-niveau/"))
-    assert "14/20" in page and "Inscrit — ET26-6E-001" in page
+    assert "14/20" in page and "Inscrit - ET26-6E-001" in page
 
 
 def test_inscription_manuelle_ne_cree_plus_de_compte(client, db, secretaire, creer_classe):
@@ -199,8 +199,16 @@ def test_matricule_inconnu_ou_d_une_autre_ecole_refuse(client, db, eleve_inscrit
 
     db.session.add(Ecole(id=2, nom="Autre", prefixe_matricule="AU26", actif=True))
     db.session.commit()
+    # Deux écoles : sans le lien de l'établissement, aucune inscription.
+    assert "lien d'inscription" in _texte(_inscrire(client))
+    ecole = db.session.get(Ecole, 1)
+    if not ecole.identifiant:
+        ecole.identifiant = "ecole-test"
+        db.session.commit()
+    client.get(f"/e/{ecole.identifiant}")
     assert "incorrect" in _texte(_inscrire(client, matricule="ET26-CM1-999"))
-    assert "incorrect" in _texte(_inscrire(client, ecole_id="2"))
+    # Arrivé par le lien de l'école 1, impossible de viser l'école 2.
+    assert "lien d'inscription" in _texte(_inscrire(client, ecole_id="2"))
 
 
 def test_un_seul_compte_par_matricule(client, db, eleve_inscrit):

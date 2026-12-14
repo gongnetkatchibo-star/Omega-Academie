@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% block title %}{{ _("Abonnement") }} — {{ etab.nom }}{% endblock %}
+{% block title %}{{ _("Abonnement") }} - {{ etab.nom }}{% endblock %}
 {% block content %}
   {{ fil_ariane(("Plateforme", url_for('plateforme.index')), (etab.nom, None)) }}
-  <h1>{{ _("Abonnement et stockage") }} — {{ etab.nom }}</h1>
+  <h1>{{ _("Abonnement et stockage") }} - {{ etab.nom }}</h1>
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}<ul class="flashes">{% for category, message in messages %}<li class="flash-{{ category }}">{{ _(message) }}</li>{% endfor %}</ul>{% endif %}
   {% endwith %}
@@ -46,7 +46,7 @@
   {% if proposition %}
     <form method="post" action="{{ url_for('plateforme.emettre_facture', ecole_id=etab.id) }}" class="carte-attente formulaire-etroit" onsubmit="return confirm({{ _('Émettre cette facture et la notifier à la direction ?')|tojson|forceescape }});">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <p><strong>{{ _("Prochaine facture :") }}</strong> {{ proposition.libelle }} — {{ proposition.montant|fcfa }}</p>
+      <p><strong>{{ _("Prochaine facture :") }}</strong> {{ proposition.libelle }} - {{ proposition.montant|fcfa }}</p>
       {% if etab.mode_facturation == "par_eleve" %}<label>{{ _("Nombre d'élèves facturés") }}<input type="number" name="quantite" min="0" value="{{ proposition.quantite }}"></label>{% endif %}
       <label>{{ _("Note sur la facture (facultatif)") }}<input type="text" name="note" maxlength="300"></label>
       <button type="submit">{{ _("Émettre la facture") }}</button>

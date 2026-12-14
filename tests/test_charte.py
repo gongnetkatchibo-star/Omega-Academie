@@ -37,3 +37,14 @@ def test_un_logo_d_ecole_ne_s_ouvre_pas_seul(client, db, creer_utilisateur):
     assert page.status_code == 200 and page.headers["Cross-Origin-Resource-Policy"] == "same-origin"
     assert client.get("/etablissement/logo", headers={"Sec-Fetch-Dest": "document"}).status_code == 403
     assert client.get("/etablissement/logo", headers={"Sec-Fetch-Site": "cross-site"}).status_code == 403
+
+
+def test_interface_en_anglais_avec_repli_en_francais(client, creer_utilisateur, creer_classe):
+    from tests.conftest import connecter
+
+    creer_utilisateur("Fondateur", "fondateur@test.com", "fondateur")
+    connecter(client, "fondateur@test.com")
+    client.get("/langue/en")
+    page = client.get("/eleves/").data.decode()
+    assert '<html lang="en" dir="ltr">' in page and "Skip to content" in page and "Students" in page
+    assert 'href="/langue/fr"' in page and 'href="/langue/ar"' in page

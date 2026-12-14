@@ -1,7 +1,7 @@
 """Import des élèves depuis un fichier Excel.
 
 Tout ou rien : le fichier est contrôlé ligne par ligne, et si une seule
-ligne est en erreur, rien n'est importé — la liste des erreurs indique
+ligne est en erreur, rien n'est importé - la liste des erreurs indique
 quoi corriger. Les élèves déjà présents (même nom, même classe) sont
 laissés de côté et signalés, jamais doublés."""
 

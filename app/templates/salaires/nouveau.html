@@ -11,7 +11,7 @@
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>{{ _("Personnel") }}
       <select name="personnel_id" id="champ-personnel" class="recherche-nom" required>
-        <option value="">{{ _("— Choisir —") }}</option>
+        <option value="">{{ _("- Choisir -") }}</option>
         {% for p in personnel %}
           <option value="{{ p.id }}"
             data-email="{{ p.email }}"
@@ -33,7 +33,7 @@
     </label>
 
     <div>
-      <strong>{{ _("Somme à percevoir — un billet à la fois") }}</strong>
+      <strong>{{ _("Somme à percevoir - un billet à la fois") }}</strong>
       <div id="liste-billets">
         <div class="ligne-billet">{{ champ_montant("billet_0", 0, 10000, 2000) }}</div>
       </div>

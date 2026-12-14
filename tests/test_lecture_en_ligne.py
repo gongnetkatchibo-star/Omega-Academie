@@ -136,13 +136,39 @@ def test_bibliotheque_lecture_en_ligne_et_telechargement(client, db, creer_utili
     assert "sandbox" not in libre.headers["Content-Security-Policy"]
     assert client.get(f"/bibliotheque/{ressources['Libre']}/telecharger?telecharger=1").headers["Content-Disposition"].startswith("attachment")
 
-    # Consultation sur place : toujours à l'écran, jamais en téléchargement, jamais gardée.
+    # Consultation sur place d'un PDF : jamais remis, lu page par page.
     for suffixe in ("", "?telecharger=1"):
         sur_place = client.get(f"/bibliotheque/{ressources['Sur place']}/telecharger{suffixe}")
-        assert sur_place.headers["Content-Disposition"].startswith("inline")
-        assert sur_place.headers["Cache-Control"] == "no-store" and "sandbox" not in sur_place.headers["Content-Security-Policy"]
+        assert sur_place.status_code == 302 and sur_place.headers["Location"].endswith(f"/bibliotheque/{ressources['Sur place']}/lire")
 
     assert client.get(f"/bibliotheque/{ressources['Fiche']}/telecharger").headers["Content-Disposition"].startswith("attachment")
 
     page = client.get("/bibliotheque/").get_data(as_text=True)
     assert page.count("Lire en ligne") == 1 and page.count("Consulter en ligne") == 1
+
+
+def test_pdf_verrouille_lu_en_images_sans_fichier(client, db, creer_utilisateur):
+    from pypdf import PdfWriter
+
+    from app.models.ressource import Ressource
+
+    tampon = io.BytesIO()
+    pdf = PdfWriter()
+    pdf.add_blank_page(width=300, height=400)
+    pdf.add_blank_page(width=300, height=400)
+    pdf.write(tampon)
+
+    creer_utilisateur("Prof", "prof@t.td", "enseignant")
+    connecter(client, "prof@t.td")
+    client.post("/bibliotheque/nouvelle", content_type="multipart/form-data", data={
+        "titre": "Annales", "type": "cours", "consultation_sur_place": "on", "fichier": (io.BytesIO(tampon.getvalue()), "annales.pdf")})
+    db.session.expire_all()
+    rid = Ressource.query.filter_by(titre="Annales").first().id
+
+    page = client.get(f"/bibliotheque/{rid}/lire")
+    html = page.get_data(as_text=True)
+    assert page.status_code == 200 and html.count("/page/") == 2 and "application/pdf" not in html
+    assert page.headers["Cache-Control"] == "no-store"
+    image = client.get(f"/bibliotheque/{rid}/page/1")
+    assert image.mimetype == "image/jpeg" and image.data[:2] == b"\xff\xd8" and image.headers["Cache-Control"] == "no-store"
+    assert client.get(f"/bibliotheque/{rid}/page/3").status_code == 404

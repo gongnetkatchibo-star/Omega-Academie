@@ -1,6 +1,6 @@
 :root {
   --navy: #0F5FA6;        /* bleu vif de l'en-tête, comme Moodle */
-  --gold: #00A99D;        /* sarcelle — accent, onglets actifs (remplace l'or) */
+  --gold: #00A99D;        /* sarcelle - accent, onglets actifs (remplace l'or) */
   --cream: #F4F1EA;       /* fond général */
   --carte: #E8F6F8;       /* fond bleu clair des cartes de module */
   --sombre: #3C4858;      /* pied de page fonce */
@@ -137,7 +137,7 @@ form {
   margin-top: 16px;
 }
 
-/* Formulaires de connexion/inscription — plus étroits, pas besoin de
+/* Formulaires de connexion/inscription - plus étroits, pas besoin de
    toute la largeur de page pour un email et un mot de passe. */
 .formulaire-etroit {
   max-width: 380px;
@@ -272,7 +272,7 @@ button:hover {
 
 .carte-demande .actions a:hover {
   border-color: var(--gold);
-  color: var(--gold);
+  color: var(--accent-fonce);
 }
 
 .bouton-danger {
@@ -524,7 +524,7 @@ textarea {
   font-style: italic;
 }
 
-/* Statistiques — barre laterale */
+/* Statistiques - barre laterale */
 .stats-layout {
   display: flex;
   gap: 24px;
@@ -566,7 +566,7 @@ textarea {
   min-width: 0;
 }
 
-/* Page d'accueil publique — bandeau façon banniere de cours Moodle */
+/* Page d'accueil publique - bandeau façon banniere de cours Moodle */
 .hero {
   text-align: center;
   padding: 56px 20px;
@@ -667,7 +667,7 @@ textarea {
   margin: 40px -20px -40px;
 }
 
-/* Responsive — telephone et petits ecrans */
+/* Responsive - telephone et petits ecrans */
 .navbar-toggle {
   display: none;
   background: none;
@@ -875,7 +875,7 @@ textarea {
   flex: none;
 }
 
-/* Page de connexion — carte à deux colonnes (formulaire + info) */
+/* Page de connexion - carte à deux colonnes (formulaire + info) */
 .carte-connexion {
   display: flex;
   max-width: 760px;
@@ -945,7 +945,7 @@ textarea {
   }
 }
 
-/* Formulaires de filtre (recherche par date, etc.) — en ligne, jamais
+/* Formulaires de filtre (recherche par date, etc.) - en ligne, jamais
    empilés comme un formulaire de saisie classique. */
 .formulaire-filtre {
   flex-direction: row !important;
@@ -1010,7 +1010,7 @@ textarea {
   font-size: 14px;
 }
 
-/* État vide (listes sans résultat) — remplace un simple texte gris par
+/* État vide (listes sans résultat) - remplace un simple texte gris par
    quelque chose d'intentionnel, cohérent partout dans l'application. */
 .etat-vide {
   text-align: center;
@@ -1038,7 +1038,7 @@ textarea {
   font-weight: 600;
 }
 
-/* Variantes colorées des cartes de chiffres — pour repérer un total au
+/* Variantes colorées des cartes de chiffres - pour repérer un total au
    premier coup d'œil, sans avoir à lire l'étiquette. */
 .carte-stat-vert { background: #e8f6ee; border-top-color: #1a7a3c; }
 .carte-stat-vert p { color: #1a7a3c; }
@@ -1065,7 +1065,7 @@ textarea {
 }
 
 .fil-ariane a:hover {
-  color: var(--gold);
+  color: var(--accent-fonce);
   text-decoration: underline;
 }
 
@@ -1123,7 +1123,7 @@ textarea {
 }
 
 /* ========== Menu latéral (remplace la barre horizontale pour les
-   utilisateurs connectés) — sept. 2026 ========== */
+   utilisateurs connectés) - sept. 2026 ========== */
 
 .app-layout {
   display: flex;
@@ -4437,6 +4437,13 @@ a.carte-livre-titre:hover { text-decoration: underline; }
 .navbar .logo-mark.logo-plateforme { width: 40px; height: 40px; background: #fff; padding: 3px; object-fit: contain; }
 a.navbar-marque { color: inherit; text-decoration: none; }
 .hero-logo { display: block; width: 150px; height: auto; margin: 0 auto 14px; padding: 12px 14px; background: #fff; border-radius: 22px; }
+/* Logos des écoles dans le même cadre que celui de Toumaï (déc. 2026) :
+   tuile blanche, image entière, jamais rognée ni déformée. */
+.hero-ecole img.hero-logo { height: 123px; object-fit: contain; box-sizing: border-box; }
+.hero-logo-sigle { box-sizing: border-box; height: 123px; display: flex; align-items: center; justify-content: center;
+  font: 700 40px/1 "Poppins", system-ui, sans-serif; letter-spacing: .02em; color: var(--couleur-theme, #0F5FA6); }
+.navbar .logo-sigle { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  font: 700 13px/1 system-ui, sans-serif; color: var(--couleur-theme, #0F5FA6); }
 .a-propos-logo { display: block; width: 132px; height: auto; margin: 0 0 10px; }
 .sidebar-pied { display: flex; align-items: center; gap: 10px; }
 .sidebar-pied-logo { width: 34px; height: 34px; padding: 3px; background: #fff; border-radius: 9px; object-fit: contain; flex-shrink: 0; }
@@ -4450,6 +4457,19 @@ a.navbar-marque { color: inherit; text-decoration: none; }
   .hero-contenu { flex: none; width: 100%; }
   .hero-globe { order: -1; flex: none; width: min(230px, 62%); }
 }
+/* Accueil d'une école : icônes des réseaux centrées sous le contenu (déc. 2026). */
+.hero-ecole { flex-wrap: wrap; }
+.reseaux-ecole { flex: 1 0 100%; display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; margin-top: 8px; }
+.reseau { width: 46px; height: 46px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: #fff; color: var(--couleur-theme, #0F5FA6); box-shadow: 0 2px 8px rgba(0,0,0,.12);
+  transition: transform .15s ease, box-shadow .15s ease; }
+.reseau:hover, .reseau:focus-visible { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.18); }
+.reseau svg { width: 22px; height: 22px; fill: currentColor; }
+.reseau svg.trait { fill: none; stroke: currentColor; stroke-width: 1.8; }
+.reseau-facebook { color: #1877F2; }
+.reseau-whatsapp { color: #1FA855; }
+.reseau-linkedin { color: #0A66C2; }
+@media (prefers-reduced-motion: reduce) { .reseau { transition: none; } }
 
 /* Logos : pas d'appui long, de glisser ni de menu « enregistrer l'image »
    (déc. 2026). Un simple frein : une capture d'écran reste possible. */
@@ -4464,3 +4484,18 @@ a.navbar-marque { color: inherit; text-decoration: none; }
 
 /* Lien « Appels non faits » : le titre ne passe pas sous le bouton du menu. */
 #absences-du-jour { scroll-margin-top: 70px; }
+
+
+/* Accessibilité : lien d'évitement et focus du contenu principal */
+.lien-evitement { position: absolute; left: -9999px; top: 0; z-index: 10000; background: #fff; color: #00544e; padding: 10px 16px; font-weight: 700; border-radius: 0 0 8px 0; }
+.lien-evitement:focus { left: 0; outline: 3px solid #00776F; }
+#contenu:focus { outline: none; }
+.navigation-eleve { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 12px; }
+.navigation-eleve-rang { color: var(--gris, #5b6670); font-variant-numeric: tabular-nums; }
+.bouton-inactif { opacity: .45; cursor: default; pointer-events: none; }
+.alerte-numero { display: block; color: #b00020; margin-top: 4px; font-weight: 600; }
+
+.lecture-protegee { display: flex; flex-direction: column; align-items: center; gap: 12px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.lecture-protegee img { max-width: 100%; height: auto; border: 1px solid #ccd; box-shadow: 0 1px 4px rgba(0,0,0,.15); pointer-events: none; }
+@media print { .lecture-protegee, .lecture-protegee * { display: none !important; } }
+.fil-ariane-section { color: inherit; opacity: .8; }

@@ -1,4 +1,4 @@
-"""Tests sur Finances/Caisse — la partie la plus critique côté argent :
+"""Tests sur Finances/Caisse - la partie la plus critique côté argent :
 un paiement doit toujours créer sa ligne de Caisse, jamais la dupliquer,
 et rester corrigible/supprimable seulement par les bons rôles."""
 
@@ -122,7 +122,7 @@ def test_marquer_paye_envoie_un_email_au_beneficiaire(client, creer_utilisateur,
     salaire = Salaire.query.first()
     client.post(f"/salaires/{salaire.id}/payer")
 
-    assert appels == [(["prof.perso@test.com"], "Salaire versé — Septembre 2026")]
+    assert appels == [(["prof.perso@test.com"], "Salaire versé - Septembre 2026")]
 
 
 def test_journal_salaires_filtrable_par_nom_et_periode(client, creer_utilisateur, db):

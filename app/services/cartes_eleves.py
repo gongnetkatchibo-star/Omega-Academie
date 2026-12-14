@@ -191,9 +191,9 @@ def _recto(c, x, y, eleve, ctx):
     c.setFont(GRAS, taille)
     c.drawString(droite, HAUTEUR - 26.6 * mm, nom)
     feminin = eleve.sexe == "F"
-    naissance = eleve.date_naissance.strftime("%d/%m/%Y") if eleve.date_naissance else "—"
+    naissance = eleve.date_naissance.strftime("%d/%m/%Y") if eleve.date_naissance else "-"
     ne = f"{'Née' if feminin else 'Né'} le {naissance}" + (f" à {eleve.lieu_naissance}" if eleve.lieu_naissance else "")
-    lignes = [(ne, largeur), (f"Nationalité : {eleve.nationalite or '—'}", largeur), (f"Classe : {eleve.classe.nom}", 26 * mm)]
+    lignes = [(ne, largeur), (f"Nationalité : {eleve.nationalite or '-'}", largeur), (f"Classe : {eleve.classe.nom}", 26 * mm)]
     hauteur = HAUTEUR - 30.8 * mm
     for texte, place in lignes:
         texte, taille = _ajuster(texte, NORMAL, 6.6, place, 5)
@@ -308,7 +308,7 @@ def planche_cartes(eleves, ecole, signataire, annee, verifications=None, signatu
     pour laisser la place à la signature manuscrite."""
     tampon = io.BytesIO()
     c = canvas.Canvas(tampon, pagesize=A4)
-    c.setTitle(_texte(f"Cartes d'élève — {ecole.nom}"))
+    c.setTitle(_texte(f"Cartes d'élève - {ecole.nom}"))
     c.setAuthor(_texte(ecole.nom))
 
     verifs = {}

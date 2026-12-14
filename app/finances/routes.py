@@ -13,7 +13,7 @@ from app.models.mouvement_caisse import MouvementCaisse
 from app.services.whatsapp import contacts as contacts_whatsapp
 
 ROLES_GESTION = ["comptable", "fondateur", "administrateur_general"]
-# Suppression réservée à la direction — le comptable peut corriger un
+# Suppression réservée à la direction - le comptable peut corriger un
 # paiement, mais pas l'effacer (séparation des responsabilités, une
 # pratique comptable courante).
 ROLES_SUPPRESSION = ["fondateur", "administrateur_general"]
@@ -65,7 +65,7 @@ def remise(eleve_id):
     else:
         eleve.remise_pourcent = pourcent
         eleve.remise_motif = request.form.get("remise_motif", "").strip()[:120] or None
-        journaliser("remise_scolarite", details=f"{eleve.nom_complet} — {pourcent:g} % ({eleve.remise_motif or 'sans motif'})",
+        journaliser("remise_scolarite", details=f"{eleve.nom_complet} - {pourcent:g} % ({eleve.remise_motif or 'sans motif'})",
                     cible_type="Eleve", cible_id=eleve.id)
         db.session.commit()
         flash(f"Remise de {pourcent:g} % enregistrée." if pourcent else "Remise retirée.", "info")
@@ -96,7 +96,7 @@ def frais_annexes():
         else:
             db.session.add(FraisAnnexe(libelle=libelle, montant=montant, annee_scolaire=annee,
                                        classe_id=classe_id or None, date_limite=date_limite))
-            journaliser("creation_frais_annexe", details=f"{libelle} — {montant}")
+            journaliser("creation_frais_annexe", details=f"{libelle} - {montant}")
             db.session.commit()
             flash(f"Frais « {libelle} » ajouté.", "info")
         return redirect(url_for("finances.frais_annexes"))
@@ -130,7 +130,7 @@ def supprimer_frais_annexe(frais_id):
 @login_required
 @roles_required(*ROLES_GESTION, module="finances")
 def relancer(eleve_id):
-    """Relance manuelle — le comptable déclenche l'email quand il le
+    """Relance manuelle - le comptable déclenche l'email quand il le
     juge utile, plutôt qu'un envoi automatique qui pourrait harceler une
     famille en cours d'arrangement avec l'école (sept. 2026)."""
     from app.services.notifications import notifier, montant_fcfa, signature
@@ -148,7 +148,7 @@ def relancer(eleve_id):
 
     envoye = notifier(
         [p.email for p in eleve.parents],
-        f"Rappel de paiement — {eleve.nom_complet}",
+        f"Rappel de paiement - {eleve.nom_complet}",
         (
             f"Bonjour,\n\n"
             f"Nous vous rappelons qu'un solde de {montant_fcfa(resume['solde'])} reste à régler "
@@ -158,7 +158,7 @@ def relancer(eleve_id):
             f"{signature()}"
         ),
     )
-    flash("Relance envoyée." if envoye else "Échec de l'envoi — vérifie la configuration email.", "info" if envoye else "error")
+    flash("Relance envoyée." if envoye else "Échec de l'envoi - vérifie la configuration email.", "info" if envoye else "error")
     return redirect(url_for("finances.detail", eleve_id=eleve_id))
 
 
@@ -216,7 +216,7 @@ def detail(eleve_id):
                 eleve, montant, mode, echeance, current_user, reference=reference or None, frais_annexe=frais_annexe,
                 annee=annee,
             )
-            flash(f"Paiement enregistré — reçu {paiement.numero_recu}. Visible immédiatement dans la Caisse.", "info")
+            flash(f"Paiement enregistré - reçu {paiement.numero_recu}. Visible immédiatement dans la Caisse.", "info")
         return redirect(url_for("finances.detail", eleve_id=eleve.id))
 
     resume = resume_paiements(eleve)
@@ -274,11 +274,11 @@ def modifier_paiement(paiement_id):
 
         journaliser(
             "correction_paiement",
-            details=f"{eleve.nom_complet} — reçu {paiement.numero_recu} : {ancien} → {montant:.0f} ({mode})",
+            details=f"{eleve.nom_complet} - reçu {paiement.numero_recu} : {ancien} → {montant:.0f} ({mode})",
             cible_type="Paiement", cible_id=paiement.id,
         )
 
-        # La ligne de Caisse liée doit rester synchronisée — on ne
+        # La ligne de Caisse liée doit rester synchronisée - on ne
         # ressaisit jamais la même correction à deux endroits.
         mouvement = MouvementCaisse.query.filter_by(origine_module="finances", origine_id=paiement.id).first()
         if mouvement:
@@ -288,12 +288,12 @@ def modifier_paiement(paiement_id):
             mouvement.recette = montant
             mouvement.reference = paiement.numero_recu
             mouvement.libelle = (
-                f"{frais_annexe.libelle} — {eleve.nom_complet} [corrigé]" if frais_annexe
-                else f"Scolarité — {eleve.nom_complet} ({LIBELLES_ECHEANCE[echeance]}) [corrigé]"
+                f"{frais_annexe.libelle} - {eleve.nom_complet} [corrigé]" if frais_annexe
+                else f"Scolarité - {eleve.nom_complet} ({LIBELLES_ECHEANCE[echeance]}) [corrigé]"
             )
 
         db.session.commit()
-        flash(f"Paiement {paiement.numero_recu} corrigé — la Caisse a été mise à jour.", "info")
+        flash(f"Paiement {paiement.numero_recu} corrigé - la Caisse a été mise à jour.", "info")
         return redirect(url_for("finances.detail", eleve_id=eleve.id))
 
     return render_template(
@@ -309,7 +309,7 @@ def modifier_paiement(paiement_id):
 @module_ouvert("finances", ROLES_GESTION)
 def supprimer_paiement(paiement_id):
     """Annulation d'un paiement : il sort des montants payés par l'élève,
-    mais rien ne disparaît de la caisse — sa ligne y reste, marquée
+    mais rien ne disparaît de la caisse - sa ligne y reste, marquée
     « annulée », avec une écriture inverse datée d'aujourd'hui. Le reçu
     remis à la famille s'affiche « annulé » à la vérification."""
     from app.services.paiements import contrepasser, periode_close
@@ -326,8 +326,8 @@ def supprimer_paiement(paiement_id):
 
     journaliser(
         "annulation_paiement",
-        details=f"{paiement.eleve.nom_complet} — reçu {numero} ({paiement.montant:.0f}, {paiement.mode}, "
-                f"{paiement.libelle_echeance}, {paiement.date_paiement:%d/%m/%Y}){' — ' + motif if motif else ''}",
+        details=f"{paiement.eleve.nom_complet} - reçu {numero} ({paiement.montant:.0f}, {paiement.mode}, "
+                f"{paiement.libelle_echeance}, {paiement.date_paiement:%d/%m/%Y}){' - ' + motif if motif else ''}",
         cible_type="Paiement", cible_id=paiement.id,
     )
     for mouvement in MouvementCaisse.query.filter_by(origine_module="finances", origine_id=paiement.id).all():

@@ -5,7 +5,7 @@ machine est perdue (panne du disque, compte d'hébergement fermé), elles
 partent avec la base. Ce service les recopie dans un espace de stockage
 Azure (« conteneur » d'un compte de stockage), par https.
 
-Réglage : SAUVEGARDE_DISTANTE_URL dans le fichier .env — l'adresse du
+Réglage : SAUVEGARDE_DISTANTE_URL dans le fichier .env - l'adresse du
 conteneur suivie de sa signature d'accès partagé (SAS), avec les droits
 Lecture, Écriture, Suppression et Liste. Cette adresse est un secret :
 elle n'est jamais affichée ni écrite dans un journal."""

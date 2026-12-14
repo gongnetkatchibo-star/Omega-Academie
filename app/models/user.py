@@ -40,7 +40,7 @@ ROLES_DIRECTION = [
 ]
 
 # Un directeur de cycle (contrairement à fondateur/administrateur_general) est
-# restreint à ses propres classes — voir app/services/cycles.py.
+# restreint à ses propres classes - voir app/services/cycles.py.
 ROLES_DIRECTEUR_CYCLE = ["directeur_primaire", "directeur_college"]
 
 # Rôles de personnel administratif / support (accès plus ciblé, un module chacun).
@@ -70,7 +70,7 @@ class User(AppartientEcole, UserMixin, db.Model):
     ecole_id = db.Column(db.Integer, db.ForeignKey("ecoles.id"), index=True)
     ecole = db.relationship("Ecole", back_populates="utilisateurs")
 
-    # Vérification de l'email — code à usage unique envoyé une seule fois,
+    # Vérification de l'email - code à usage unique envoyé une seule fois,
     # à l'inscription (pas à chaque connexion, décision de la direction,
     # sept. 2026). Les mêmes colonnes/méthodes servent pour ça.
     code_2fa = db.Column(db.String(6))
@@ -93,6 +93,9 @@ class User(AppartientEcole, UserMixin, db.Model):
     totp_secret = db.Column(db.String(255))
     totp_actif = db.Column(db.Boolean, default=False, nullable=False)
     totp_dernier_pas = db.Column(db.Integer)
+    # Compte créé par l'administration : mot de passe provisoire à changer
+    # à la première connexion.
+    mot_de_passe_provisoire = db.Column(db.Boolean, default=False, nullable=False, server_default="0")
     # Dernière connexion réussie (console de la plateforme).
     derniere_connexion = db.Column(db.DateTime)
 

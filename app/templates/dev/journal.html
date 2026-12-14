@@ -33,10 +33,10 @@
         {% for e in entrees %}
           <tr>
             <td>{{ e.date_action.strftime("%d/%m/%Y %H:%M") }}</td>
-            <td>{{ e.utilisateur.nom_complet if e.utilisateur else "—" }}</td>
+            <td>{{ e.utilisateur.nom_complet if e.utilisateur else "-" }}</td>
             <td>{{ e.action }}</td>
-            <td>{{ e.details or "—" }}</td>
-            <td>{{ e.adresse_ip or "—" }}</td>
+            <td>{{ e.details or "-" }}</td>
+            <td>{{ e.adresse_ip or "-" }}</td>
           </tr>
         {% endfor %}
       </tbody>

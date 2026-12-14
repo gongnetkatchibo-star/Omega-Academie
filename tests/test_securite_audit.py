@@ -86,12 +86,11 @@ def test_fichier_html_deguise_en_image_n_est_jamais_servi_comme_page(client, db,
                 content_type="multipart/form-data")
     ressource = Ressource.query.one()
     assert ressource.type_mime == "image/png"
-    r = client.get(f"/bibliotheque/{ressource.id}/telecharger")
-    # Servi comme une image (jamais comme une page), sans script possible.
-    # Pas de « sandbox » : il empêchait le lecteur PDF du navigateur de s'ouvrir.
-    politique = r.headers["Content-Security-Policy"]
-    assert r.mimetype == "image/png" and "default-src 'none'" in politique and "script-src" not in politique
-    assert "sandbox" not in politique and r.headers["X-Content-Type-Options"] == "nosniff"
+    # Verrouillée : le fichier n'est jamais remis au navigateur ; une fausse
+    # image ne peut pas être affichée en lecture protégée.
+    r = client.get(f"/bibliotheque/{ressource.id}/telecharger", follow_redirects=True)
+    assert b"<script>alert(1)</script>" not in r.data
+    assert client.get(f"/bibliotheque/{ressource.id}/page/1").status_code == 404
 
 
 def test_nom_de_fichier_sans_lettre_latine_garde_son_extension():

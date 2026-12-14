@@ -33,7 +33,7 @@
       <select name="public">{% for cle, libelle in publics.items() %}<option value="{{ cle }}">{{ _(libelle) }}</option>{% endfor %}</select>
     </label>
     <p class="lien-secondaire">{{ _("« Personnel seulement » : invisible des parents et des élèves (corrigés, guides du maître…). Taille maximale par envoi : 20 Mo.") }}</p>
-    <label><input type="checkbox" name="consultation_sur_place"> {{ _("Consultation sur place uniquement (non téléchargeable)") }}</label>
+    <label><input type="checkbox" name="consultation_sur_place"> {{ _("Consultation sur place uniquement (non téléchargeable) - PDF ou image") }}</label>
     <button type="submit">{{ _("Ajouter") }}</button>
   </form>
 {% endblock %}

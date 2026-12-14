@@ -1,6 +1,6 @@
 """Regroupement des classes qui partagent le même échéancier de frais.
 Modifier les frais d'une classe du groupe met à jour automatiquement
-toutes les autres classes du même groupe (même année scolaire) — pas de
+toutes les autres classes du même groupe (même année scolaire) - pas de
 ressaisie (demande de la direction, sept. 2026).
 
 Niveaux (voir app/classes/routes.py NIVEAUX) :

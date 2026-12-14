@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ _("Modifier —") }} {{ ressource.titre }}{% endblock %}
+{% block title %}{{ _("Modifier -") }} {{ ressource.titre }}{% endblock %}
 {% block content %}
   {{ fil_ariane(("Bibliothèque", url_for('bibliotheque.liste')), (ressource.titre, None)) }}
   <h1>{{ _("Modifier la ressource") }}</h1>

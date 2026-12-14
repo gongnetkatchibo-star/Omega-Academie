@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}{{ _("Absences et discipline") }} — {{ eleve.nom_complet }}{% endblock %}
+{% block title %}{{ _("Absences et discipline") }} - {{ eleve.nom_complet }}{% endblock %}
 {% block content %}
   {% set supervise_discipline = acces("responsable_pedagogique", "secretaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general", module="discipline") %}
   {{ fil_ariane((eleve.nom_complet, url_for('eleves.detail', eleve_id=eleve.id)), ("Absences et discipline", None)) }}
-  <h1>{{ _("Absences et discipline") }} — {{ eleve.nom_complet }}</h1>
+  <h1>{{ _("Absences et discipline") }} - {{ eleve.nom_complet }}</h1>
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}<ul class="flashes">{% for category, message in messages %}<li class="flash-{{ category }}">{{ _(message) }}</li>{% endfor %}</ul>{% endif %}
   {% endwith %}
@@ -19,7 +19,7 @@
           <tr>
             <td>{{ a.date.strftime("%d/%m/%Y")|ltr }}</td>
             <td class="{% if a.justifiee %}solde-ok{% else %}solde-du{% endif %}">{{ _("Oui" if a.justifiee else "Non") }}</td>
-            <td>{{ a.motif or "—" }}</td>
+            <td>{{ a.motif or "-" }}</td>
             {% if peut_justifier %}
               <td>
                 <form method="post" action="{{ url_for('absences.justifier', absence_id=a.id) }}" class="form-inline">
@@ -50,7 +50,7 @@
           <tr>
             <td>{{ i.date.strftime("%d/%m/%Y")|ltr }}</td>
             <td>{{ _(i.libelle) }}{% if i.minutes %} ({{ i.minutes }} min){% endif %}{% if i.duree_jours %} ({{ i.duree_jours }} {{ _("j") }}){% endif %}</td>
-            <td>{{ i.motif or "—" }}</td>
+            <td>{{ i.motif or "-" }}</td>
             {% if peut_signaler %}
               <td>
                 {% if i.auteur_id == current_user.id or supervise_discipline %}

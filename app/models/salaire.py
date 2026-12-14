@@ -28,7 +28,7 @@ class Salaire(AppartientEcole, db.Model):
     responsable_id = db.Column(db.Integer, db.ForeignKey("users.id"))
     date_creation = db.Column(db.DateTime, default=maintenant)
 
-    # Coordonnées de la personne payée au moment du salaire — utile
+    # Coordonnées de la personne payée au moment du salaire - utile
     # quand elles diffèrent de son compte (ex. email personnel pour
     # recevoir l'avis de paiement), et pour garder une trace même si le
     # compte change plus tard (sept. 2026).

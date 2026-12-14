@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% block title %}{{ _("Matricules") }} — {{ classe.nom }}{% endblock %}
+{% block title %}{{ _("Matricules") }} - {{ classe.nom }}{% endblock %}
 {% block content %}
   {{ fil_ariane(("Établissement", url_for('dev.parametres')), ("Matricules", url_for('dev.matricules')), (classe.nom, None)) }}
-  <h1>{{ _("Matricules") }} — {{ classe.nom }} <small>{{ classe.annee_scolaire }}</small></h1>
+  <h1>{{ _("Matricules") }} - {{ classe.nom }} <small>{{ classe.annee_scolaire }}</small></h1>
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}<ul class="flashes">{% for category, message in messages %}<li class="flash-{{ category }}">{{ _(message) }}</li>{% endfor %}</ul>{% endif %}
   {% endwith %}
-  <p class="lien-secondaire">{{ _("Proposition : liste alphabétique, numéros à la suite, avec le début") }} <strong dir="ltr">{{ debut }}</strong>.
+  <p class="lien-secondaire">{{ _("Proposition : le numéro d'inscription de chaque élève est conservé, avec le début") }} <strong dir="ltr">{{ debut }}</strong>.
     {{ _("Corrige une ligne si le registre papier porte un autre numéro, puis enregistre : rien ne change avant.") }}</p>
   <p class="lien-secondaire">{{ _("Les élèves continuent de se connecter avec leur matricule : préviens ceux dont il change. Les cartes d'élève et documents déjà imprimés gardent l'ancien.") }}</p>
   <form method="post">
@@ -21,7 +21,7 @@
             <td>{{ eleve.nom_complet }}{% if not eleve.actif %} <small>({{ _("a quitté l'école") }})</small>{% endif %}</td>
             <td dir="ltr" class="{{ 'solde-ok' if eleve.matricule == valeur else 'solde-du' }}">{{ eleve.matricule }}</td>
             <td><input type="text" name="matricule_{{ eleve.id }}" value="{{ valeur }}" maxlength="{{ longueur }}" dir="ltr" required
-                       aria-label="{{ _('Nouveau matricule') }} — {{ eleve.nom_complet }}" style="text-transform:uppercase; min-width:11em;"></td>
+                       aria-label="{{ _('Nouveau matricule') }} - {{ eleve.nom_complet }}" style="text-transform:uppercase; min-width:11em;"></td>
           </tr>
         {% endfor %}
       </tbody>

@@ -2,7 +2,6 @@
 {% block title %}{{ _("Pré-inscription en ligne") }}{% endblock %}
 {% block content %}
   <h1>{{ _("Pré-inscription en ligne") }}</h1>
-  <p>{{ _("Choisis l'école où tu souhaites inscrire ton enfant.") }}</p>
   {% if ecoles %}
     <ul class="liste-demandes">
       {% for e in ecoles %}
@@ -10,6 +9,6 @@
       {% endfor %}
     </ul>
   {% else %}
-    {{ etat_vide("Aucune école n'accepte de pré-inscription pour l'instant.") }}
+    {{ etat_vide("Ouvrez le lien de pré-inscription communiqué par votre école.") }}
   {% endif %}
 {% endblock %}

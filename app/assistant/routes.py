@@ -10,11 +10,7 @@ from app.services.assistant import repondre, questions_suggerees
 def index():
     """Assistant (document complémentaire, §6) : applique le principe
     Utilisateur -> Rôle -> Permissions -> Module -> Données avant de
-    répondre quoi que ce soit. Fonctionne dès maintenant sans IA
-    générative (aucun coût) ; si ANTHROPIC_API_KEY est configurée dans
-    .env, c'est ici que le vrai modèle viendrait se brancher — le
-    contrôle de permissions resterait strictement le même, appliqué
-    avant tout appel au modèle."""
+    répondre quoi que ce soit."""
     reponse = None
     question = None
 

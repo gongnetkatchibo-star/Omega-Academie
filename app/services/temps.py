@@ -1,8 +1,8 @@
 """Heure locale de l'école.
 
 Le serveur tourne en temps universel ; l'école, elle, vit à l'heure du
-Tchad (UTC+1). Toutes les dates que voient les utilisateurs — reçus,
-absences, année scolaire, dates limites — partent d'ici."""
+Tchad (UTC+1). Toutes les dates que voient les utilisateurs - reçus,
+absences, année scolaire, dates limites - partent d'ici."""
 
 import os
 from datetime import datetime

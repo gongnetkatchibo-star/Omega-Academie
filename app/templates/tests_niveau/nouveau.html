@@ -13,7 +13,7 @@
     </label>
     <label>{{ _("Genre") }}
       <select name="sexe_candidat" required>
-        <option value="">—</option>
+        <option value="">-</option>
         <option value="M">{{ _("Masculin") }}</option>
         <option value="F">{{ _("Féminin") }}</option>
       </select>
@@ -26,8 +26,8 @@
     </label>
     <label>{{ _("Classe demandée") }}
       <select name="classe_demandee_id" required>
-        <option value="">{{ _("— Choisir —") }}</option>
-        {% for c in classes %}<option value="{{ c.id }}">{{ c.nom }} {{ _("— note sur") }} {{ bareme(c)[0] }}</option>{% endfor %}
+        <option value="">{{ _("- Choisir -") }}</option>
+        {% for c in classes %}<option value="{{ c.id }}">{{ c.nom }} {{ _("- note sur") }} {{ bareme(c)[0] }}</option>{% endfor %}
       </select>
     </label>
     <label>{{ _("Date du test") }}

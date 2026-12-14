@@ -20,17 +20,27 @@
       <p><strong>{{ _("Demande envoyée.") }}</strong></p>
       <p>{{ _("Votre compte sera activé dès validation par le secrétariat.") }}</p>
     </div>
+  {% elif not ecoles %}
+    <div class="carte-attente">
+      <p><strong>{{ _("Inscription par le lien de votre établissement") }}</strong></p>
+      <p>{{ _("Pour créer un compte, ouvrez le lien d'inscription que votre école vous a communiqué.") }}</p>
+    </div>
   {% else %}
     <form method="post" id="form-inscription" autocomplete="off" class="formulaire-etroit">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if ecoles|length == 1 %}
+        <input type="hidden" name="ecole_id" value="{{ ecoles[0].id }}">
+        <p class="lien-secondaire">{{ _("Établissement") }} : <strong>{{ ecoles[0].nom }}</strong></p>
+      {% else %}
       <label>{{ _("Établissement") }}
         <select name="ecole_id" required>
-          {% if ecoles|length != 1 %}<option value="">—</option>{% endif %}
+          {% if ecoles|length != 1 %}<option value="">-</option>{% endif %}
           {% for e in ecoles %}
             <option value="{{ e.id }}" {% if request.form.get('ecole_id')|int == e.id or ecoles|length == 1 or (not request.form.get('ecole_id') and ecole_accueil() and ecole_accueil().id == e.id) %}selected{% endif %}>{{ e.nom }}</option>
           {% endfor %}
         </select>
       </label>
+      {% endif %}
       <label>{{ _("Je suis…") }}
         <select name="role" id="champ-role" required>
           <option value="">{{ _("Choisir un profil") }}</option>
@@ -70,7 +80,7 @@
 
       <label id="bloc-genre">{{ _("Genre") }}
         <select name="genre" id="champ-genre" required>
-          <option value="">—</option>
+          <option value="">-</option>
           <option value="M">{{ _("Masculin") }}</option>
           <option value="F">{{ _("Féminin") }}</option>
         </select>
@@ -91,7 +101,7 @@
     </form>
     <script>
       // Bascule les champs affichés selon le profil choisi. La validation
-      // réelle reste côté serveur (voir app/auth/routes.py) — ceci est
+      // réelle reste côté serveur (voir app/auth/routes.py) - ceci est
       // seulement un confort d'affichage.
       const roleSelect = document.getElementById('champ-role');
       const champsStandard = document.getElementById('champs-standard');

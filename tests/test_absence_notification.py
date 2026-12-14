@@ -30,7 +30,7 @@ def test_parent_prevenu_d_une_absence_non_justifiee(client, db, monkeypatch, cre
     })
     assert len(envois) == 1
     destinataires, sujet, corps = envois[0]
-    assert destinataires == ["p@t.com"] and sujet == "Absence — Awa"
+    assert destinataires == ["p@t.com"] and sujet == "Absence - Awa"
     assert "05/10/2026" in corps and "CM1" in corps
 
     # Réenregistrer le même appel ne renvoie pas d'email.

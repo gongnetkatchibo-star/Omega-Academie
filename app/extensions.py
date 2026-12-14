@@ -15,13 +15,13 @@ LOT_EMAILS = 500
 
 
 def envoyer_email(destinataires, sujet, corps, nom_expediteur=None):
-    """Envoie un email via l'API Brevo (HTTPS, port 443) — jamais via
+    """Envoie un email via l'API Brevo (HTTPS, port 443) - jamais via
     SMTP classique (ports 25/465/587), que Render bloque sur son plan
     gratuit depuis le 26 septembre 2025 (constaté sept. 2026, cause du
     blocage indéfini corrigé précédemment). Passer par une API web est
     la solution recommandée par Render lui-même dans cette situation.
 
-    destinataires : liste d'emails. Ne lève jamais d'exception — un
+    destinataires : liste d'emails. Ne lève jamais d'exception - un
     échec d'envoi ne doit jamais faire planter la page qui l'a demandé.
     Retourne True si l'envoi a réussi, False sinon (pas de clé API
     configurée, ou erreur réseau/authentification)."""
@@ -77,7 +77,7 @@ def envoyer_email(destinataires, sujet, corps, nom_expediteur=None):
         current_app.logger.exception("Échec de l'envoi d'un email via Brevo.")
         return False
     finally:
-        # Journalisé quoi qu'il arrive (succès ou échec) — pour pouvoir
+        # Journalisé quoi qu'il arrive (succès ou échec) - pour pouvoir
         # vérifier après coup ce qui est réellement parti en cas de
         # réclamation ("je n'ai rien reçu") ou d'incident (sept. 2026).
         try:

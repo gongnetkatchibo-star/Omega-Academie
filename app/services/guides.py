@@ -360,7 +360,7 @@ GUIDES = [
             ("Couleurs", "La couleur principale et la couleur d'accent de l'interface de l'école."),
             ("Sécurité", "Option : un code par email à chaque connexion de la direction et de la comptabilité."),
         ],
-        endpoint="dev.parametres", roles=("developpeur", "fondateur"), module="gestion_roles",
+        endpoint="dev.parametres", roles=("fondateur", "administrateur_general"), module="parametres_ecole",
     ),
     _guide(
         "permissions", "Permissions", "roles",

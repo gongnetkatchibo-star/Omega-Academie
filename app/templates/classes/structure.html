@@ -62,7 +62,7 @@
               {% set actuel = m.groupe or groupe_par_defaut(m.nom) %}
               <tr>
                 <td>{{ _(m.nom) }}</td>
-                <td><select name="groupe_{{ m.id }}" aria-label="{{ _('Groupe') }} — {{ m.nom }}">
+                <td><select name="groupe_{{ m.id }}" aria-label="{{ _('Groupe') }} - {{ m.nom }}">
                   {% for cle, libelle in groupes %}<option value="{{ cle }}" {% if actuel == cle %}selected{% endif %}>{{ _(libelle) }}</option>{% endfor %}
                 </select></td>
               </tr>

@@ -1,4 +1,4 @@
-"""Tests sur Notes — la resaisie ne doit jamais dupliquer une note, et
+"""Tests sur Notes - la resaisie ne doit jamais dupliquer une note, et
 l'admission automatique doit strictement respecter le seuil de la
 classe (Primaire 5/10, Collège 10/20)."""
 
@@ -161,4 +161,4 @@ def test_passage_bloque_sans_aucune_note(client, creer_utilisateur, creer_classe
     client.post(f"/eleves/{eleve.id}/passage", follow_redirects=True)
 
     db.session.refresh(eleve)
-    assert eleve.classe.nom == "CP1", "sans note, impossible de décider — l'élève ne doit pas bouger"
+    assert eleve.classe.nom == "CP1", "sans note, impossible de décider - l'élève ne doit pas bouger"

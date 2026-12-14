@@ -7,7 +7,7 @@
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}<ul class="flashes">{% for category, message in messages %}<li class="flash-{{ category }}">{{ _(message) }}</li>{% endfor %}</ul>{% endif %}
   {% endwith %}
-  <p class="lien-secondaire">{{ annonce.date_publication.strftime("%d/%m/%Y") }} — {{ annonce.auteur.nom_complet if annonce.auteur else "—" }} · {{ _("Pour :") }} {{ _(annonce.libelle_destinataire) }}</p>
+  <p class="lien-secondaire">{{ annonce.date_publication.strftime("%d/%m/%Y") }} - {{ annonce.auteur.nom_complet if annonce.auteur else "-" }} · {{ _("Pour :") }} {{ _(annonce.libelle_destinataire) }}</p>
 
   <div class="carte-attente">
     <p style="white-space: pre-line;">{{ annonce.contenu }}</p>

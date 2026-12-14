@@ -21,14 +21,14 @@
 <label>{{ _("Nom de la mère") }}
   <input type="text" name="nom_mere" maxlength="120" value="{{ v('nom_mere') }}">
 </label>
-<label>{{ _("Téléphone du parent ou tuteur") }}
-  <input type="tel" name="telephone_parent" maxlength="30" value="{{ v('telephone_parent') }}">
+<label>{{ _("Téléphone du parent ou tuteur (un seul numéro)") }}
+  <input type="tel" name="telephone_parent" maxlength="30" value="{{ v('telephone_parent') }}" data-un-numero inputmode="tel">
 </label>
 <label>{{ _("Personne à prévenir en cas d'urgence") }}
   <input type="text" name="personne_urgence" maxlength="120" value="{{ v('personne_urgence') }}">
 </label>
-<label>{{ _("Téléphone d'urgence") }}
-  <input type="tel" name="telephone_urgence" maxlength="30" value="{{ v('telephone_urgence') }}">
+<label>{{ _("Autre numéro (urgence ou second parent)") }}
+  <input type="tel" name="telephone_urgence" maxlength="30" value="{{ v('telephone_urgence') }}" data-un-numero inputmode="tel">
 </label>
 
 <h2>{{ _("Photo") }}</h2>

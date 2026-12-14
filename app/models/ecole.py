@@ -44,7 +44,7 @@ class Ecole(db.Model):
     filigrane = db.deferred(db.Column(db.LargeBinary))
     filigrane_mime = db.Column(db.String(50))
     # Signature du signataire et cachet de l'école (PNG à fond transparent),
-    # imprimés sur les documents si l'école le choisit — voir
+    # imprimés sur les documents si l'école le choisit - voir
     # services/signature_ecole.py. Chargés seulement quand on les imprime.
     signature = db.deferred(db.Column(db.LargeBinary))
     cachet = db.deferred(db.Column(db.LargeBinary))
@@ -63,6 +63,12 @@ class Ecole(db.Model):
     contact_telephone = db.Column(db.String(30))
     contact_email = db.Column(db.String(120))
     notes_plateforme = db.Column(db.Text)
+    # Réseaux et site de l'école, affichés sur sa page d'accueil (déc. 2026).
+    # Renseignés par la direction ; vides : l'icône n'apparaît pas.
+    lien_facebook = db.Column(db.String(255))
+    whatsapp = db.Column(db.String(30))
+    lien_linkedin = db.Column(db.String(255))
+    site_web = db.Column(db.String(255))
     date_creation = db.Column(db.DateTime, default=maintenant)
 
     utilisateurs = db.relationship("User", back_populates="ecole")

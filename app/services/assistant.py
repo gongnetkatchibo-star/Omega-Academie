@@ -1,4 +1,4 @@
-"""Assistant — Module 6 du document complémentaire (sept. 2026).
+"""Assistant - Module 6 du document complémentaire (sept. 2026).
 
 Principe imposé : Utilisateur -> Rôle -> Permissions -> Module -> Données.
 Avant de répondre quoi que ce soit, on vérifie que le rôle de la personne
@@ -8,12 +8,9 @@ personne a le droit de voir (jamais une requête globale non filtrée).
 Si non, la phrase de refus est renvoyée strictement telle qu'exigée,
 sans variante.
 
-Ceci fonctionne sans IA générative (mode actuel, aucun coût) : la
-question est reconnue par mots-clés parmi un petit ensemble d'intentions
-prises en charge. Si une vraie clé API est configurée plus tard
-(ANTHROPIC_API_KEY dans .env), `repondre()` est le seul endroit à
-modifier pour brancher un vrai modèle — le contrôle de permissions
-resterait strictement identique, appliqué AVANT tout appel au modèle.
+La question est reconnue par mots-clés parmi un petit ensemble
+d'intentions prises en charge ; `repondre()` est le seul point d'entrée,
+et le contrôle de permissions s'applique toujours avant la réponse.
 """
 
 import re
@@ -29,13 +26,13 @@ REFUS = "Je suis désolé de ne pouvoir vous aider, vous n'avez pas accès à ce
 
 
 def _normaliser(texte):
-    """Minuscules, sans accents — pour un matching de mots-clés robuste."""
+    """Minuscules, sans accents - pour un matching de mots-clés robuste."""
     texte = texte.lower()
     texte = unicodedata.normalize("NFKD", texte)
     return "".join(c for c in texte if not unicodedata.combining(c))
 
 
-# Modules que chaque rôle a le droit d'interroger via l'assistant — copie
+# Modules que chaque rôle a le droit d'interroger via l'assistant - copie
 # fidèle des permissions déjà appliquées ailleurs dans l'app (Finances,
 # Statistiques, Notes...), jamais une règle inventée pour l'occasion.
 MODULES_PAR_ROLE = {
@@ -190,7 +187,7 @@ def repondre(user, question):
 
     # Question non reconnue : ce n'est pas un refus de permission, on ne
     # doit donc pas renvoyer la phrase de refus (qui affirmerait à tort
-    # un problème de droits) — on explique plutôt ce qu'on sait faire.
+    # un problème de droits) - on explique plutôt ce qu'on sait faire.
     exemples = questions_suggerees(user.role)
     if exemples:
         return (

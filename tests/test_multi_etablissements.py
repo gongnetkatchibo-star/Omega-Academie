@@ -284,7 +284,14 @@ def test_super_admin_entre_dans_une_ecole(client, db, deux_ecoles, creer_utilisa
 
 def test_inscription_rattache_le_compte_a_l_ecole_choisie(client, db, deux_ecoles):
     from app.models.user import User
+    from app.models.ecole import Ecole
 
+    # On s'inscrit par le lien propre à l'école (aucun choix d'école).
+    ecole = db.session.query(Ecole).execution_options(tous_etablissements=True).filter_by(id=2).one()
+    if not ecole.identifiant:
+        ecole.identifiant = "ecole-deux"
+        db.session.commit()
+    client.get(f"/e/{ecole.identifiant}")
     client.post("/auth/inscription", data={
         "nom_complet": "Nouvel Enseignant", "email": "np@t.com", "mot_de_passe": "np12345678",
         "confirmation": "np12345678", "confirmation_mot_de_passe": "np12345678",

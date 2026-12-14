@@ -86,7 +86,7 @@ def test_frais_annexe_par_classe_et_paiement(client, db, scolarite, creer_classe
     assert "Paiement enregistré" in r.get_data(as_text=True)
     paiement = Paiement.query.one()
     assert paiement.echeance == "annexe" and paiement.libelle_echeance == "Tenue"
-    assert MouvementCaisse.query.one().libelle.startswith("Tenue — Awa")
+    assert MouvementCaisse.query.one().libelle.startswith("Tenue - Awa")
     resume = _resume(db, scolarite["eleve"])
     assert resume["annexes"][0]["reste"] == 0 and resume["paye"] == 5000
     assert [e["paye"] for e in resume["echeances"]] == [0, 0, 0]

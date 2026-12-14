@@ -2,7 +2,7 @@
 {% block title %}{{ _("Cartes d'élève") }}{% endblock %}
 {% block content %}
   {{ fil_ariane(("Documents officiels", url_for('documents_officiels.index')), ("Cartes d'élève", None)) }}
-  <h1>{{ _("Cartes d'élève") }}{% if eleve %} — {{ eleve.nom_complet }}{% endif %}</h1>
+  <h1>{{ _("Cartes d'élève") }}{% if eleve %} - {{ eleve.nom_complet }}{% endif %}</h1>
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}<ul class="flashes">{% for category, message in messages %}<li class="flash-{{ category }}">{{ _(message) }}</li>{% endfor %}</ul>{% endif %}
   {% endwith %}
@@ -12,7 +12,7 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {% if eleve %}
       <input type="hidden" name="eleve_id" value="{{ eleve.id }}">
-      <p><strong>{{ eleve.nom_complet }}</strong> — {{ eleve.classe.nom }} — {{ eleve.matricule }}
+      <p><strong>{{ eleve.nom_complet }}</strong> - {{ eleve.classe.nom }} - {{ eleve.matricule }}
         {% if not eleve.photo_mime %}<br><span class="lien-secondaire">{{ _("Pas de photo dans le dossier : la carte sortira avec un cadre où la coller.") }}</span>{% endif %}</p>
     {% else %}
       <label>{{ _("Classe") }}
@@ -20,7 +20,7 @@
           <option value="">{{ _("Choisir une classe") }}</option>
           {% for c in classes %}
             {% set n = effectifs.get(c.id, 0) %}
-            <option value="{{ c.id }}" {% if c.id == classe_choisie %}selected{% endif %} {% if not n %}disabled{% endif %}>{{ c.nom }} — {{ n }} {{ _("élève(s)") }}, {{ avec_photo.get(c.id, 0) }} {{ _("avec photo") }}</option>
+            <option value="{{ c.id }}" {% if c.id == classe_choisie %}selected{% endif %} {% if not n %}disabled{% endif %}>{{ c.nom }} - {{ n }} {{ _("élève(s)") }}, {{ avec_photo.get(c.id, 0) }} {{ _("avec photo") }}</option>
           {% endfor %}
         </select>
       </label>

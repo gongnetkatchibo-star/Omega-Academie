@@ -99,7 +99,7 @@ def saisie(classe_id):
             return redirect(url_for("absences.saisie", classe_id=classe_id, date=date_selectionnee.isoformat()))
 
         # Alerte automatique au parent dès que le seuil est franchi
-        # (pile à ce moment, pas à chaque absence suivante — sept. 2026).
+        # (pile à ce moment, pas à chaque absence suivante - sept. 2026).
         from app.services.alertes import SEUIL_ABSENCES_INJUSTIFIEES
         from app.services.notifications import notifier, signature
         for eleve in eleves_nouvellement_absents:
@@ -111,7 +111,7 @@ def saisie(classe_id):
                 # Chaque absence non justifiée est signalée le jour même.
                 notifier(
                     [p.email for p in eleve.parents],
-                    f"Absence — {eleve.nom_complet}",
+                    f"Absence - {eleve.nom_complet}",
                     (
                         f"Bonjour,\n\n"
                         f"{eleve.nom_complet} a été noté(e) absent(e) le "
@@ -123,7 +123,7 @@ def saisie(classe_id):
             else:
                 notifier(
                     [p.email for p in eleve.parents],
-                    f"Absences répétées — {eleve.nom_complet}",
+                    f"Absences répétées - {eleve.nom_complet}",
                     (
                         f"Bonjour,\n\n"
                         f"{eleve.nom_complet} a atteint {nb} absences non justifiées "
@@ -187,7 +187,7 @@ def justifier(absence_id):
         abort(403)
     absence.justifiee = request.form.get("justifiee", "1") == "1"
     absence.motif = request.form.get("motif", "").strip()[:200] or absence.motif
-    journaliser("justification_absence", details=f"{absence.eleve.nom_complet} — {absence.date:%d/%m/%Y} — {absence.motif or ''}",
+    journaliser("justification_absence", details=f"{absence.eleve.nom_complet} - {absence.date:%d/%m/%Y} - {absence.motif or ''}",
                 cible_type="Absence", cible_id=absence.id)
     db.session.commit()
     flash("Absence justifiée." if absence.justifiee else "Justification retirée.", "info")

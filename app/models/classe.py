@@ -6,7 +6,7 @@ class Classe(AppartientEcole, db.Model):
     __tablename__ = "classes"
     __table_args__ = (
         # Un même nom (ex. "CP1") peut exister sur plusieurs années
-        # scolaires différentes — chaque année a sa propre ligne, ce qui
+        # scolaires différentes - chaque année a sa propre ligne, ce qui
         # permet de conserver et consulter les années précédentes
         # (document complémentaire, sept. 2026). Il ne peut simplement pas
         # y avoir deux fois "CP1" pour la MÊME année.

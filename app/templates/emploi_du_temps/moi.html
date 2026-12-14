@@ -3,7 +3,7 @@
 {% block content %}
   <h1>{{ _("Mon emploi du temps") }}</h1>
   {% if not profil %}
-    {{ etat_vide("Aucun profil enseignant associé à votre compte pour l'instant — contactez la direction.") }}
+    {{ etat_vide("Aucun profil enseignant associé à votre compte pour l'instant - contactez la direction.") }}
   {% elif not classes %}
     {{ etat_vide("Aucune classe ne t'est encore attribuée.") }}
   {% else %}

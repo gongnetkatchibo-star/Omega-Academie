@@ -52,7 +52,7 @@ def test_planche_de_cartes_d_une_classe(client, db, creer_utilisateur, creer_cla
     connecter(client, "s@t.td")
 
     page = client.get("/documents/cartes").get_data(as_text=True)
-    import re; assert re.search(r"CM2 — 12 .*0 avec photo", page), page[page.find("<select"):][:600]
+    import re; assert re.search(r"CM2 - 12 .*0 avec photo", page), page[page.find("<select"):][:600]
 
     r = client.post("/documents/cartes", data={"classe_id": classe.id, "verso": "on"})
     assert r.status_code == 200 and r.mimetype == "application/pdf"

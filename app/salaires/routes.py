@@ -18,7 +18,7 @@ ROLES_SUPPRESSION = ["fondateur", "administrateur_general"]
 
 
 def _salaires_filtres():
-    """Filtres communs à l'affichage et à chacun des exports — pour que
+    """Filtres communs à l'affichage et à chacun des exports - pour que
     ce qu'on voit à l'écran soit toujours exactement ce qu'on télécharge."""
     nom = request.args.get("nom", "").strip()
     date_debut = request.args.get("date_debut", "").strip()
@@ -60,9 +60,9 @@ def _lignes_export(salaires):
     entetes = ["Bénéficiaire", "Genre", "Fonction", "Email", "Téléphone", "Période", "Montant", "Statut", "Date de paiement"]
     lignes = [
         (
-            s.personnel.nom_complet, {"M": "M", "F": "F"}.get(s.personnel.genre, "—"), s.fonction or "—", s.email_contact or "—", s.telephone_contact or "—",
+            s.personnel.nom_complet, {"M": "M", "F": "F"}.get(s.personnel.genre, "-"), s.fonction or "-", s.email_contact or "-", s.telephone_contact or "-",
             s.libelle_periode, s.montant, LIBELLES_STATUT_SALAIRE.get(s.statut, s.statut),
-            s.date_paiement.strftime("%d/%m/%Y") if s.date_paiement else "—",
+            s.date_paiement.strftime("%d/%m/%Y") if s.date_paiement else "-",
         )
         for s in salaires
     ]
@@ -83,9 +83,9 @@ def exporter(format_fichier):
     if format_fichier == "pdf":
         sous_titre = "Journal de paie"
         if nom:
-            sous_titre += f" — {nom}"
+            sous_titre += f" - {nom}"
         if date_debut or date_fin:
-            sous_titre += f" — du {date_debut or '…'} au {date_fin or '…'}"
+            sous_titre += f" - du {date_debut or '…'} au {date_fin or '…'}"
         return export_pdf_liste("Salaires du personnel", sous_titre, entetes, lignes, "journal_salaires")
 
     flash("Format d'export inconnu.", "error")
@@ -96,7 +96,7 @@ def exporter(format_fichier):
 @login_required
 @roles_required(*ROLES_GESTION, module="salaires")
 def nouveau():
-    # Tout compte actif peut être payé ici — pas seulement les enseignants,
+    # Tout compte actif peut être payé ici - pas seulement les enseignants,
     # la direction et le personnel administratif ont aussi un salaire.
     # Seulement le personnel : ni les élèves ni les parents ne touchent un salaire.
     personnel = (User.query.filter_by(statut="actif").filter(User.role.notin_(("eleve", "parent")))
@@ -151,9 +151,9 @@ def nouveau():
             responsable_id=current_user.id, fonction=fonction or None,
             email_contact=(email_contact or employe.email)[:120], telephone_contact=(telephone_contact or employe.telephone or "")[:30] or None,
         ))
-        journaliser("nouveau_salaire", details=f"{employe.nom_complet} — {MOIS_LIBELLES[mois-1]} {annee} ({montant:.0f})")
+        journaliser("nouveau_salaire", details=f"{employe.nom_complet} - {MOIS_LIBELLES[mois-1]} {annee} ({montant:.0f})")
         db.session.commit()
-        flash(f"Salaire de {employe.nom_complet} enregistré pour {MOIS_LIBELLES[mois-1]} {annee} — statut impayé.", "info")
+        flash(f"Salaire de {employe.nom_complet} enregistré pour {MOIS_LIBELLES[mois-1]} {annee} - statut impayé.", "info")
         return redirect(url_for("salaires.liste"))
 
     return render_template("salaires/nouveau.html", personnel=personnel, mois_libelles=MOIS_LIBELLES,
@@ -164,7 +164,7 @@ def nouveau():
 @login_required
 @roles_required(*ROLES_GESTION, module="salaires")
 def marquer_paye(salaire_id):
-    """Enregistre le versement — crée automatiquement la dépense
+    """Enregistre le versement - crée automatiquement la dépense
     correspondante dans la Caisse, même principe que les paiements de
     scolarité (Option A, sept. 2026) : jamais de ressaisie."""
     from app.services.paiements import periode_close
@@ -187,14 +187,14 @@ def marquer_paye(salaire_id):
 
     salaire.statut = "paye"
     salaire.date_paiement = maintenant().date()
-    journaliser("salaire_marque_paye", details=f"{salaire.personnel.nom_complet} — {salaire.libelle_periode} ({salaire.montant:.0f})", cible_type="Salaire", cible_id=salaire.id)
+    journaliser("salaire_marque_paye", details=f"{salaire.personnel.nom_complet} - {salaire.libelle_periode} ({salaire.montant:.0f})", cible_type="Salaire", cible_id=salaire.id)
     db.session.flush()
 
     db.session.add(MouvementCaisse(
         date=salaire.date_paiement,
         type=TYPE_SALAIRE_AUTO,
         reference=f"SAL-{salaire.id}",
-        libelle=f"Salaire — {salaire.personnel.nom_complet} ({salaire.libelle_periode})",
+        libelle=f"Salaire - {salaire.personnel.nom_complet} ({salaire.libelle_periode})",
         recette=0,
         depense=salaire.montant,
         responsable_id=current_user.id,
@@ -208,7 +208,7 @@ def marquer_paye(salaire_id):
         from app.services.notifications import notifier, montant_fcfa
         notifier(
             [salaire.email_contact],
-            f"Salaire versé — {salaire.libelle_periode}",
+            f"Salaire versé - {salaire.libelle_periode}",
             (
                 f"Bonjour {salaire.personnel.nom_complet},\n\n"
                 f"Votre salaire de {salaire.libelle_periode}, d'un montant de {montant_fcfa(salaire.montant)}, "
@@ -217,7 +217,7 @@ def marquer_paye(salaire_id):
             ),
         )
 
-    flash(f"Salaire de {salaire.personnel.nom_complet} marqué payé — dépense enregistrée en Caisse.", "info")
+    flash(f"Salaire de {salaire.personnel.nom_complet} marqué payé - dépense enregistrée en Caisse.", "info")
     return redirect(url_for("salaires.liste"))
 
 
@@ -236,7 +236,7 @@ def supprimer(salaire_id):
         if erreur:
             flash(erreur, "error")
             return redirect(url_for("salaires.liste"))
-    journaliser("suppression_salaire", details=f"{salaire.personnel.nom_complet} — {salaire.libelle_periode} ({salaire.montant:.0f}, {salaire.statut})",
+    journaliser("suppression_salaire", details=f"{salaire.personnel.nom_complet} - {salaire.libelle_periode} ({salaire.montant:.0f}, {salaire.statut})",
                 cible_type="Salaire", cible_id=salaire.id)
     for mouvement in mouvements:
         contrepasser(mouvement, f"Annulation du salaire {salaire.libelle_periode}", current_user)

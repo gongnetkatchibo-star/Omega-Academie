@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ _("À propos") }} — {{ nom_plateforme() }}{% endblock %}
+{% block title %}{{ _("À propos") }} - {{ nom_plateforme() }}{% endblock %}
 {% block content %}
   <article class="a-propos">
     <img class="a-propos-logo" src="{{ url_for('static', filename='images/logo-toumai.svg') }}?v={{ version_fichier_statique('images/logo-toumai.svg') }}" alt="" width="132" height="109">

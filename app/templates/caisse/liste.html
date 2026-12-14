@@ -63,17 +63,17 @@
           <tr>
             <td class="sans-coupure">{{ l.mouvement.date.strftime("%d/%m/%Y") }}</td>
             <td>{{ _(l.mouvement.type) }} {% if l.mouvement.automatique %}<span class="badge-retard">{{ _("auto") }}</span>{% endif %}</td>
-            <td>{{ l.mouvement.reference or "—" }}</td>
+            <td>{{ l.mouvement.reference or "-" }}</td>
             <td class="cellule-libre">{{ l.mouvement.libelle }}</td>
             <td>
               {% if l.mouvement.eleve %}
                 <a href="{{ url_for('eleves.detail', eleve_id=l.mouvement.eleve.id) }}">{{ l.mouvement.eleve.nom_complet }}</a>
-              {% else %}—{% endif %}
+              {% else %}-{% endif %}
             </td>
-            <td class="sans-coupure">{{ l.mouvement.recette|fcfa(False) if l.mouvement.recette else "—" }}</td>
-            <td class="sans-coupure">{{ l.mouvement.depense|fcfa(False) if l.mouvement.depense else "—" }}</td>
+            <td class="sans-coupure">{{ l.mouvement.recette|fcfa(False) if l.mouvement.recette else "-" }}</td>
+            <td class="sans-coupure">{{ l.mouvement.depense|fcfa(False) if l.mouvement.depense else "-" }}</td>
             <td class="{% if l.solde < 0 %}solde-du{% else %}solde-ok{% endif %} sans-coupure">{{ l.solde|fcfa(False) }}</td>
-            <td>{{ l.mouvement.responsable.nom_complet if l.mouvement.responsable else "—" }}</td>
+            <td>{{ l.mouvement.responsable.nom_complet if l.mouvement.responsable else "-" }}</td>
             <td>
               <a href="{{ url_for('caisse.recu_pdf', mouvement_id=l.mouvement.id) }}" target="_blank" rel="noopener">{{ _("Reçu PDF") }}</a>
               {% if not l.mouvement.automatique %}

@@ -1,4 +1,4 @@
-"""Calcul de moyenne et de réussite — utilisé à la fois par le module
+"""Calcul de moyenne et de réussite - utilisé à la fois par le module
 Notes (barème de saisie) et par le module Statistiques (moyennes, taux de
 réussite/échec), pour ne jamais avoir deux définitions différentes du
 même calcul (§2 et §4 du document complémentaire, sept. 2026)."""
@@ -92,7 +92,7 @@ def _moyenne_annuelle(classe, notes, coefficients=None, poids_evaluation=None):
 
 
 def moyenne_et_reussite(eleve, annee_scolaire=None, classe=None):
-    """(moyenne annuelle, a réussi) — (None, None) sans note : on ne peut
+    """(moyenne annuelle, a réussi) - (None, None) sans note : on ne peut
     alors ni admettre ni faire échouer l'élève automatiquement."""
     classe, notes = _classe_et_notes(eleve, annee_scolaire, classe)
     moyenne = _moyenne_annuelle(classe, notes) if notes else None
@@ -103,7 +103,7 @@ def moyenne_et_reussite(eleve, annee_scolaire=None, classe=None):
 
 def moyennes_et_reussites(eleves, annee_scolaire=None):
     """{eleve_id: (moyenne annuelle, a réussi)} pour toute une liste
-    d'élèves, en quelques requêtes au lieu de trois par élève — pour les
+    d'élèves, en quelques requêtes au lieu de trois par élève - pour les
     écrans qui parcourent toute l'école (statistiques, alertes). Même
     résultat que moyenne_et_reussite() élève par élève."""
     from collections import defaultdict
@@ -156,7 +156,7 @@ def moyennes_et_reussites(eleves, annee_scolaire=None):
 
 
 def moyenne_eleve(eleve, annee_scolaire=None, classe=None):
-    """Moyenne annuelle de l'élève sur le barème de sa classe — la même
+    """Moyenne annuelle de l'élève sur le barème de sa classe - la même
     que celle de son bulletin annuel. None si aucune note saisie."""
     return moyenne_et_reussite(eleve, annee_scolaire, classe)[0]
 

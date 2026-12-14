@@ -16,7 +16,7 @@
             <td><a href="{{ url_for('eleves.detail', eleve_id=e.id) }}">{{ e.nom_complet }}</a></td>
             <td>{{ e.matricule|ltr }}</td>
             <td>{{ e.classe.nom }} ({{ e.classe.annee_scolaire|ltr }})</td>
-            <td>{{ e.date_depart.strftime("%d/%m/%Y")|ltr if e.date_depart else "—" }}</td>
+            <td>{{ e.date_depart.strftime("%d/%m/%Y")|ltr if e.date_depart else "-" }}</td>
             <td>{{ _(e.libelle_motif_depart) }}{% if e.ecole_destination %} · {{ e.ecole_destination }}{% endif %}</td>
           </tr>
         {% endfor %}

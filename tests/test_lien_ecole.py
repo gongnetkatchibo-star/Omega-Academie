@@ -17,7 +17,7 @@ def test_identifiant_tire_du_nom_sans_accents_ni_doublon(app, db):
     from app.services.liens_ecole import identifiant_depuis, identifiant_libre, identifiant_valide
 
     assert identifiant_depuis("Lycée Toumaï de Pala") == "lycee-toumai-de-pala"
-    assert identifiant_depuis("  École  N°1 — Kélo ") == "ecole-n1-kelo"
+    assert identifiant_depuis("  École  N°1 - Kélo ") == "ecole-n1-kelo"
     assert identifiant_valide("lycee-toumai") and not identifiant_valide("ab") and not identifiant_valide("a--b")
     _ecole(db)
     assert identifiant_libre("Lycée Toumaï") == "lycee-toumai-2"

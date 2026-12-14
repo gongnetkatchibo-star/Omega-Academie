@@ -27,7 +27,7 @@
   {% if not loop.first %}<pdf:nextpage />{% endif %}
   {% include "documents_officiels/_entete.html" %}
   <p class="titre">BULLETIN DE NOTES{% if bilingue %} &nbsp; <span class="ar-gras" style="font-size:15pt;">{{ "كشف الدرجات"|arabe_pdf }}</span>{% endif %}</p>
-  <p class="sous-titre">{{ calcul.libelle_periode }} — Année scolaire {{ calcul.annee }}{% if bilingue %}<br><span class="ar" style="font-size:11pt;">{{ ((calcul.libelle_periode|trad_doc or "") ~ " — السنة الدراسية ⟦" ~ calcul.annee ~ "⟧")|arabe_pdf }}</span>{% endif %}</p>
+  <p class="sous-titre">{{ calcul.libelle_periode }} - Année scolaire {{ calcul.annee }}{% if bilingue %}<br><span class="ar" style="font-size:11pt;">{{ ((calcul.libelle_periode|trad_doc or "") ~ " - السنة الدراسية ⟦" ~ calcul.annee ~ "⟧")|arabe_pdf }}</span>{% endif %}</p>
 
   <table class="identite" style="width:100%; margin-bottom:10pt;">
     <tr>
@@ -36,7 +36,7 @@
     </tr>
     <tr>
       <td><strong>{{ bi("Matricule") }} :</strong> {{ eleve.matricule }}</td>
-      <td><strong>{{ bi("Genre") }} :</strong> {{ bi("Féminin") if eleve.sexe == "F" else (bi("Masculin") if eleve.sexe == "M" else "—") }}</td>
+      <td><strong>{{ bi("Genre") }} :</strong> {{ bi("Féminin") if eleve.sexe == "F" else (bi("Masculin") if eleve.sexe == "M" else "-") }}</td>
     </tr>
     <tr>
       <td>{% if eleve.date_naissance %}<strong>{{ bi("Date de naissance") }} :</strong> {{ eleve.date_naissance.strftime("%d/%m/%Y") }}{% else %}&nbsp;{% endif %}</td>
@@ -67,7 +67,7 @@
     <table class="notes">
       <tr><th style="width:60%;">{{ bi("Période") }}</th><th style="width:40%;">{{ bi("Moyenne") }} /{{ calcul.bareme }}</th></tr>
       {% for t, m in b.trimestres.items() %}
-        <tr><td>{{ bi(libelle_periode(t)) }}</td><td class="c">{{ "%.2f"|format(m) if m is not none else "—" }}</td></tr>
+        <tr><td>{{ bi(libelle_periode(t)) }}</td><td class="c">{{ "%.2f"|format(m) if m is not none else "-" }}</td></tr>
       {% endfor %}
     </table>
   {% endif %}

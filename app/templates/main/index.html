@@ -258,7 +258,7 @@
                     <td>{{ _(p.libelle_echeance) }}</td>
                     <td><span class="tdb-mode tdb-mode-{{ p.mode }}">{{ _(tableau.libelles_mode.get(p.mode, p.mode)) }}</span></td>
                     <td class="nombre"><strong>{{ p.montant|fcfa }}</strong></td>
-                    <td class="cellule-discrete">{{ p.numero_recu or "—" }}</td>
+                    <td class="cellule-discrete">{{ p.numero_recu or "-" }}</td>
                     <td class="cellule-discrete">{% if p.date_paiement %}{{ p.date_paiement.strftime("%d/%m") }} {{ _("à") }} {{ p.date_paiement.strftime("%H:%M") }}{% endif %}</td>
                   </tr>
                 {% endfor %}

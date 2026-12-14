@@ -1,11 +1,11 @@
-"""Permissions dynamiques par rôle et par module — modifiables depuis
+"""Permissions dynamiques par rôle et par module - modifiables depuis
 l'espace développeur (document complémentaire, sept. 2026).
 
 Principe : chaque module protégé a une liste de rôles par défaut, codée
 dans son propre fichier de routes (comme avant). Cette liste ne change
 JAMAIS toute seule. Mais si le développeur a explicitement activé ou
 désactivé un module pour un rôle depuis la matrice de permissions, cette
-décision prend le dessus sur la valeur par défaut — pour CE rôle et CE
+décision prend le dessus sur la valeur par défaut - pour CE rôle et CE
 module précisément, sans toucher au reste.
 """
 
@@ -19,7 +19,7 @@ from app.models.permission import Permission
 # (PERMISSIONS_CACHE_SECONDES) : chaque processus du serveur garde sa
 # propre copie, et un changement fait dans l'un doit atteindre les
 # autres sans redémarrage. Auparavant la copie n'était jamais relue une
-# fois remplie — et relue à CHAQUE vérification tant qu'elle était vide.
+# fois remplie - et relue à CHAQUE vérification tant qu'elle était vide.
 _CLE = "permissions_cache"
 
 
@@ -43,7 +43,7 @@ def role_a_acces(role, module, roles_par_defaut):
     """True/False selon : une permission explicite existe pour ce couple
     (role, module) ? Sinon, comportement d'origine (role in
     roles_par_defaut). Le développeur garde toujours un accès complet,
-    quoi qu'il arrive — ce n'est jamais lui qui se couperait l'accès par
+    quoi qu'il arrive - ce n'est jamais lui qui se couperait l'accès par
     erreur depuis cette matrice."""
     if role == "developpeur":
         return True
@@ -62,7 +62,7 @@ def _decision(reglages, ecole_id, role, module, roles_par_defaut):
 
 def toutes_les_permissions(roles, modules, ecole_id=None):
     """Pour l'écran de la matrice : l'état effectif de chaque couple
-    (rôle, module) dans une école — ou, sans école, le réglage commun à
+    (rôle, module) dans une école - ou, sans école, le réglage commun à
     toutes les écoles."""
     from app.services.modules_par_defaut import ROLES_PAR_DEFAUT
 

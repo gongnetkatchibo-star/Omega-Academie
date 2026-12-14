@@ -1,4 +1,4 @@
-"""Tests sur les documents officiels — date automatique, numérotation
+"""Tests sur les documents officiels - date automatique, numérotation
 séquentielle sans doublon, génération du certificat et de l'attestation."""
 
 from datetime import date

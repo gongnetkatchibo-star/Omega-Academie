@@ -1,6 +1,6 @@
 """Fixtures partagées par tous les tests (pytest).
 
-Base en mémoire, recréée à zéro pour chaque test — aucun test ne peut
+Base en mémoire, recréée à zéro pour chaque test - aucun test ne peut
 donc être influencé par un autre, ni toucher la vraie base."""
 
 import os
@@ -114,7 +114,7 @@ def client(app):
 
 
 def connecter(client, email, mot_de_passe="p12345678"):
-    """Connecte un compte déjà créé en base — CSRF désactivé en config
+    """Connecte un compte déjà créé en base - CSRF désactivé en config
     de test, donc pas besoin de jeton ici."""
     return client.post("/auth/connexion", data={"email": email, "mot_de_passe": mot_de_passe}, follow_redirects=True)
 

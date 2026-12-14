@@ -7,7 +7,7 @@
     {% if messages %}<ul class="flashes">{% for category, message in messages %}<li class="flash-{{ category }}">{{ _(message) }}</li>{% endfor %}</ul>{% endif %}
   {% endwith %}
   <p class="lien-secondaire">{{ _("Préfixe de l'école") }} : <strong dir="ltr">{{ prefixe }}</strong>.
-    {{ _("Dans chaque classe, les matricules sont proposés avec ce préfixe, dans l'ordre alphabétique des élèves (001, 002, 003…). Chaque matricule reste modifiable avant d'enregistrer.") }}</p>
+    {{ _("Dans chaque classe, seul le préfixe change : chaque élève garde son numéro d'inscription. Seuls les élèves sans numéro ou en doublon reçoivent le numéro suivant. Chaque matricule reste modifiable avant d'enregistrer.") }}</p>
   {% if lignes %}
     {% if lignes|sum(attribute=2) %}
       <form method="post" action="{{ url_for('dev.matricules_tout') }}" onsubmit="return confirm({{ _("Mettre à jour les matricules de toutes les classes ? Les corrections faites à la main sont remplacées et les élèves se connecteront avec leur nouveau matricule.")|tojson|forceescape }});">

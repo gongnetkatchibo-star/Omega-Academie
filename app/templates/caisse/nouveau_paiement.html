@@ -10,9 +10,9 @@
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>{{ _("Élève") }}
       <select name="eleve_id" class="recherche-nom" required>
-        <option value="">{{ _("— Choisir —") }}</option>
+        <option value="">{{ _("- Choisir -") }}</option>
         {% for e in eleves %}
-          <option value="{{ e.id }}">{{ e.nom_complet }} ({{ e.matricule }}) — {{ e.classe.nom }}</option>
+          <option value="{{ e.id }}">{{ e.nom_complet }} ({{ e.matricule }}) - {{ e.classe.nom }}</option>
         {% endfor %}
       </select>
     </label>

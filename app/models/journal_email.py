@@ -6,7 +6,7 @@ from app.services.temps import maintenant
 
 
 class JournalEmail(AppartientEcole, db.Model):
-    """Trace de chaque email que l'application a tenté d'envoyer — pour
+    """Trace de chaque email que l'application a tenté d'envoyer - pour
     pouvoir vérifier après coup ce qui est réellement parti en cas de
     réclamation ("je n'ai rien reçu") ou d'incident (sept. 2026)."""
     __tablename__ = "journal_emails"

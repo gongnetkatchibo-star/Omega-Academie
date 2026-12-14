@@ -1,24 +1,37 @@
 {% extends "base.html" %}
 {% block title %}{{ etab.nom }}{% endblock %}
 {% block content %}
-  <section class="hero">
-    {% if etab.logo %}
-      <img class="hero-logo" src="{{ url_for('main.logo_ecole_public', identifiant=etab.identifiant) }}" alt="">
-    {% endif %}
-    <h1>{{ etab.nom }}</h1>
-    {% if etab.devise %}<p class="hero-devise">{{ etab.devise }}</p>{% endif %}
-    {% if etab.ville %}<p class="hero-texte">{{ etab.ville }}{% if etab.pays %}, {{ etab.pays }}{% endif %}</p>{% endif %}
-    <div class="hero-actions">
-      <a class="bouton-principal" href="{{ url_for('auth.connexion') }}">{{ _("Se connecter") }}</a>
-      <a class="bouton-secondaire" href="{{ url_for('auth.inscription') }}">{{ _("Créer un compte") }}</a>
+  <section class="hero hero-avec-globe hero-ecole">
+    <div class="hero-contenu">
+      {# Même cadre que le logo de Toumaï ; sans logo, le sigle de l'école. #}
+      {% if etab.logo %}
+        <img class="hero-logo" src="{{ url_for('main.logo_ecole_public', identifiant=etab.identifiant) }}" alt="{{ etab.nom }}">
+      {% else %}
+        <div class="hero-logo hero-logo-sigle" aria-hidden="true">{{ (etab.sigle or etab.nom[:2])|upper }}</div>
+      {% endif %}
+      <h1>{{ etab.nom }}</h1>
+      {% if etab.devise %}<p class="hero-devise">{{ etab.devise }}</p>{% endif %}
+      {% if etab.ville %}<p class="hero-texte">{{ etab.ville }}{% if etab.pays %}, {{ etab.pays }}{% endif %}</p>{% endif %}
+      <div class="hero-actions">
+        <a class="bouton-principal" href="{{ url_for('auth.connexion') }}">{{ _("Se connecter") }}</a>
+        <a class="bouton-secondaire" href="{{ url_for('auth.inscription') }}">{{ _("Créer un compte") }}</a>
+      </div>
+      <p class="hero-verifier">
+        {{ _("Vous avez reçu un bulletin, un certificat ou un reçu ?") }}
+        <a href="{{ url_for('main.verifier_formulaire') }}">{{ _("Vérifier qu'il est authentique") }}</a>
+      </p>
     </div>
-    <p class="hero-verifier">
-      {{ _("Vous avez reçu un bulletin, un certificat ou un reçu ?") }}
-      <a href="{{ url_for('main.verifier_formulaire') }}">{{ _("Vérifier qu'il est authentique") }}</a>
-    </p>
+    <div class="hero-globe">
+      <canvas id="globe-accueil" role="img" aria-label="{{ _('Globe terrestre en rotation, la ville de l\'école mise en valeur') }}"
+              data-lat="{{ position[0] }}" data-lon="{{ position[1] }}" data-etiquette="{{ position[2] }}" data-surligner-pays="non"></canvas>
+    </div>
+    {% include "main/_reseaux.html" %}
   </section>
 
   <footer class="pied-accueil">
     <p>{{ _("Propulsé par") }} {{ nom_plateforme() }}</p>
   </footer>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/globe.js') }}?v={{ version_fichier_statique('js/globe.js') }}" defer></script>
 {% endblock %}

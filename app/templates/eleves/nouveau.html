@@ -35,7 +35,7 @@
         <select name="classe_id" required>
           <option value="">{{ _("Choisir une classe") }}</option>
           {% for c in classes %}
-            <option value="{{ c.id }}">{{ c.nom }} — {{ c.annee_scolaire }}</option>
+            <option value="{{ c.id }}">{{ c.nom }} - {{ c.annee_scolaire }}</option>
           {% endfor %}
         </select>
       </label>

@@ -1,4 +1,4 @@
-"""Tests sur le contrôle d'accès — le point le plus sensible de
+"""Tests sur le contrôle d'accès - le point le plus sensible de
 l'application : un rôle ne doit jamais voir ce qu'il n'a pas le droit
 de voir, ni pouvoir modifier ce qu'il ne doit pas."""
 

@@ -2,7 +2,7 @@
 {% block title %}{{ _("Statistiques") }}{% endblock %}
 {% block content %}
   {{ fil_ariane(("Statistiques", None)) }}
-  {{ banniere("statistiques", "Statistiques — " ~ annee) }}
+  {{ banniere("statistiques", "Statistiques - " ~ annee) }}
 
   {# Trois choix en une rangée : la vue (ensemble ou finances), la classe, l'année. #}
   <div class="stat-barre">
@@ -49,7 +49,7 @@
       <div><dt><i class="ton-filles"></i>{{ _("Filles") }}</dt><dd>{{ filles }}</dd></div>
       {% if vue == 'global' %}<div><dt>{{ _("Classes") }}</dt><dd>{{ classes|length }}</dd></div>{% endif %}
       <div><dt>{{ _("Élèves notés") }}</dt><dd>{{ s.nb_avec_notes }}</dd></div>
-      <div><dt>{{ _("Taux de réussite") }}</dt><dd>{{ (s.taux_reussite ~ ' %') if s.taux_reussite is not none else '—' }}</dd></div>
+      <div><dt>{{ _("Taux de réussite") }}</dt><dd>{{ (s.taux_reussite ~ ' %') if s.taux_reussite is not none else '-' }}</dd></div>
       {% if bareme and s.moyenne_generale is not none %}
         <div><dt>{{ _("Moyenne de la classe") }}</dt><dd>{{ s.moyenne_generale }}<small>/ {{ bareme }}</small></dd></div>
       {% endif %}
@@ -97,10 +97,10 @@
               {% for libelle, ligne, ton in (("Filles", f, "filles"), ("Garçons", g, "garcons"), ("Ensemble", t, "ensemble")) %}
                 <div class="stat-ligne">
                   <span class="stat-ligne-nom">{{ _(libelle) }}</span>
-                  <span class="stat-piste" role="img" aria-label="{{ _(libelle) }} : {{ ligne.taux_reussite if ligne.taux_reussite is not none else '—' }} %" title="{{ _(libelle) }} : {{ ligne.taux_reussite if ligne.taux_reussite is not none else '—' }} %">
+                  <span class="stat-piste" role="img" aria-label="{{ _(libelle) }} : {{ ligne.taux_reussite if ligne.taux_reussite is not none else '-' }} %" title="{{ _(libelle) }} : {{ ligne.taux_reussite if ligne.taux_reussite is not none else '-' }} %">
                     <span class="ton-{{ ton }}" style="width: {{ [ligne.taux_reussite or 0, 100]|min }}%"></span>
                   </span>
-                  <strong class="stat-ligne-valeur">{{ ligne.taux_reussite ~ ' %' if ligne.taux_reussite is not none else '—' }}</strong>
+                  <strong class="stat-ligne-valeur">{{ ligne.taux_reussite ~ ' %' if ligne.taux_reussite is not none else '-' }}</strong>
                 </div>
               {% endfor %}
             </div>
@@ -113,9 +113,9 @@
               <tbody>
                 <tr><td>{{ _("Effectif") }}</td><td class="nombre">{{ f.effectif }}</td><td class="nombre">{{ g.effectif }}</td><td class="nombre"><strong>{{ t.effectif }}</strong></td></tr>
                 <tr><td>{{ _("Taux de réussite") }}</td>
-                  {% for ligne in (f, g, t) %}<td class="nombre solde-ok">{{ ligne.taux_reussite ~ ' %' if ligne.taux_reussite is not none else '—' }}</td>{% endfor %}</tr>
+                  {% for ligne in (f, g, t) %}<td class="nombre solde-ok">{{ ligne.taux_reussite ~ ' %' if ligne.taux_reussite is not none else '-' }}</td>{% endfor %}</tr>
                 <tr><td>{{ _("Taux d'échec") }}</td>
-                  {% for ligne in (f, g, t) %}<td class="nombre solde-du">{{ ligne.taux_echec ~ ' %' if ligne.taux_echec is not none else '—' }}</td>{% endfor %}</tr>
+                  {% for ligne in (f, g, t) %}<td class="nombre solde-du">{{ ligne.taux_echec ~ ' %' if ligne.taux_echec is not none else '-' }}</td>{% endfor %}</tr>
               </tbody>
             </table>
           </div>
@@ -137,9 +137,9 @@
                 <a class="stat-ligne-nom lien-action" href="{{ url_for('statistiques.tableau', vue='classe_' ~ l.classe.id, annee=annee) }}">{{ l.classe.nom }}</a>
                 <span class="stat-piste stat-piste-nue" role="img" aria-label="{{ l.classe.nom }} : {{ l.effectif }} {{ _('élèves') }}, {{ l.filles }} {{ _('filles') }}, {{ l.garcons }} {{ _('garçons') }}">
                   <span class="stat-empile" style="width: {{ (l.effectif / effectif_max_classe * 100)|round(1) if effectif_max_classe else 0 }}%">
-                    {% if l.filles %}<span class="ton-filles" style="flex-grow: {{ l.filles }}" title="{{ l.classe.nom }} — {{ _('Filles') }} : {{ l.filles }}"></span>{% endif %}
-                    {% if l.garcons %}<span class="ton-garcons" style="flex-grow: {{ l.garcons }}" title="{{ l.classe.nom }} — {{ _('Garçons') }} : {{ l.garcons }}"></span>{% endif %}
-                    {% if autres %}<span class="ton-neutre" style="flex-grow: {{ autres }}" title="{{ l.classe.nom }} — {{ _('Non précisé') }} : {{ autres }}"></span>{% endif %}
+                    {% if l.filles %}<span class="ton-filles" style="flex-grow: {{ l.filles }}" title="{{ l.classe.nom }} - {{ _('Filles') }} : {{ l.filles }}"></span>{% endif %}
+                    {% if l.garcons %}<span class="ton-garcons" style="flex-grow: {{ l.garcons }}" title="{{ l.classe.nom }} - {{ _('Garçons') }} : {{ l.garcons }}"></span>{% endif %}
+                    {% if autres %}<span class="ton-neutre" style="flex-grow: {{ autres }}" title="{{ l.classe.nom }} - {{ _('Non précisé') }} : {{ autres }}"></span>{% endif %}
                   </span>
                 </span>
                 <strong class="stat-ligne-valeur">{{ l.effectif }}</strong>

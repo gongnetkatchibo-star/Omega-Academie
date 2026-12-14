@@ -1,5 +1,5 @@
 // Transforme tout <select class="recherche-nom"> en champ de recherche
-// par début de nom — tape "aw" pour ne voir que "Awa Mbaye", "Awad...".
+// par début de nom - tape "aw" pour ne voir que "Awa Mbaye", "Awad...".
 // Le <select> d'origine reste dans la page (juste caché) : c'est
 // toujours lui qui est envoyé au formulaire, aucune route à changer.
 document.addEventListener("DOMContentLoaded", function () {

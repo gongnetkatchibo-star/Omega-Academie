@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Créer un compte enseignant") }}{% endblock %}
+{% block content %}
+  {{ fil_ariane(("Enseignants", url_for('enseignants.liste')), ("Nouveau compte", None)) }}
+  <h1>{{ _("Créer un compte enseignant") }}</h1>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<ul class="flashes">{% for category, message in messages %}<li class="flash-{{ category }}">{{ _(message) }}</li>{% endfor %}</ul>{% endif %}
+  {% endwith %}
+
+  {% if mot_de_passe %}
+    <section class="panneau">
+      <h2>{{ _("Compte créé") }} : {{ cree.nom_complet }}</h2>
+      <p>{{ _("Identifiant (email)") }} : <strong dir="ltr">{{ cree.email }}</strong></p>
+      <p>{{ _("Mot de passe provisoire") }} : <strong dir="ltr" style="font-size:1.3em; letter-spacing:.05em">{{ mot_de_passe }}</strong></p>
+      <p class="lien-secondaire">{{ _("Note-le maintenant et transmets-le à l'enseignant : il ne sera plus affiché. À sa première connexion, l'enseignant devra choisir son propre mot de passe.") }}</p>
+      <div class="barre-actions">
+        <a class="bouton bouton-plein" href="{{ url_for('enseignants.detail', enseignant_id=cree.profil_enseignant.id) if cree.profil_enseignant else url_for('enseignants.liste') }}">{{ _("Ouvrir le profil") }}</a>
+        <a class="bouton" href="{{ url_for('enseignants.nouveau_compte') }}">{{ _("Créer un autre compte") }}</a>
+      </div>
+    </section>
+  {% else %}
+    <form method="post" class="formulaire-etroit" autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>{{ _("Nom complet") }}<input type="text" name="nom_complet" value="{{ saisie.nom_complet }}" maxlength="120" required></label>
+      <label>{{ _("Genre") }}
+        <select name="genre" required>
+          <option value="">-</option>
+          <option value="M" {% if saisie.genre == "M" %}selected{% endif %}>{{ _("Masculin") }}</option>
+          <option value="F" {% if saisie.genre == "F" %}selected{% endif %}>{{ _("Féminin") }}</option>
+        </select>
+      </label>
+      <label>{{ _("Email (sert d'identifiant)") }}<input type="email" name="email" value="{{ saisie.email }}" maxlength="120" required></label>
+      <label>{{ _("Téléphone (un seul numéro, facultatif)") }}<input type="tel" name="telephone" value="{{ saisie.telephone }}" maxlength="30" inputmode="tel"></label>
+      <label>{{ _("Spécialité / matière principale") }}<input type="text" name="specialite" value="{{ saisie.specialite }}" maxlength="120"></label>
+      <p class="lien-secondaire">{{ _("Un mot de passe provisoire est généré. L'enseignant devra le changer à sa première connexion.") }}</p>
+      <button type="submit">{{ _("Créer le compte") }}</button>
+    </form>
+  {% endif %}
+{% endblock %}

@@ -17,7 +17,7 @@ ROLES_ACCES = ["comptable", "fondateur", "administrateur_general", "directeur_pr
 
 def annees_disponibles():
     """Toutes les années scolaires connues (classes ou historique),
-    la plus récente en premier — pour peupler le sélecteur d'année."""
+    la plus récente en premier - pour peupler le sélecteur d'année."""
     depuis_classes = {c.annee_scolaire for c in Classe.query.all()}
     depuis_historique = {h.annee_scolaire for h in HistoriqueScolaire.query.all()}
     return sorted(depuis_classes | depuis_historique, reverse=True)
@@ -29,12 +29,12 @@ def _eleves_et_classes_visibles(annee=None):
 
     Pour l'année en cours : lecture directe (Eleve.classe_id), la plus
     simple et toujours à jour. Pour une année passée : lecture via
-    HistoriqueScolaire — un élève qui a depuis changé de classe ou quitté
+    HistoriqueScolaire - un élève qui a depuis changé de classe ou quitté
     l'école doit quand même apparaître dans les statistiques de l'année
     où il était réellement inscrit (document complémentaire, sept. 2026).
 
     Retourne aussi `classe_de`, un dict {eleve_id: Classe} qui donne LA
-    CLASSE DE L'ÉLÈVE POUR CETTE ANNÉE PRÉCISE — jamais sa classe
+    CLASSE DE L'ÉLÈVE POUR CETTE ANNÉE PRÉCISE - jamais sa classe
     actuelle si on consulte une année passée (sinon les frais et le
     regroupement par classe seraient faux)."""
     annee_courante = Eleve.annee_scolaire_courante()
@@ -174,8 +174,8 @@ def _lignes_export_finance(eleves, annee, filtre, classe_de=None):
     entetes = ["Matricule", "Nom complet", "Classe", "Parent(s)", "Téléphone"]
     lignes = [
         (e.matricule, e.nom_complet, (classe_de[e.id].nom if classe_de else e.classe.nom),
-         ", ".join(p.nom_complet for p in e.parents) or "—",
-         e.telephone_parent or "—")
+         ", ".join(p.nom_complet for p in e.parents) or "-",
+         e.telephone_parent or "-")
         for e in resultats
     ]
     return entetes, lignes

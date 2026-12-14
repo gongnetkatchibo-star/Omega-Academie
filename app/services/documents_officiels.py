@@ -1,4 +1,4 @@
-"""Documents officiels de l'établissement courant — un seul endroit pour
+"""Documents officiels de l'établissement courant - un seul endroit pour
 la date, la numérotation et l'en-tête, repris à l'identique sur chaque
 document. Nom, sigle, ville et logo viennent de l'école de la requête
 (mode multi-établissements)."""
@@ -33,7 +33,7 @@ MOIS_LETTRES = [
 
 def date_officielle(une_date=None):
     """Formate une date comme sur le document original : "1er juin 2026",
-    "5 septembre 2026" — jamais saisie à la main, toujours calculée."""
+    "5 septembre 2026" - jamais saisie à la main, toujours calculée."""
     une_date = une_date or aujourd_hui()
     jour = une_date.day
     jour_texte = "1er" if jour == 1 else str(jour)
@@ -41,7 +41,7 @@ def date_officielle(une_date=None):
 
 
 def lieu_et_date_officiels(une_date=None):
-    """Ex. "Pala, le 1er juin 2026" — exactement le format du document
+    """Ex. "Pala, le 1er juin 2026" - exactement le format du document
     original."""
     ville = identite_ecole()["ville"]
     date_texte = date_officielle(une_date)
@@ -50,7 +50,7 @@ def lieu_et_date_officiels(une_date=None):
 
 def numero_reference(type_document, annee=None):
     """Génère le prochain numéro pour ce type de document, sur cette
-    année — ex. "003/CSOA/CERT/2026". S'incrémente tout seul, jamais
+    année - ex. "003/CSOA/CERT/2026". S'incrémente tout seul, jamais
     saisi à la main, jamais de doublon possible même si deux personnes
     génèrent un document au même moment (verrouillage de ligne)."""
     from app.services.compteurs import prochain_numero
@@ -63,15 +63,49 @@ def numero_reference(type_document, annee=None):
     return f"{numero:03d}/{sigle}/{type_document}/{annee}"
 
 
-def signataire_par_defaut():
+TYPES_SIGNATAIRE = {
+    "certificat": "Certificat de scolarité",
+    "attestation": "Attestation de fréquentation",
+    "radiation": "Certificat de radiation",
+    "bulletin": "Bulletins de notes",
+    "carte": "Cartes d'élève",
+}
+
+
+def signataires_par_type(parametre=None):
+    """{type: {nom, qualite, genre}} : uniquement les types pour lesquels
+    l'école a choisi un signataire différent du signataire par défaut."""
+    import json
+
+    from app.models.parametre import ParametreEtablissement
+
+    parametre = parametre or ParametreEtablissement.get()
+    try:
+        donnees = json.loads(parametre.signataires_json or "{}")
+    except ValueError:
+        return {}
+    return {t: d for t, d in donnees.items() if t in TYPES_SIGNATAIRE and isinstance(d, dict)}
+
+
+def signataire_par_defaut(type_document=None):
+    """Signataire d'un type de document (certificat, attestation,
+    radiation, bulletin, carte) ; à défaut, celui de l'école."""
     from app.models.parametre import ParametreEtablissement
 
     parametre = ParametreEtablissement.get()
-    return {
+    base = {
         "nom": parametre.nom_directeur or "",
         "qualite": parametre.titre_directeur or "Directeur",
         "genre": parametre.genre_directeur or "M",
     }
+    propre = signataires_par_type(parametre).get(type_document or "")
+    if propre and (propre.get("nom") or propre.get("qualite")):
+        base = {
+            "nom": propre.get("nom") or "",
+            "qualite": propre.get("qualite") or base["qualite"],
+            "genre": propre.get("genre") if propre.get("genre") in ("M", "F") else base["genre"],
+        }
+    return base
 
 
 def signature_du_document(imprimer=None):
@@ -86,7 +120,7 @@ def signature_du_document(imprimer=None):
     return signature_ecole.bloc_data_uri(ecole_courante()) if imprimer else None
 
 
-def contexte_entete_officiel():
+def contexte_entete_officiel(type_document=None):
     """Variables communes à tout PDF portant l'en-tête officiel : logo,
     nom de l'établissement, lieu et date, signataire par défaut."""
     from app.utils import logo_officiel_data_uri
@@ -100,7 +134,7 @@ def contexte_entete_officiel():
         "ville_etablissement": identite["ville"],
         "pays_etablissement": identite["pays"],
         "lieu_et_date": lieu_et_date_officiels(),
-        "signataire": signataire_par_defaut(),
+        "signataire": signataire_par_defaut(type_document),
         "bilingue": bool(ParametreEtablissement.get().documents_bilingues),
         "signature_uri": signature_du_document(),
     }

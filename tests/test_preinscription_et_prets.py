@@ -81,7 +81,8 @@ def test_hors_campagne_le_formulaire_est_ferme_et_l_administration_l_ouvre(clien
     assert "Les pré-inscriptions sont fermées" in _texte(client.get("/pre-inscriptions/demande/1"))
     r = client.post("/pre-inscriptions/demande/1", data=FORMULAIRE)
     assert "Les pré-inscriptions sont fermées" in _texte(r) and PreInscription.query.count() == 0
-    assert "/pre-inscriptions/demande/1" not in _texte(client.get("/pre-inscriptions/demande"))  # pas proposée dans la liste
+    # Le visiteur venu par le lien de l'école retombe sur son école, fermée.
+    assert "Les pré-inscriptions sont fermées" in _texte(client.get("/pre-inscriptions/demande", follow_redirects=True))
 
     creer_utilisateur("Parent", "p@t.td", "parent")
     connecter(client, "p@t.td")

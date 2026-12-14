@@ -3,7 +3,7 @@
 Chaque école a son propre réglage, choisi avec elle : prix par élève ou
 forfait, montant en FCFA, rythme (mensuel, trimestriel, annuel). Une
 facture couvre une période ; elle est due au début de la période. Après
-15 jours de retard, la console signale l'école « à suspendre » — la
+15 jours de retard, la console signale l'école « à suspendre » - la
 suspension reste toujours une décision de l'administrateur."""
 
 import calendar
@@ -49,7 +49,7 @@ def etat(ecole):
     if not facturee:
         niveau, libelle = "neutre", "Non facturée"
     elif retard > JOURS_DE_GRACE:
-        niveau, libelle = "critique", f"Impayé depuis {retard} jours — à suspendre ?"
+        niveau, libelle = "critique", f"Impayé depuis {retard} jours - à suspendre ?"
     elif retard > 0:
         niveau, libelle = "attention", f"En retard de {retard} jour(s)"
     elif impayees:
@@ -70,7 +70,7 @@ def libelle_formule(ecole):
     from app.services.notifications import montant_fcfa
     base = (f"{montant_fcfa(ecole.tarif)} par élève" if ecole.mode_facturation == "par_eleve"
             else f"Forfait de {montant_fcfa(ecole.tarif)}")
-    return f"{ecole.nom_formule + ' — ' if ecole.nom_formule else ''}{base}, {periode}"
+    return f"{ecole.nom_formule + ' - ' if ecole.nom_formule else ''}{base}, {periode}"
 
 
 def proposition(ecole):
@@ -83,7 +83,7 @@ def proposition(ecole):
     return {
         "periode_debut": debut, "periode_fin": fin, "quantite": quantite, "prix_unitaire": prix,
         "montant": quantite * prix, "date_echeance": max(debut, aujourd_hui()),
-        "libelle": (f"Abonnement {ecole.nom_formule + ' ' if ecole.nom_formule else ''}— "
+        "libelle": (f"Abonnement {ecole.nom_formule + ' ' if ecole.nom_formule else ''}- "
                     f"{'élèves inscrits' if ecole.mode_facturation == 'par_eleve' else 'forfait'} "
                     f"du {debut:%d/%m/%Y} au {fin:%d/%m/%Y}")[:200],
     }
@@ -135,7 +135,7 @@ def notifier_facture(facture):
     if not destinataires:
         return False
     return notifier(
-        sorted(set(destinataires)), f"Facture {facture.numero} — {facture.ecole.nom}",
+        sorted(set(destinataires)), f"Facture {facture.numero} - {facture.ecole.nom}",
         (
             f"Bonjour,\n\nLa facture {facture.numero} de votre abonnement est disponible :\n"
             f"{facture.libelle}\nMontant : {montant_fcfa(facture.montant)}, à régler avant le "
@@ -229,7 +229,7 @@ def facture_pdf(facture, nom_plateforme, contact_plateforme=None):
         c.drawString(20 * mm, y, t(facture.note))
     c.setFont("Helvetica", 8)
     c.setFillColor(HexColor("#5B6775"))
-    c.drawCentredString(largeur / 2, 12 * mm, t(f"{nom_plateforme} — facture générée par la plateforme"))
+    c.drawCentredString(largeur / 2, 12 * mm, t(f"{nom_plateforme} - facture générée par la plateforme"))
     c.showPage()
     c.save()
     return tampon.getvalue()

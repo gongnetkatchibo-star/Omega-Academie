@@ -2,7 +2,7 @@
 {% block title %}{{ _("Modifier la séance") }}{% endblock %}
 {% block content %}
   {{ fil_ariane(("Cahier de textes", url_for('cahier_textes.classe', classe_id=seance.classe_id)), ("Modifier la séance", None)) }}
-  <h1>{{ _("Modifier la séance") }} — {{ seance.matiere }}, {{ seance.date.strftime("%d/%m/%Y") }}</h1>
+  <h1>{{ _("Modifier la séance") }} - {{ seance.matiere }}, {{ seance.date.strftime("%d/%m/%Y") }}</h1>
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}<ul class="flashes">{% for category, message in messages %}<li class="flash-{{ category }}">{{ _(message) }}</li>{% endfor %}</ul>{% endif %}
   {% endwith %}

@@ -1,9 +1,9 @@
-"""Rôles par défaut de chaque module — copie fidèle de ce qui était codé
+"""Rôles par défaut de chaque module - copie fidèle de ce qui était codé
 en dur dans chaque fichier de routes avant la matrice de permissions
 (sept. 2026). Sert de référence à l'écran de permissions pour savoir ce
 qui s'applique tant que le développeur n'a rien modifié explicitement.
 
-Ne pas modifier cette liste pour changer un accès — ça se fait depuis
+Ne pas modifier cette liste pour changer un accès - ça se fait depuis
 l'espace développeur (table Permission), pas dans le code. Ce fichier ne
 change que si un tout nouveau module apparaît."""
 
@@ -34,6 +34,10 @@ ROLES_PAR_DEFAUT = {
     # Aucun rôle par défaut : seul le développeur y accède (il est
     # toujours autorisé, quelle que soit la matrice). Le fondateur ou un
     # autre rôle doit se voir accorder l'accès explicitement.
+    # Réglages de l'établissement (signataires par document, préfixe et
+    # correction des matricules) : ouverts à l'administration de l'école
+    # (demande de la direction CSOA, déc. 2026).
+    "parametres_ecole": ["fondateur", "administrateur_general"],
     "gestion_roles": [],
     "journal_actions": [],
     "journal_emails": [],

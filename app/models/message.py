@@ -6,7 +6,7 @@ from app.services.temps import maintenant
 
 
 class Message(AppartientEcole, db.Model):
-    """Fil de discussion simple entre un parent et l'école — tous les
+    """Fil de discussion simple entre un parent et l'école - tous les
     messages liés à un même parent_id forment un seul fil, que ce soit
     le parent ou un membre du personnel qui écrit (sept. 2026)."""
     __tablename__ = "messages"

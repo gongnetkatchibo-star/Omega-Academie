@@ -3,7 +3,7 @@ from app.extensions import db
 
 
 class NumeroDocument(AppartientEcole, db.Model):
-    """Compteur séquentiel par type de document et par année — garantit
+    """Compteur séquentiel par type de document et par année - garantit
     que deux documents n'ont jamais le même numéro de référence, même en
     cas d'utilisation simultanée par deux personnes (sept. 2026)."""
     __tablename__ = "numeros_documents"

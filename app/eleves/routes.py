@@ -19,14 +19,11 @@ ROLES_GESTION = ["secretaire", "directeur_primaire", "directeur_college", "fonda
 ROLES_LECTURE = ROLES_GESTION + ["enseignant"]
 
 
-@eleves_bp.route("/")
-@login_required
-@roles_required(*ROLES_LECTURE)
-def liste():
-    from app.services.pagination import paginer
 
-    classe_id = request.args.get("classe_id", type=int)
-    terme = request.args.get("q", "").strip()
+
+def _eleves_filtres(classe_id, terme):
+    """(requête, classes proposées) : mêmes filtres pour la liste et pour
+    le « précédent / suivant » du dossier d'un élève."""
     requete = Eleve.query.filter_by(actif=True)
     if classe_id:
         requete = requete.filter_by(classe_id=classe_id)
@@ -46,6 +43,18 @@ def liste():
         mes_classes = classes_de_l_enseignant()
         requete = requete.filter(Eleve.classe_id.in_(mes_classes))
         classes = [c for c in classes if c.id in mes_classes]
+    return requete, classes
+
+
+@eleves_bp.route("/")
+@login_required
+@roles_required(*ROLES_LECTURE)
+def liste():
+    from app.services.pagination import paginer
+
+    classe_id = request.args.get("classe_id", type=int)
+    terme = request.args.get("q", "").strip()
+    requete, classes = _eleves_filtres(classe_id, terme)
 
     # Chiffres de la sélection affichée (mêmes filtres que la liste).
     par_sexe = dict(requete.with_entities(Eleve.sexe, db.func.count(Eleve.id)).group_by(Eleve.sexe).all())
@@ -119,9 +128,9 @@ def _lignes_export_eleves(classe_id=None, cycle=None):
     entetes = ["Matricule", "Nom complet", "Genre", "Classe", "Téléphone parent", "Statut dossier", "Parent(s) lié(s)"]
     lignes = [
         (
-            e.matricule, e.nom_complet, e.sexe or "—", e.classe.nom,
-            e.telephone_parent or "—", e.statut_dossier,
-            ", ".join(p.nom_complet for p in e.parents) if e.parents else "—",
+            e.matricule, e.nom_complet, e.sexe or "-", e.classe.nom,
+            e.telephone_parent or "-", e.statut_dossier,
+            ", ".join(p.nom_complet for p in e.parents) if e.parents else "-",
         )
         for e in eleves
     ]
@@ -161,6 +170,11 @@ def _appliquer_dossier(eleve):
 
     for champ, longueur in CHAMPS_DOSSIER.items():
         setattr(eleve, champ, request.form.get(champ, "").strip()[:longueur] or None)
+    from app.services.numeros import verifier_numero
+    autre_numero, erreur_numero = verifier_numero(request.form.get("telephone_urgence", ""))
+    if erreur_numero:
+        return erreur_numero
+    eleve.telephone_urgence = autre_numero or None
     contenu, resultat = photo_identite(request.files.get("photo"))
     if contenu:
         from app.services.stockage import place_disponible
@@ -384,8 +398,11 @@ def modifier(eleve_id):
             eleve.nom_complet = nom_complet[:120]
             eleve.sexe = sexe if sexe in ("M", "F") else None
             eleve.date_naissance = date_naissance
-            eleve.telephone_parent = normaliser_numero_ecole(request.form.get("telephone_parent", "")) or None
-            erreur = _appliquer_dossier(eleve)
+            from app.services.numeros import verifier_numero
+            telephone, erreur = verifier_numero(request.form.get("telephone_parent", ""))
+            if not erreur:
+                eleve.telephone_parent = telephone or None
+                erreur = _appliquer_dossier(eleve)
         if erreur:
             db.session.rollback()
             flash(erreur, "error")
@@ -425,7 +442,7 @@ def modifier(eleve_id):
 @roles_required(*ROLES_GESTION, module="eleves")
 def nouveau():
     # On n'inscrit un nouvel élève que dans une classe de l'année en
-    # cours — les classes des années passées restent consultables mais
+    # cours - les classes des années passées restent consultables mais
     # ne doivent jamais recevoir de nouvelle inscription.
     classes = filtrer_par_cycle(
         Classe.query.filter_by(annee_scolaire=Eleve.annee_scolaire_courante()).order_by(Classe.niveau).all(),
@@ -459,8 +476,11 @@ def nouveau():
         if classe is None:
             flash("Classe introuvable.", "error")
             return render_template("eleves/nouveau.html", classes=classes)
-        from app.services.numeros import normaliser_numero_ecole
-        telephone_parent = normaliser_numero_ecole(telephone_parent)
+        from app.services.numeros import verifier_numero
+        telephone_parent, erreur_numero = verifier_numero(telephone_parent)
+        if erreur_numero:
+            flash(erreur_numero, "error")
+            return render_template("eleves/nouveau.html", classes=classes)
         eleve = Eleve(
             matricule=Eleve.generer_matricule(classe),
             nom_complet=nom_complet,
@@ -495,10 +515,42 @@ def nouveau():
     return render_template("eleves/nouveau.html", classes=classes)
 
 
+def _voisins_dans_la_liste(eleve):
+    """({filtres de la liste d'où l'on vient}, {précédent, suivant}) :
+    la liste (classe, recherche, page) est reprise de l'adresse pour y
+    revenir telle quelle, et « précédent / suivant » suivent le même
+    ordre. Vide pour les comptes qui n'ont pas accès à la liste."""
+    filtre = {}
+    if request.args.get("classe_id", type=int):
+        filtre["classe_id"] = request.args.get("classe_id", type=int)
+    if request.args.get("q", "").strip():
+        filtre["q"] = request.args.get("q", "").strip()
+    if request.args.get("page", type=int):
+        filtre["page"] = request.args.get("page", type=int)
+    if not _peut_voir_la_liste():
+        return filtre, {}
+    requete, _ = _eleves_filtres(filtre.get("classe_id"), filtre.get("q", ""))
+    ids = [i for (i,) in requete.order_by(Eleve.nom_complet).with_entities(Eleve.id).all()]
+    if eleve.id not in ids:
+        return filtre, {}
+    place = ids.index(eleve.id)
+    return filtre, {
+        "precedent": ids[place - 1] if place > 0 else None,
+        "suivant": ids[place + 1] if place + 1 < len(ids) else None,
+        "rang": place + 1, "total": len(ids),
+    }
+
+
+def _peut_voir_la_liste():
+    from app.services.permissions import role_a_acces
+    return current_user.role == "developpeur" or role_a_acces(current_user.role, "eleves", ROLES_GESTION + ["enseignant"])
+
+
 @eleves_bp.route("/<int:eleve_id>")
 @login_required
 def detail(eleve_id):
     eleve = db.get_or_404(Eleve, eleve_id)
+    filtre_liste, voisins = _voisins_dans_la_liste(eleve)
     # Accès basé sur la relation, pas sur le rôle : n'importe quel compte
     # (personnel compris) peut être parent d'un élève. Le personnel de
     # gestion voit toujours tout ; les autres doivent être un parent lié.
@@ -507,7 +559,7 @@ def detail(eleve_id):
     classe_superieure = Classe.query.filter_by(niveau=eleve.classe.niveau + 1, annee_scolaire=eleve.classe.annee_scolaire).first()
     parents_disponibles = (
         # Tout le personnel peut être parent (décision de la direction,
-        # sept. 2026) — on ne filtre plus sur role="parent". Seul un
+        # sept. 2026) - on ne filtre plus sur role="parent". Seul un
         # compte élève ne peut pas être le parent de lui-même.
         User.query.filter(User.statut == "actif", User.role != "eleve").order_by(User.nom_complet).all()
         if (current_user.role in ROLES_GESTION or current_user.role == "developpeur") else []
@@ -528,7 +580,7 @@ def detail(eleve_id):
         parents_disponibles=parents_disponibles, statuts_dossier=STATUTS_DOSSIER,
         max_parents=MAX_PARENTS_PAR_ELEVE, moyenne=moyenne,
         reussite=a_reussi(eleve, annee), seuil=seuil_reussite_pour_classe(eleve.classe),
-        contacts_whatsapp=contacts_whatsapp(eleve),
+        contacts_whatsapp=contacts_whatsapp(eleve), filtre_liste=filtre_liste, voisins=voisins,
     )
 
 
@@ -571,7 +623,7 @@ def radier(eleve_id):
     eleve.motif_depart = motif
     eleve.details_depart = request.form.get("details_depart", "").strip()[:250] or None
     eleve.ecole_destination = request.form.get("ecole_destination", "").strip()[:150] or None
-    journaliser("radiation_eleve", details=f"{eleve.nom_complet} — {LIBELLES_MOTIF_DEPART[motif]}",
+    journaliser("radiation_eleve", details=f"{eleve.nom_complet} - {LIBELLES_MOTIF_DEPART[motif]}",
                 cible_type="Eleve", cible_id=eleve.id)
     db.session.commit()
     flash("Départ enregistré. Le dossier reste dans « Anciens élèves ».", "info")
@@ -658,7 +710,7 @@ def reintegrer(eleve_id):
     eleve.classe_id = classe.id
     eleve.actif = True
     eleve.date_depart = eleve.motif_depart = eleve.details_depart = eleve.ecole_destination = None
-    journaliser("reintegration_eleve", details=f"{eleve.nom_complet} — {classe.nom}", cible_type="Eleve", cible_id=eleve.id)
+    journaliser("reintegration_eleve", details=f"{eleve.nom_complet} - {classe.nom}", cible_type="Eleve", cible_id=eleve.id)
     db.session.commit()
     flash("Élève réintégré.", "info")
     return redirect(url_for("eleves.detail", eleve_id=eleve.id))
@@ -686,7 +738,7 @@ def ajouter_parent(eleve_id):
     else:
         eleve.parents.append(parent)
         # Le dossier se complète automatiquement avec les informations du
-        # parent (téléphone) — pas de ressaisie (décision de la
+        # parent (téléphone) - pas de ressaisie (décision de la
         # direction, sept. 2026).
         if not eleve.telephone_parent and parent.telephone:
             eleve.telephone_parent = parent.telephone
@@ -868,7 +920,7 @@ def passage(eleve_id):
             dernier_historique.resultat = "echec"
         db.session.commit()
         flash(
-            f"{eleve.nom_complet} n'atteint pas la moyenne requise ({moyenne} — "
+            f"{eleve.nom_complet} n'atteint pas la moyenne requise ({moyenne} - "
             f"seuil {seuil_reussite_pour_classe(classe_actuelle)}) : utilise « Passage de classe » "
             f"pour l'inscrire comme redoublant dans l'année suivante.",
             "error",
@@ -886,5 +938,5 @@ def passage(eleve_id):
         resultat="en_cours",
     ))
     db.session.commit()
-    flash(f"Admission automatique validée (moyenne {moyenne}) — {eleve.nom_complet} passe en {classe_suivante.nom}.", "info")
+    flash(f"Admission automatique validée (moyenne {moyenne}) - {eleve.nom_complet} passe en {classe_suivante.nom}.", "info")
     return redirect(url_for("eleves.detail", eleve_id=eleve.id))

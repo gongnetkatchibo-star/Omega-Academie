@@ -4,11 +4,11 @@ les modèles mais pas encore dans la base de données réelle.
 Nécessaire car le plan gratuit Render n'offre pas de Shell pour lancer
 `flask db migrate` manuellement (sept. 2026) : `db.create_all()` seul ne
 crée que les tables manquantes, il ne modifie jamais une table qui
-existe déjà — donc une nouvelle colonne ajoutée à un modèle existant
+existe déjà - donc une nouvelle colonne ajoutée à un modèle existant
 n'apparaîtrait jamais en production sans ce mécanisme.
 
 Ne remplace pas un vrai système de migrations (Alembic) pour des
-changements complexes (renommage, changement de type...) — mais couvre
+changements complexes (renommage, changement de type...) - mais couvre
 le cas le plus fréquent ici : ajouter une colonne simple avec une valeur
 par défaut."""
 
@@ -23,7 +23,7 @@ def _valeur_sql_par_defaut(colonne):
         return None
     valeur = colonne.default.arg
     if callable(valeur):
-        return None  # ex. maintenant — pas de DEFAULT SQL simple et portable
+        return None  # ex. maintenant - pas de DEFAULT SQL simple et portable
     if isinstance(valeur, bool):
         return "TRUE" if valeur else "FALSE"
     if isinstance(valeur, (int, float)):
@@ -53,7 +53,7 @@ def ajouter_colonnes_manquantes(app, db):
                 type_sql = colonne.type.compile(dialect=db.engine.dialect)
             except Exception:
                 app.logger.warning(
-                    "Type SQL non déterminable pour %s.%s — colonne ignorée, à ajouter manuellement.",
+                    "Type SQL non déterminable pour %s.%s - colonne ignorée, à ajouter manuellement.",
                     table.name, colonne.name,
                 )
                 continue
@@ -63,7 +63,7 @@ def ajouter_colonnes_manquantes(app, db):
             if defaut_sql is not None:
                 requete += f" DEFAULT {defaut_sql}"
             # NOT NULL seulement si on a un DEFAULT pour satisfaire les
-            # lignes déjà existantes — sinon on laisse la colonne
+            # lignes déjà existantes - sinon on laisse la colonne
             # nullable plutôt que de faire échouer toute l'opération.
             if not colonne.nullable and defaut_sql is not None:
                 requete += " NOT NULL"
@@ -74,7 +74,7 @@ def ajouter_colonnes_manquantes(app, db):
                 app.logger.info("Colonne ajoutée automatiquement : %s.%s", table.name, colonne.name)
             except Exception:
                 app.logger.exception(
-                    "Échec de l'ajout automatique de %s.%s — à faire manuellement si besoin.",
+                    "Échec de l'ajout automatique de %s.%s - à faire manuellement si besoin.",
                     table.name, colonne.name,
                 )
 

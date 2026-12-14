@@ -1,5 +1,8 @@
-/* Globe de la page d'accueil : la Terre en points lumineux, qui tourne
-   lentement, avec le Tchad mis en valeur. Dessiné dans la page, sans
+/* Globe des pages d'accueil (déc. 2026) : sphère sombre et nette, fines
+   lignes de latitude et de longitude, continents en points (face arrière
+   atténuée), lente rotation. Un repère doré et son étiquette marquent un
+   lieu : le Tchad sur l'accueil de la plateforme, la ville de l'école sur
+   l'accueil d'une école (attributs data-lat, data-lon, data-etiquette). Dessiné dans la page, sans
    image ni service extérieur (léger sur une connexion lente). Immobile
    pour les visiteurs qui ont demandé moins d'animations. */
 (function () {
@@ -73,7 +76,13 @@
      30,-69, 60,-67.5, 90,-66.5, 120,-67, 150,-68.5, 170,-72, 180,-74, 180,-90]
   ];
   var TCHAD = [14,13, 15.5,10, 16,7.8, 19,9, 22.5,11, 22,13, 24,15.7, 24,19.5, 16,23.5, 15,23, 15.5,20, 15.6,16, 13.5,14.5];
-  var CENTRE_TCHAD = [18.7, 15.4];
+  function nombreAttr(nom, defaut) {
+    var v = parseFloat(toile.getAttribute(nom));
+    return isFinite(v) ? v : defaut;
+  }
+  /* [longitude, latitude] du repère ; le Tchad par défaut. */
+  var REPERE = [nombreAttr("data-lon", 18.7), nombreAttr("data-lat", 15.4)];
+  var SURLIGNER_TCHAD = toile.getAttribute("data-surligner-pays") !== "non";
 
   function dans(contour, lon, lat) {
     var interieur = false;
@@ -98,13 +107,13 @@
       var terre = surTerre(lon, lat);
       points.push({
         cl: Math.cos(lat * RAD), sl: Math.sin(lat * RAD), lon: lon * RAD,
-        terre: terre, tchad: terre && dans(TCHAD, lon, lat)
+        terre: terre, tchad: SURLIGNER_TCHAD && terre && dans(TCHAD, lon, lat)
       });
     }
   }
 
-  var INCLINAISON = 14 * RAD, CI = Math.cos(INCLINAISON), SI = Math.sin(INCLINAISON);
-  var TOUR = 70000;                       /* durée d'un tour, en millisecondes */
+  var INCLINAISON = 16 * RAD, CI = Math.cos(INCLINAISON), SI = Math.sin(INCLINAISON);
+  var TOUR = 80000;                       /* durée d'un tour, en millisecondes */
   var immobile = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var cote = 0, echelle = 1, visible = true, image = null, depart = null;
 
@@ -123,64 +132,202 @@
     };
   }
 
+  function pointGeo(lon, lat) {
+    return { cl: Math.cos(lat * RAD), sl: Math.sin(lat * RAD), lon: lon * RAD };
+  }
+
+  /* Ligne de latitude ou de longitude, tracée sur la face visible seulement. */
+  function tracer(liste, centre, c, r) {
+    var ouvert = false;
+    ctx.beginPath();
+    for (var i = 0; i < liste.length; i++) {
+      var q = projeter(liste[i], centre);
+      if (q.z < 0) { ouvert = false; continue; }
+      var x = c + q.x * r, y = c - q.y * r;
+      if (ouvert) ctx.lineTo(x, y); else { ctx.moveTo(x, y); ouvert = true; }
+    }
+    ctx.stroke();
+  }
+
+  var PARALLELES = [], MERIDIENS = [];
+  [-60, -30, 0, 30, 60].forEach(function (la) {
+    var l = [];
+    for (var lo = -180; lo <= 180; lo += 4) l.push(pointGeo(lo, la));
+    PARALLELES.push(l);
+  });
+  for (var lo = -180; lo < 180; lo += 30) {
+    var m = [];
+    for (var la = -88; la <= 88; la += 4) m.push(pointGeo(lo, la));
+    MERIDIENS.push(m);
+  }
+
+  /* Arcs lumineux du repère vers quelques grandes villes (liaisons). */
+  var DESTINATIONS = [[2.35, 48.86], [3.38, 6.52], [36.82, -1.29], [31.24, 30.04], [-17.45, 14.69], [28.05, -26.2], [55.27, 25.2]];
+  function vecteur(lon, lat) {
+    return [Math.cos(lat * RAD) * Math.cos(lon * RAD), Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD)];
+  }
+  function arc(a, b) {
+    var va = vecteur(a[0], a[1]), vb = vecteur(b[0], b[1]);
+    var omega = Math.acos(Math.max(-1, Math.min(1, va[0] * vb[0] + va[1] * vb[1] + va[2] * vb[2])));
+    var liste = [], N = 48;
+    for (var i = 0; i <= N; i++) {
+      var t = i / N, k1 = Math.sin((1 - t) * omega) / Math.sin(omega), k2 = Math.sin(t * omega) / Math.sin(omega);
+      var x = k1 * va[0] + k2 * vb[0], y = k1 * va[1] + k2 * vb[1], z = k1 * va[2] + k2 * vb[2];
+      var hauteur = 1 + 0.32 * Math.sin(Math.PI * t) * Math.min(1, 0.4 + omega);
+      liste.push({ cl: Math.sqrt(x * x + y * y) * hauteur, sl: z * hauteur, lon: Math.atan2(y, x) });
+    }
+    return liste;
+  }
+  var ARCS = DESTINATIONS.map(function (d) { return arc(REPERE, d); });
+
+  function dessinerArcs(centre, c, r, instant) {
+    for (var a = 0; a < ARCS.length; a++) {
+      var liste = ARCS[a], decalage = a / ARCS.length;
+      var avance = immobile ? 0.6 : ((instant / 4200) + decalage) % 1;
+      var prec = null;
+      for (var i = 0; i < liste.length; i++) {
+        var q = projeter(liste[i], centre), point = { x: c + q.x * r, y: c - q.y * r, vu: q.z > -0.05 };
+        if (prec && prec.vu && point.vu) {
+          var t = i / (liste.length - 1), lueur = Math.max(0, 1 - Math.abs(t - avance) * 6);
+          ctx.strokeStyle = "rgba(250,199,117," + (0.55 + 0.45 * lueur) + ")";
+          ctx.lineWidth = (1.4 + 2.2 * lueur) * echelle;
+          ctx.beginPath(); ctx.moveTo(prec.x, prec.y); ctx.lineTo(point.x, point.y); ctx.stroke();
+        }
+        prec = point;
+      }
+      var fin = projeter(liste[liste.length - 1], centre);
+      if (fin.z > 0) {
+        ctx.fillStyle = "rgba(255,236,200," + (0.5 + 0.5 * fin.z) + ")";
+        ctx.beginPath(); ctx.arc(c + fin.x * r, c - fin.y * r, 1.8 * echelle, 0, 2 * Math.PI); ctx.fill();
+      }
+    }
+  }
+
+  /* Anneau incliné en orbite avec un satellite lumineux : la moitié
+     arrière est tracée avant la sphère, la moitié avant après. */
+  function orbite(c, r, instant, devant) {
+    var angle = immobile ? 0.8 : instant / 9000, a = r * 1.16, b = r * 0.3;
+    ctx.save();
+    ctx.translate(c, c); ctx.rotate(-0.35);
+    ctx.strokeStyle = "rgba(220,250,245," + (devant ? 0.45 : 0.18) + ")";
+    ctx.lineWidth = 1.2 * echelle;
+    ctx.beginPath(); ctx.ellipse(0, 0, a, b, 0, devant ? 0 : Math.PI, devant ? Math.PI : 2 * Math.PI); ctx.stroke();
+    var sy = Math.sin(angle) * b;
+    if ((sy >= 0) === devant) {
+      ctx.fillStyle = "#ffffff";
+      ctx.shadowColor = "rgba(255,255,255,0.95)"; ctx.shadowBlur = 10 * echelle;
+      ctx.beginPath(); ctx.arc(Math.cos(angle) * a, sy, 2.6 * echelle, 0, 2 * Math.PI); ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+    ctx.restore();
+  }
+
+  function pastille(x, y, texte, taillePolice) {
+    ctx.font = "600 " + taillePolice + "px system-ui, -apple-system, 'Segoe UI', sans-serif";
+    var l = ctx.measureText(texte).width + taillePolice * 1.3, h = taillePolice * 1.9, rr = h / 2;
+    var gx = Math.min(Math.max(x - l / 2, 2), toile.width - l - 2);
+    ctx.fillStyle = "rgba(255,255,255,0.96)";
+    ctx.beginPath();
+    ctx.moveTo(gx + rr, y - h / 2);
+    ctx.arcTo(gx + l, y - h / 2, gx + l, y + h / 2, rr);
+    ctx.arcTo(gx + l, y + h / 2, gx, y + h / 2, rr);
+    ctx.arcTo(gx, y + h / 2, gx, y - h / 2, rr);
+    ctx.arcTo(gx, y - h / 2, gx + l, y - h / 2, rr);
+    ctx.fill();
+    ctx.fillStyle = "#123c43";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(texte, gx + l / 2, y + taillePolice * 0.05);
+  }
+
   function dessiner(instant) {
     image = null;
     if (!cote) ajuster();
     if (depart === null) depart = instant;
-    /* Au départ, le Tchad est face au visiteur ; la Terre tourne vers l'est. */
-    var centre = CENTRE_TCHAD[0] * RAD - (immobile ? 0 : (instant - depart) / TOUR * 2 * Math.PI);
-    var c = toile.width / 2, r = toile.width * 0.44;
+    /* Au départ, le repère est face au visiteur ; la Terre tourne vers l'est. */
+    var centre = REPERE[0] * RAD - (immobile ? 0 : (instant - depart) / TOUR * 2 * Math.PI);
+    var c = toile.width / 2, r = toile.width * 0.42;
 
     ctx.clearRect(0, 0, toile.width, toile.height);
-    var halo = ctx.createRadialGradient(c, c, r * 0.2, c, c, r * 1.13);
-    halo.addColorStop(0, "rgba(255,255,255,0.20)");
-    halo.addColorStop(0.86, "rgba(255,255,255,0.07)");
-    halo.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = halo;
-    ctx.beginPath(); ctx.arc(c, c, r * 1.13, 0, 2 * Math.PI); ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,0.35)";
+
+    orbite(c, r, instant, false);
+
+    /* Atmosphère discrète, puis sphère sombre éclairée en haut à gauche. */
+    var atmo = ctx.createRadialGradient(c, c, r * 0.96, c, c, r * 1.12);
+    atmo.addColorStop(0, "rgba(160,235,225,0.22)");
+    atmo.addColorStop(1, "rgba(160,235,225,0)");
+    ctx.fillStyle = atmo;
+    ctx.beginPath(); ctx.arc(c, c, r * 1.12, 0, 2 * Math.PI); ctx.fill();
+    var sphere = ctx.createRadialGradient(c - r * 0.35, c - r * 0.4, r * 0.1, c, c, r);
+    sphere.addColorStop(0, "rgba(16,88,96,0.95)");
+    sphere.addColorStop(1, "rgba(4,32,40,0.97)");
+    ctx.fillStyle = sphere;
+    ctx.beginPath(); ctx.arc(c, c, r, 0, 2 * Math.PI); ctx.fill();
+
+    /* Graticule. */
+    ctx.strokeStyle = "rgba(170,230,220,0.16)";
+    ctx.lineWidth = 0.8 * echelle;
+    for (var g = 0; g < PARALLELES.length; g++) tracer(PARALLELES[g], centre, c, r);
+    for (g = 0; g < MERIDIENS.length; g++) tracer(MERIDIENS[g], centre, c, r);
+
+    /* Continents : face arrière à peine visible, face avant nette. */
+    var taille = toile.width / 190;
+    for (var i = 0; i < points.length; i++) {
+      var p = points[i];
+      if (!p.terre) continue;
+      var q = projeter(p, centre), x = c + q.x * r, y = c - q.y * r;
+      if (q.z <= 0) {
+        ctx.fillStyle = "rgba(170,230,220,0.07)";
+        ctx.fillRect(x - echelle / 2, y - echelle / 2, echelle, echelle);
+        continue;
+      }
+      ctx.fillStyle = p.tchad ? "rgba(250,199,117," + (0.6 + 0.4 * q.z) + ")"
+                              : "rgba(226,248,244," + (0.25 + 0.7 * q.z) + ")";
+      ctx.beginPath(); ctx.arc(x, y, taille * (0.6 + 0.5 * q.z), 0, 2 * Math.PI); ctx.fill();
+    }
+
+    /* Éclairage de bord et reflet doux. */
+    var bord = ctx.createRadialGradient(c, c, r * 0.78, c, c, r);
+    bord.addColorStop(0, "rgba(120,230,215,0)");
+    bord.addColorStop(1, "rgba(120,230,215,0.28)");
+    ctx.fillStyle = bord;
+    ctx.beginPath(); ctx.arc(c, c, r, 0, 2 * Math.PI); ctx.fill();
+    var reflet = ctx.createRadialGradient(c - r * 0.45, c - r * 0.5, 0, c - r * 0.45, c - r * 0.5, r * 0.7);
+    reflet.addColorStop(0, "rgba(255,255,255,0.14)");
+    reflet.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = reflet;
+    ctx.beginPath(); ctx.arc(c, c, r, 0, 2 * Math.PI); ctx.fill();
+    ctx.strokeStyle = "rgba(200,245,238,0.55)";
     ctx.lineWidth = echelle;
     ctx.beginPath(); ctx.arc(c, c, r, 0, 2 * Math.PI); ctx.stroke();
 
-    var taille = toile.width / 150;
-    for (var i = 0; i < points.length; i++) {
-      var p = points[i], q = projeter(p, centre);
-      if (q.z <= 0.02) continue;
-      var x = c + q.x * r, y = c - q.y * r;
-      if (p.tchad) {
-        ctx.fillStyle = "rgba(255,214,102," + (0.55 + 0.45 * q.z) + ")";
-        ctx.beginPath(); ctx.arc(x, y, taille * 1.15, 0, 2 * Math.PI); ctx.fill();
-      } else if (p.terre) {
-        ctx.fillStyle = "rgba(255,255,255," + (0.30 + 0.65 * q.z) + ")";
-        ctx.beginPath(); ctx.arc(x, y, taille * (0.55 + 0.45 * q.z), 0, 2 * Math.PI); ctx.fill();
-      } else {
-        ctx.fillStyle = "rgba(255,255,255," + (0.10 * q.z) + ")";
-        ctx.fillRect(x, y, echelle, echelle);
-      }
-    }
+    dessinerArcs(centre, c, r, instant);
 
-    /* Repère du Tchad : point et onde qui s'élargit. */
-    var t = projeter({ cl: Math.cos(CENTRE_TCHAD[1] * RAD), sl: Math.sin(CENTRE_TCHAD[1] * RAD), lon: CENTRE_TCHAD[0] * RAD }, centre);
+    orbite(c, r, instant, true);
+
+    /* Repère : point doré, onde douce, étiquette en pastille. */
+    var t = projeter(pointGeo(REPERE[0], REPERE[1]), centre);
     if (t.z > 0.1) {
-      var tx = c + t.x * r, ty = c - t.y * r, phase = immobile ? 0.5 : (instant % 2200) / 2200;
-      ctx.strokeStyle = "rgba(255,214,102," + (1 - phase) * t.z + ")";
-      ctx.lineWidth = 1.6 * echelle;
-      ctx.beginPath(); ctx.arc(tx, ty, taille * (2.5 + 9 * phase), 0, 2 * Math.PI); ctx.stroke();
-      ctx.fillStyle = "#FFD666";
-      ctx.beginPath(); ctx.arc(tx, ty, taille * 2.1, 0, 2 * Math.PI); ctx.fill();
+      var tx = c + t.x * r, ty = c - t.y * r, phase = immobile ? 0.4 : (instant % 2600) / 2600;
+      ctx.strokeStyle = "rgba(250,199,117," + (0.8 * (1 - phase) * t.z) + ")";
+      ctx.lineWidth = 1.4 * echelle;
+      ctx.beginPath(); ctx.arc(tx, ty, taille * (3 + 8 * phase), 0, 2 * Math.PI); ctx.stroke();
+      ctx.fillStyle = "#FAC775";
+      ctx.shadowColor = "rgba(250,199,117,0.95)"; ctx.shadowBlur = 14 * echelle;
+      ctx.beginPath(); ctx.arc(tx, ty, taille * 2.2, 0, 2 * Math.PI); ctx.fill();
+      ctx.shadowBlur = 0;
       ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = echelle;
+      ctx.lineWidth = 1.2 * echelle;
       ctx.stroke();
       var nom = toile.getAttribute("data-etiquette");
       if (nom && t.z > 0.45) {
-        ctx.font = "600 " + Math.round(toile.width / 24) + "px system-ui, sans-serif";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = "rgba(255,255,255," + Math.min(1, (t.z - 0.45) * 4) + ")";
-        ctx.textAlign = "center";
-        ctx.shadowColor = "rgba(0,60,56,0.55)";
-        ctx.shadowBlur = 4 * echelle;
-        ctx.fillText(nom, tx, ty - taille * 15);
-        ctx.shadowBlur = 0;
+        ctx.globalAlpha = Math.min(1, (t.z - 0.45) * 4);
+        var police = Math.round(toile.width / 30), hauteur = taille * 14;
+        ctx.strokeStyle = "rgba(255,255,255,0.8)";
+        ctx.lineWidth = echelle;
+        ctx.beginPath(); ctx.moveTo(tx, ty - taille * 2.4); ctx.lineTo(tx, ty - hauteur + police); ctx.stroke();
+        pastille(tx, ty - hauteur, nom, police);
+        ctx.globalAlpha = 1;
       }
     }
     if (!immobile && visible) image = window.requestAnimationFrame(dessiner);

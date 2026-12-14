@@ -13,7 +13,7 @@ from app.services.cycles import cycle_du_role, classe_dans_le_cycle, filtrer_par
 from app.services.admission import bareme, decision_pour_note, inscrire_candidat_admis
 from app.services.temps import maintenant
 
-# Même périmètre que la gestion des élèves — le module remplace le suivi
+# Même périmètre que la gestion des élèves - le module remplace le suivi
 # papier/Excel des tests d'admission (document complémentaire, sept. 2026).
 ROLES_GESTION = ["secretaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general"]
 
@@ -106,7 +106,7 @@ def _resultat_a_la_famille(test, eleve, note, note_max):
         texte = (f"{test.nom_candidat} a obtenu {note:g}/{note_max:g} au test de niveau, ce qui ne permet pas "
                  f"l'admission en {test.classe_demandee.nom}. Le secrétariat reste à votre disposition.")
     try:
-        _ecrire_a_la_famille(demande, f"Pré-inscription {demande.reference} — résultat du test", texte)
+        _ecrire_a_la_famille(demande, f"Pré-inscription {demande.reference} - résultat du test", texte)
     except Exception:  # un email en échec ne bloque pas la décision
         pass
 
@@ -139,7 +139,7 @@ def decision(test_id):
     if test.decision == "refuse":
         _resultat_a_la_famille(test, None, note, note_max)
         db.session.commit()
-        flash(f"{test.nom_candidat} : {note:g}/{note_max:g} — non admis (seuil {seuil:g}).", "info")
+        flash(f"{test.nom_candidat} : {note:g}/{note_max:g} - non admis (seuil {seuil:g}).", "info")
         return redirect(url_for("tests_niveau.liste"))
 
     eleve = inscrire_candidat_admis(test)
@@ -147,13 +147,13 @@ def decision(test_id):
     db.session.commit()
     if eleve:
         flash(
-            f"{test.nom_candidat} : {note:g}/{note_max:g} — admis et inscrit en {test.classe_demandee.nom}. "
+            f"{test.nom_candidat} : {note:g}/{note_max:g} - admis et inscrit en {test.classe_demandee.nom}. "
             f"Matricule : {eleve.matricule}.",
             "info",
         )
     else:
         flash(
-            f"{test.nom_candidat} : {note:g}/{note_max:g} — admis. La classe demandée n'est pas de l'année "
+            f"{test.nom_candidat} : {note:g}/{note_max:g} - admis. La classe demandée n'est pas de l'année "
             f"en cours : inscription à faire dans le module Élèves.",
             "warning",
         )

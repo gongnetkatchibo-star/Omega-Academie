@@ -1,6 +1,6 @@
 """Parcours d'ensemble de la vie pédagogique (audit déc. 2026) : profil
 enseignant et affectation, emploi du temps, cahier de textes, suivi des
-cours, calendrier, alertes — des modules jusque-là peu couverts."""
+cours, calendrier, alertes - des modules jusque-là peu couverts."""
 
 from datetime import timedelta
 

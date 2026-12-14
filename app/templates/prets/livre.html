@@ -28,7 +28,7 @@
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <label>{{ _("Emprunteur") }}
           <select name="emprunteur" class="recherche-nom" required>
-            <option value="">{{ _("— Choisir —") }}</option>
+            <option value="">{{ _("- Choisir -") }}</option>
             <optgroup label="{{ _('Élèves') }}">
               {% for e in eleves %}<option value="e{{ e.id }}">{{ e.nom_complet }} ({{ e.classe.nom }})</option>{% endfor %}
             </optgroup>
@@ -55,7 +55,7 @@
             <td>{{ p.nom_emprunteur }}</td>
             <td>{{ p.date_pret.strftime("%d/%m/%Y")|ltr }}</td>
             <td class="{% if p.en_retard %}solde-du{% endif %}">{{ p.date_retour_prevue.strftime("%d/%m/%Y")|ltr }}</td>
-            <td>{{ p.date_retour.strftime("%d/%m/%Y")|ltr if p.date_retour else "—" }}</td>
+            <td>{{ p.date_retour.strftime("%d/%m/%Y")|ltr if p.date_retour else "-" }}</td>
             <td>
               {% if not p.date_retour %}
                 <form method="post" action="{{ url_for('prets.retour', pret_id=p.id) }}">

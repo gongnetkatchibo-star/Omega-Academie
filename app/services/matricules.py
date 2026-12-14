@@ -2,9 +2,10 @@
 
 Après un changement de préfixe en cours d'année, une classe se retrouve
 avec deux séries de matricules (ancien préfixe, puis nouveau préfixe
-reparti de 001). Ce service propose une remise en ordre — préfixe de
-l'école, élèves par ordre alphabétique, numéros 001, 002, 003… — et
-l'applique en une seule fois. Chaque matricule proposé reste modifiable
+reparti de 001). Ce service propose une remise en ordre : le préfixe de
+l'école remplace l'ancien, chaque élève garde son numéro (le matricule
+suit l'ordre d'inscription, jamais l'ordre alphabétique) ; seuls les
+élèves sans numéro ou en doublon reçoivent le numéro suivant. Chaque matricule proposé reste modifiable
 avant l'enregistrement, pour coller aux registres papier de l'école.
 
 L'attribution d'un matricule à l'inscription reste dans
@@ -41,19 +42,50 @@ def debut_de_la_classe(classe):
     return f"{prefixe_de_l_ecole()}-{classe.nom.upper()}-"
 
 
-def eleves_par_ordre_alphabetique(classe):
-    """Élèves inscrits dans la classe par ordre alphabétique ; ceux qui
-    ont quitté l'école viennent ensuite, pour garder les premiers numéros
-    aux élèves présents."""
+def eleves_par_ordre_d_inscription(classe):
+    """Élèves de la classe dans l'ordre de leur inscription (date, puis
+    identifiant) ; ceux qui ont quitté l'école viennent ensuite."""
     eleves = Eleve.query.filter_by(classe_id=classe.id).all()
-    return sorted(eleves, key=lambda e: (not e.actif, cle_alphabetique(e.nom_complet), e.id))
+    return sorted(eleves, key=lambda e: (not e.actif, e.date_inscription is None, e.date_inscription or 0, e.id))
+
+
+# Ancien nom, gardé pour les appels existants : l'ordre alphabétique n'est
+# plus utilisé, le matricule suit l'ordre d'inscription.
+eleves_par_ordre_alphabetique = eleves_par_ordre_d_inscription
+
+_NUMERO_FINAL = re.compile(r"-(\d{1,4})$")
+
+
+def _numero_actuel(eleve):
+    m = _NUMERO_FINAL.search(eleve.matricule or "")
+    return int(m.group(1)) if m else None
+
+
+def _attribuer(eleves, debut, pris):
+    """[(élève, matricule)] : chaque élève garde son numéro (seul le
+    préfixe change). Un élève sans numéro, ou dont le numéro est déjà
+    pris dans la série, reçoit le numéro suivant le plus grand, dans
+    l'ordre d'inscription. `pris` : numéros déjà utilisés par la série."""
+    garde, a_numeroter = {}, []
+    for eleve in eleves:
+        numero = _numero_actuel(eleve)
+        if numero and numero not in pris:
+            pris.add(numero)
+            garde[eleve.id] = numero
+        else:
+            a_numeroter.append(eleve)
+    suivant = max(pris, default=0)
+    for eleve in a_numeroter:
+        suivant += 1
+        pris.add(suivant)
+        garde[eleve.id] = suivant
+    return [(eleve, f"{debut}{garde[eleve.id]:03d}") for eleve in eleves]
 
 
 def proposition(classe):
-    """[(élève, matricule proposé)] : préfixe de l'école et numéros dans
-    l'ordre alphabétique."""
-    debut = debut_de_la_classe(classe)
-    return [(eleve, f"{debut}{rang:03d}") for rang, eleve in enumerate(eleves_par_ordre_alphabetique(classe), start=1)]
+    """[(élève, matricule proposé)] : préfixe de l'école, numéro conservé
+    (voir `_attribuer`)."""
+    return _attribuer(eleves_par_ordre_d_inscription(classe), debut_de_la_classe(classe), set())
 
 
 def a_corriger(classe):
@@ -148,15 +180,13 @@ def appliquer(classe, nouveaux):
 
 def proposition_partout():
     """[(élève, matricule proposé)] pour toutes les classes de l'école.
-    Deux classes de même nom (années différentes) qui gardent des élèves
-    partagent la même numérotation, l'année la plus récente d'abord."""
+    Deux classes de même nom (années différentes) partagent la même
+    série de numéros, l'année la plus récente d'abord."""
     classes = Classe.query.order_by(Classe.annee_scolaire.desc(), Classe.niveau, Classe.nom, Classe.id).all()
-    rangs, lignes = {}, []
+    series, lignes = {}, []
     for classe in classes:
         debut = debut_de_la_classe(classe)
-        for eleve in eleves_par_ordre_alphabetique(classe):
-            rangs[debut] = rangs.get(debut, 0) + 1
-            lignes.append((eleve, f"{debut}{rangs[debut]:03d}"))
+        lignes.extend(_attribuer(eleves_par_ordre_d_inscription(classe), debut, series.setdefault(debut, set())))
     return lignes
 
 

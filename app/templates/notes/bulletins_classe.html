@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% block title %}{{ _("Bulletins —") }} {{ classe.nom }}{% endblock %}
+{% block title %}{{ _("Bulletins -") }} {{ classe.nom }}{% endblock %}
 {% block content %}
   {{ fil_ariane(("Notes", url_for('notes.index')), (classe.nom, None)) }}
-  {{ banniere("notes", "Bulletins — " ~ classe.nom, calcul.annee) }}
+  {{ banniere("notes", "Bulletins - " ~ classe.nom, calcul.annee) }}
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}<ul class="flashes">{% for category, message in messages %}<li class="flash-{{ category }}">{{ _(message) }}</li>{% endfor %}</ul>{% endif %}
   {% endwith %}
@@ -32,9 +32,9 @@
       <tbody>
         {% for e, b in lignes %}
           <tr>
-            <td>{{ b.rang if b else "—" }}</td>
+            <td>{{ b.rang if b else "-" }}</td>
             <td>{{ e.nom_complet }}</td>
-            <td class="{% if b %}{{ 'solde-ok' if b.moyenne >= calcul.seuil else 'solde-du' }}{% endif %}">{{ "%.2f"|format(b.moyenne) if b else "—" }}</td>
+            <td class="{% if b %}{{ 'solde-ok' if b.moyenne >= calcul.seuil else 'solde-du' }}{% endif %}">{{ "%.2f"|format(b.moyenne) if b else "-" }}</td>
             <td>{{ b.mention if b else "Aucune note" }}</td>
             <td><a href="{{ url_for('notes.bulletin', eleve_id=e.id, trimestre=periode) }}">{{ _("Bulletin") }}</a></td>
           </tr>

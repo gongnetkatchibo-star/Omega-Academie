@@ -161,7 +161,7 @@ def test_traduction_titre_compose_et_libelles_de_documents(app):
 
     with app.test_request_context():
         request.environ["toumai.langue"] = "ar"
-        assert traduire("Bulletin — Awa Mahamat") == "كشف الدرجات — Awa Mahamat"
+        assert traduire("Bulletin - Awa Mahamat") == "كشف الدرجات - Awa Mahamat"
         assert traduire("Mathématiques") == "الرياضيات"
         assert traduire("Scolarité", contexte="frais") == "الرسوم الدراسية"
         assert traduire("Scolarité") == "التمدرس"

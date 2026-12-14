@@ -60,7 +60,7 @@ class Pret(AppartientEcole, db.Model):
     def nom_emprunteur(self):
         if self.eleve:
             return self.eleve.nom_complet
-        return self.emprunteur_personnel.nom_complet if self.emprunteur_personnel else "—"
+        return self.emprunteur_personnel.nom_complet if self.emprunteur_personnel else "-"
 
     @property
     def en_retard(self):

@@ -2,19 +2,19 @@
 {% block title %}{{ libelle }}{% endblock %}
 {% block content %}
   {{ fil_ariane(("Élèves", url_for('eleves.liste')), (eleve.nom_complet, url_for('eleves.detail', eleve_id=eleve.id)), (libelle, None)) }}
-  <h1>{{ libelle }} — {{ eleve.nom_complet }}</h1>
+  <h1>{{ libelle }} - {{ eleve.nom_complet }}</h1>
   <form method="post" class="formulaire-etroit" target="_blank">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Nom du signataire
-      <input type="text" name="signataire_nom" maxlength="120" value="{{ parametre.nom_directeur or '' }}">
+      <input type="text" name="signataire_nom" maxlength="120" value="{{ signataire.nom }}">
     </label>
     <label>Qualité
-      <input type="text" name="signataire_qualite" maxlength="120" value="{{ parametre.titre_directeur or 'Directeur' }}" required>
+      <input type="text" name="signataire_qualite" maxlength="120" value="{{ signataire.qualite }}" required>
     </label>
     <label>Genre du signataire
       <select name="signataire_genre">
-        <option value="M" {% if parametre.genre_directeur != "F" %}selected{% endif %}>Masculin</option>
-        <option value="F" {% if parametre.genre_directeur == "F" %}selected{% endif %}>Féminin</option>
+        <option value="M" {% if signataire.genre != "F" %}selected{% endif %}>Masculin</option>
+        <option value="F" {% if signataire.genre == "F" %}selected{% endif %}>Féminin</option>
       </select>
     </label>
     {% include "documents_officiels/_choix_signature.html" %}

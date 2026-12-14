@@ -8,7 +8,7 @@
   {% if acces("developpeur", module="sauvegarde") %}
     <p class="lien-secondaire"><a href="{{ url_for('sauvegarde.exporter') }}">{{ _("Télécharger une sauvegarde complète (.zip)") }}</a></p>
   {% endif %}
-  {% if acces("developpeur", "fondateur", module="gestion_roles") %}
+  {% if acces("fondateur", "administrateur_general", module="parametres_ecole") %}
     <p class="lien-secondaire"><a href="{{ url_for('dev.parametres') }}">{{ _("Paramètres de l'établissement (nom du directeur sur les documents)") }}</a></p>
   {% endif %}
   {% if acces("developpeur", module="journal_actions") %}
@@ -54,7 +54,7 @@
           {% if modifiable %}
           <td>
             <select name="genre" form="form-{{ u.id }}">
-              <option value="">—</option>
+              <option value="">-</option>
               <option value="M" {% if u.genre == "M" %}selected{% endif %}>{{ _("M") }}</option>
               <option value="F" {% if u.genre == "F" %}selected{% endif %}>{{ _("F") }}</option>
             </select>
@@ -74,7 +74,7 @@
             </select>
           </td>
           {% else %}
-          <td>{{ u.genre or "—" }}</td>
+          <td>{{ u.genre or "-" }}</td>
           <td>{{ _(u.role|role_libelle) }}</td>
           <td>{{ u.statut }}</td>
           {% endif %}

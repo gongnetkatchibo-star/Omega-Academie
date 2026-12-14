@@ -6,7 +6,7 @@ from app.services.temps import maintenant
 
 
 class JournalAction(AppartientEcole, db.Model):
-    """Trace centralisée des actions sensibles — qui, quoi, quand, sur
+    """Trace centralisée des actions sensibles - qui, quoi, quand, sur
     quoi. Ne remplace pas les champs métier déjà existants
     (enregistre_par_id, responsable_id...), mais donne UN SEUL endroit où
     consulter l'historique complet, quel que soit le module (sept. 2026)."""

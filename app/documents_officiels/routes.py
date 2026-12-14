@@ -22,14 +22,16 @@ DOCUMENTS = {
 }
 
 
-def signataire_depuis_formulaire():
-    """Signataire saisi juste avant la génération (pré-rempli avec les
-    paramètres de l'établissement)."""
-    parametre = ParametreEtablissement.get()
-    genre = request.form.get("signataire_genre") or parametre.genre_directeur or "M"
+def signataire_depuis_formulaire(type_document=None):
+    """Signataire saisi juste avant la génération (pré-rempli avec celui
+    que l'école a choisi pour ce type de document)."""
+    from app.services.documents_officiels import signataire_par_defaut
+
+    defaut = signataire_par_defaut(type_document)
+    genre = request.form.get("signataire_genre") or defaut["genre"]
     return {
-        "nom": request.form.get("signataire_nom", "").strip() or (parametre.nom_directeur or ""),
-        "qualite": request.form.get("signataire_qualite", "").strip() or (parametre.titre_directeur or "Directeur"),
+        "nom": request.form.get("signataire_nom", "").strip() or defaut["nom"],
+        "qualite": request.form.get("signataire_qualite", "").strip() or defaut["qualite"],
         "genre": genre if genre in ("M", "F") else "M",
     }
 
@@ -46,6 +48,7 @@ def signature_demandee(signataire=None):
 
 
 def _generer(eleve_id, type_doc):
+    from app.services.documents_officiels import signataire_par_defaut
     code, libelle, modele, prefixe_fichier = DOCUMENTS[type_doc]
     eleve = db.get_or_404(Eleve, eleve_id)
     from flask import abort
@@ -62,14 +65,15 @@ def _generer(eleve_id, type_doc):
         return render_template(
             "documents_officiels/preparer.html",
             eleve=eleve, libelle=libelle, parametre=ParametreEtablissement.get(),
+            signataire=signataire_par_defaut(type_doc),
             signature_disponible=signature_ecole.disponible(ecole_courante()),
         )
 
     from app.services.verification import emettre_document_eleve, bloc_verification
 
-    signataire = signataire_depuis_formulaire()
+    signataire = signataire_depuis_formulaire(type_doc)
     numero = numero_reference(code)
-    journaliser(f"generation_{prefixe_fichier}", details=f"{eleve.nom_complet} — {numero}", cible_type="Eleve", cible_id=eleve.id)
+    journaliser(f"generation_{prefixe_fichier}", details=f"{eleve.nom_complet} - {numero}", cible_type="Eleve", cible_id=eleve.id)
     document = emettre_document_eleve(type_doc, eleve, numero, signataire)
     db.session.commit()
 
@@ -182,11 +186,11 @@ def cartes():
                 "code": document.code, "adresse": adresse,
                 "qr": qr_code_png(url_for("main.verifier", code=document.code, _external=True)),
             }
-        journaliser("generation_cartes_eleves", details=f"{len(eleves)} carte(s) — {nom_fichier}")
+        journaliser("generation_cartes_eleves", details=f"{len(eleves)} carte(s) - {nom_fichier}")
         db.session.commit()
 
         pdf = planche_cartes(
-            eleves, ecole, signataire_par_defaut(), eleves[0].classe.annee_scolaire, verifications=verifications,
+            eleves, ecole, signataire_par_defaut("carte"), eleves[0].classe.annee_scolaire, verifications=verifications,
             signature_png=signature_ecole.bloc_png(ecole) if signature_demandee() else None,
             avec_verso=request.form.get("verso") == "on",
         )

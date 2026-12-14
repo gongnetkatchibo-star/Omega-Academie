@@ -26,7 +26,8 @@ MODULES = [
     ("discipline", "Retards et discipline"),
     ("calendrier", "Calendrier scolaire (modification)"),
     ("prets", "Prêt de livres"),
-    # Zones d'administration technique — réservées au développeur par
+    ("parametres_ecole", "Établissement : paramètres, signataires, matricules"),
+    # Zones d'administration technique - réservées au développeur par
     # défaut, à accorder explicitement s'il le décide (sept. 2026).
     ("gestion_roles", "Attribution des rôles"),
     ("journal_actions", "Journal d'actions"),

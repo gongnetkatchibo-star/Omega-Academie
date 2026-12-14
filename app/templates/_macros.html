@@ -22,7 +22,7 @@
   {% set liste = matieres_officielles() %}
   {% if liste %}
     <select name="{{ name }}" required>
-      <option value="">{{ _("— Choisir —") }}</option>
+      <option value="">{{ _("- Choisir -") }}</option>
       {% for m in liste %}<option value="{{ m }}" {% if m == valeur %}selected{% endif %}>{{ _(m) }}</option>{% endfor %}
     </select>
   {% else %}
@@ -43,7 +43,7 @@
 {% endmacro %}
 
 {% macro graphique_barres(titre, barres, max_valeur=None, unite="") %}
-  {# barres : liste de (etiquette, valeur, couleur) — pas de JS, pas de
+  {# barres : liste de (etiquette, valeur, couleur) - pas de JS, pas de
      dependance externe, un simple SVG genere cote serveur (sept. 2026). #}
   {% set largeur = 460 %}
   {% set hauteur_ligne = 34 %}

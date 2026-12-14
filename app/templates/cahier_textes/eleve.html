@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ _("Devoirs") }} — {{ eleve.nom_complet }}{% endblock %}
+{% block title %}{{ _("Devoirs") }} - {{ eleve.nom_complet }}{% endblock %}
 {% block content %}
   {{ fil_ariane((eleve.nom_complet, url_for('eleves.detail', eleve_id=eleve.id)), ("Devoirs", None)) }}
   {{ banniere("cahier_textes", "Devoirs et cahier de textes") }}

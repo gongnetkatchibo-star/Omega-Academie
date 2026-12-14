@@ -47,10 +47,16 @@ def _nouvelle_reference():
 # ------------------------------------------------------------ page publique
 @preinscriptions_bp.route("/demande")
 def choisir_ecole():
+    # Chaque école a son propre lien : jamais de liste des établissements
+    # de la plateforme (demande de la direction, déc. 2026).
+    from app.services.liens_ecole import ecole_d_accueil
+    propre = ecole_d_accueil()
+    if propre is not None and propre.actif:
+        return redirect(url_for("preinscriptions.demande", ecole_id=propre.id))
     ecoles = _ecoles_ouvertes()
-    if len(ecoles) == 1:
+    if len(ecoles) == 1 and Ecole.query.filter_by(actif=True).count() == 1:
         return redirect(url_for("preinscriptions.demande", ecole_id=ecoles[0].id))
-    return render_template("preinscriptions/choisir_ecole.html", ecoles=ecoles)
+    return render_template("preinscriptions/choisir_ecole.html", ecoles=[])
 
 
 @preinscriptions_bp.route("/demande/<int:ecole_id>", methods=["GET", "POST"])
@@ -128,9 +134,9 @@ def _prevenir_le_secretariat(demande_obj, ecole):
     classe = demande_obj.classe_demandee.nom if demande_obj.classe_demandee else "non précisée"
     try:
         envoyer_email(
-            destinataires, f"Nouvelle pré-inscription — {demande_obj.nom_candidat}",
+            destinataires, f"Nouvelle pré-inscription - {demande_obj.nom_candidat}",
             (f"Bonjour,\n\nUne famille vient de pré-inscrire {demande_obj.nom_candidat} (classe demandée : {classe}).\n"
-             f"Parent : {demande_obj.nom_parent} — {demande_obj.telephone_parent}\n"
+             f"Parent : {demande_obj.nom_parent} - {demande_obj.telephone_parent}\n"
              f"Référence : {demande_obj.reference}\n\nLa demande attend dans « Pré-inscriptions ».\n\n{ecole.nom}"),
             nom_expediteur=ecole.nom,
         )
@@ -229,7 +235,7 @@ def convoquer(demande_id):
     db.session.commit()
     heure = request.form.get("heure", "").strip()[:10]
     _ecrire_a_la_famille(
-        demande_obj, f"Pré-inscription {demande_obj.reference} — convocation au test",
+        demande_obj, f"Pré-inscription {demande_obj.reference} - convocation au test",
         (f"{demande_obj.nom_candidat} est convoqué(e) au test de niveau (classe {classe.nom}) "
          f"le {date_test.strftime('%d/%m/%Y')}{(' à ' + heure) if heure else ''}."),
     )

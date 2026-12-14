@@ -16,13 +16,13 @@
         {% for e in ecoles %}
           {% set st = stats[e.id] %}
           <tr>
-            <td>{% if e.logo_mime %}<img src="{{ url_for('plateforme.image', ecole_id=e.id, image='logo') }}" alt="" style="height:44px;">{% else %}—{% endif %}</td>
+            <td>{% if e.logo_mime %}<img src="{{ url_for('plateforme.image', ecole_id=e.id, image='logo') }}" alt="" style="height:44px;">{% else %}-{% endif %}</td>
             <td><strong>{{ e.nom }}</strong>{% if e.sigle %} ({{ e.sigle }}){% endif %}{% if e.id == ecole().id %} <span class="badge-retard">{{ _("en cours") }}</span>{% endif %}
-              <br><small>{{ e.ville or "—" }}{% if e.pays %}, {{ e.pays }}{% endif %}{% if e.contact_nom or e.contact_telephone %} · {{ e.contact_nom or "" }} {{ e.contact_telephone or "" }}{% endif %}</small>
+              <br><small>{{ e.ville or "-" }}{% if e.pays %}, {{ e.pays }}{% endif %}{% if e.contact_nom or e.contact_telephone %} · {{ e.contact_nom or "" }} {{ e.contact_telephone or "" }}{% endif %}</small>
               {% if e.identifiant %}{% include "plateforme/_lien.html" %}{% endif %}</td>
             <td>
               {{ st.eleves }} {{ _("élèves") }} · {{ st.comptes }} {{ _("comptes") }}<br>
-              <small>{{ _("Dernière connexion :") }} {{ st.derniere_connexion.strftime("%d/%m/%Y %H:%M") if st.derniere_connexion else "—" }}</small>
+              <small>{{ _("Dernière connexion :") }} {{ st.derniere_connexion.strftime("%d/%m/%Y %H:%M") if st.derniere_connexion else "-" }}</small>
               {% if st.emails_en_echec %}<br><small class="solde-du">{{ st.emails_en_echec }} {{ _("email(s) en échec cette semaine") }}</small>{% endif %}
               {% if st.demandes %}<br><a href="{{ url_for('plateforme.assistance') }}"><small>{{ st.demandes }} {{ _("demande(s) d'assistance en cours") }}</small></a>{% endif %}
             </td>

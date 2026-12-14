@@ -53,7 +53,7 @@
             {% if a.nom_fichier %}
               {{ piece_jointe_annonce(a) }}
             {% endif %}
-            <span>{{ a.date_publication.strftime("%d/%m/%Y") }} — {{ a.auteur.nom_complet if a.auteur else "—" }} · {{ _("Pour :") }} {{ _(a.libelle_destinataire) }}{% if a.classe %} — {{ a.classe.nom }}{% endif %}</span>
+            <span>{{ a.date_publication.strftime("%d/%m/%Y") }} - {{ a.auteur.nom_complet if a.auteur else "-" }} · {{ _("Pour :") }} {{ _(a.libelle_destinataire) }}{% if a.classe %} - {{ a.classe.nom }}{% endif %}</span>
           </div>
           {% if acces("directeur_primaire", "directeur_college", "fondateur", "administrateur_general", "secretaire") or (current_user.role == "enseignant" and a.auteur_id == current_user.id) %}
             <a href="{{ url_for('communication.modifier', annonce_id=a.id) }}">{{ _("Modifier") }}</a>

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ _("Cahier de textes") }} — {{ classe.nom }}{% endblock %}
+{% block title %}{{ _("Cahier de textes") }} - {{ classe.nom }}{% endblock %}
 {% block content %}
   {% set supervise_cahier = acces("responsable_pedagogique", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general", module="cahier_textes") %}
   {% set mon_profil = current_user.profil_enseignant if current_user.role == "enseignant" else none %}

@@ -251,3 +251,12 @@ def test_bulletin_du_primaire_complet_tient_sur_une_page(client, db, creer_utili
 
     pages, texte = _texte(client.get(f"/notes/bulletin/{awa.id}/pdf?trimestre=T3").data)
     assert pages == 1 and "Conduite" in texte and "Le Directeur du primaire" in texte
+
+
+def test_seuils_d_appreciation_des_classeurs_de_l_ecole():
+    from app.services.bulletins import mention
+
+    assert mention(8.5, 10, True) == "Très bien" and mention(7, 10, True) == "Bien"
+    assert mention(3, 10, True) == "Faible" and mention(2, 10, True) == "Très faible"
+    assert mention(18, 20, False) == "Excellent" and mention(8, 20, False) == "Insuffisant" and mention(4, 20, False) == "Très faible"
+    assert mention(8.5, 10) == "Très bien"  # seuils d'origine inchangés hors modèle officiel

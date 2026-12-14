@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% block title %}{{ _("Bulletin —") }} {{ eleve.nom_complet }}{% endblock %}
+{% block title %}{{ _("Bulletin -") }} {{ eleve.nom_complet }}{% endblock %}
 {% block content %}
   {{ fil_ariane(("Élèves", url_for('eleves.liste')) if acces("secretaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general", module="classes") else ("Bulletin", None), (eleve.nom_complet, None)) }}
-  {{ banniere("notes", "Bulletin — " ~ eleve.nom_complet, eleve.classe.nom ~ " · " ~ eleve.matricule ~ " · " ~ calcul.annee) }}
+  {{ banniere("notes", "Bulletin - " ~ eleve.nom_complet, eleve.classe.nom ~ " · " ~ eleve.matricule ~ " · " ~ calcul.annee) }}
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}<ul class="flashes">{% for category, message in messages %}<li class="flash-{{ category }}">{{ _(message) }}</li>{% endfor %}</ul>{% endif %}
   {% endwith %}
@@ -49,7 +49,7 @@
         <thead><tr><th>{{ _("Période") }}</th><th>{{ _("Moyenne /") }}{{ calcul.bareme }}</th></tr></thead>
         <tbody>
           {% for t, m in bulletin.trimestres.items() %}
-            <tr><td>{{ _(libelles[t]) }}</td><td>{{ "%.2f"|format(m) if m is not none else "—" }}</td></tr>
+            <tr><td>{{ _(libelles[t]) }}</td><td>{{ "%.2f"|format(m) if m is not none else "-" }}</td></tr>
           {% endfor %}
         </tbody>
       </table>

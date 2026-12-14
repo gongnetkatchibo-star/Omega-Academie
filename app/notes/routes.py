@@ -318,7 +318,7 @@ def _pdf_bulletins(classe, periode, eleves, nom_fichier):
     if periode != ANNUEL and modele_bulletin.modele_de_l_ecole() == modele_bulletin.TCHAD:
         gabarit, complement = "notes/bulletin_tchad_pdf.html", modele_bulletin.contexte(classe, calcul, pages)
     html = render_template(
-        gabarit, classe=classe, calcul=calcul, pages=pages, verifs=verifs, **contexte_entete_officiel(), **complement,
+        gabarit, classe=classe, calcul=calcul, pages=pages, verifs=verifs, **contexte_entete_officiel("bulletin"), **complement,
     )
     reponse = make_response(html_vers_pdf(html))
     reponse.headers["Content-Type"] = "application/pdf"

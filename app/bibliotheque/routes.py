@@ -1,7 +1,7 @@
 import io
 import zipfile
 
-from flask import render_template, redirect, url_for, flash, request, send_file, abort
+from flask import render_template, redirect, url_for, flash, request, send_file, abort, current_app
 from flask_login import login_required, current_user
 
 from app.extensions import db
@@ -17,6 +17,18 @@ from app.services import couvertures
 ROLES_GESTION = ["bibliothecaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general", "enseignant"]
 # Seuls eux verrouillent ou déverrouillent une ressource qu'ils n'ont pas
 # ajoutée (un enseignant ne lève pas le verrou du bibliothécaire).
+def protegeable(nom_fichier):
+    """Seuls les PDF et les images peuvent être lus sur place sans que le
+    fichier soit remis au navigateur (pages envoyées en images marquées)."""
+    mime = type_mime_sur(nom_fichier) or ""
+    return mime == "application/pdf" or mime.startswith("image/")
+
+
+MESSAGE_NON_PROTEGEABLE = ("La consultation sur place n'est possible que pour un PDF ou une image : "
+                           "un document Word, un tableur ou une vidéo peut toujours être enregistré par le lecteur. "
+                           "Convertissez-le d'abord en PDF.")
+
+
 ROLES_RESPONSABLES = ["bibliothecaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general", "developpeur"]
 
 
@@ -87,6 +99,10 @@ def nouvelle():
             flash("Type de fichier non autorisé (document, image ou vidéo uniquement).", "error")
             return render_template("bibliotheque/nouvelle.html", **_contexte_formulaire())
 
+        if verrouillee and not protegeable(fichier.filename):
+            flash(MESSAGE_NON_PROTEGEABLE, "error")
+            return render_template("bibliotheque/nouvelle.html", **_contexte_formulaire())
+
         contenu, erreur = _lire_fichier(fichier)
         if erreur:
             flash(erreur, "error")
@@ -120,29 +136,65 @@ def telecharger(ressource_id):
         abort(404)
 
     if not ressource.contenu:
-        flash("Ce fichier n'est plus disponible — il a été ajouté avant la mise en place du stockage permanent. Merci de le réimporter.", "error")
+        flash("Ce fichier n'est plus disponible - il a été ajouté avant la mise en place du stockage permanent. Merci de le réimporter.", "error")
         return redirect(url_for("bibliotheque.liste"))
 
     if ressource.consultation_sur_place:
-        # Verrouillée par le bibliothécaire : consultable en ligne
-        # (ouverture dans le navigateur), jamais proposée comme un vrai
-        # téléchargement (sept. 2026). La politique « sandbox » posée ici
-        # empêchait le lecteur PDF du navigateur de s'ouvrir : remplacée
-        # par une politique sans script (déc. 2026).
-        tampon = io.BytesIO(ressource.contenu)
-        reponse = send_file(tampon, mimetype=type_mime_sur(ressource.nom_fichier), as_attachment=False,
-                            download_name=ressource.nom_fichier)
-        reponse.headers["Content-Disposition"] = en_ligne(ressource.nom_fichier)
-        reponse.headers["Content-Security-Policy"] = CSP_FICHIER_EN_LIGNE
-        # Jamais gardée sur l'appareil (ni par le navigateur, ni par
-        # l'application hors ligne). Cela décourage la copie, sans
-        # l'empêcher tout à fait : une page affichée peut toujours être
-        # photographiée.
-        reponse.headers["Cache-Control"] = "no-store"
-        return reponse
+        # Verrouillée : le fichier n'est JAMAIS remis au navigateur (un
+        # fichier ouvert peut toujours être enregistré ou imprimé). PDF et
+        # images se lisent page par page en images marquées au nom du
+        # lecteur ; les autres formats ne peuvent pas être protégés.
+        if protegeable(ressource.nom_fichier):
+            return redirect(url_for("bibliotheque.lire", ressource_id=ressource.id))
+        flash(MESSAGE_NON_PROTEGEABLE if _peut_modifier(ressource) else
+              "Ce document est réservé à la consultation sur place et ne peut pas être ouvert ici. Adressez-vous à la bibliothèque.", "error")
+        return redirect(url_for("bibliotheque.liste"))
     # Ressource libre : lue dans le navigateur quand il sait l'afficher
     # (PDF, image, vidéo, texte), téléchargée sinon ou sur demande.
     return envoyer_fichier(ressource.contenu, ressource.nom_fichier, telecharger=request.args.get("telecharger") == "1")
+
+
+def _ressource_a_lire(ressource_id):
+    ressource = db.get_or_404(Ressource, ressource_id)
+    if ressource.public != "tous" and not _voit_ressources_du_personnel():
+        abort(404)
+    if not ressource.consultation_sur_place or not ressource.contenu or not protegeable(ressource.nom_fichier):
+        abort(404)
+    return ressource
+
+
+@bibliotheque_bp.route("/<int:ressource_id>/lire")
+@login_required
+def lire(ressource_id):
+    """Lecture sur place d'un PDF verrouillé : pages en images, sans
+    téléchargement ni impression."""
+    from app.services import lecture_protegee
+
+    ressource = _ressource_a_lire(ressource_id)
+    pages = lecture_protegee.nombre_de_pages(ressource.contenu)
+    if not pages:
+        flash("Ce document ne peut pas être affiché.", "error")
+        return redirect(url_for("bibliotheque.liste"))
+    journaliser("lecture_ressource", details=ressource.titre, cible_type="Ressource", cible_id=ressource.id)
+    db.session.commit()
+    reponse = current_app.make_response(render_template("bibliotheque/lire.html", ressource=ressource, pages=pages))
+    reponse.headers["Cache-Control"] = "no-store"
+    return reponse
+
+
+@bibliotheque_bp.route("/<int:ressource_id>/page/<int:numero>")
+@login_required
+def page_protegee(ressource_id, numero):
+    from app.services import lecture_protegee
+
+    ressource = _ressource_a_lire(ressource_id)
+    image = lecture_protegee.page_en_jpeg(ressource.contenu, numero, current_user.nom_complet)
+    if image is None:
+        abort(404)
+    reponse = send_file(io.BytesIO(image), mimetype="image/jpeg", as_attachment=False)
+    reponse.headers["Content-Disposition"] = "inline"
+    reponse.headers["Cache-Control"] = "no-store"
+    return reponse
 
 
 @bibliotheque_bp.route("/<int:ressource_id>/couverture")
@@ -215,6 +267,9 @@ def basculer_verrouillage(ressource_id):
     ressource = db.get_or_404(Ressource, ressource_id)
     if current_user.role not in ROLES_RESPONSABLES and ressource.ajoute_par_id != current_user.id:
         abort(403)
+    if not ressource.consultation_sur_place and not protegeable(ressource.nom_fichier):
+        flash(MESSAGE_NON_PROTEGEABLE, "error")
+        return redirect(url_for("bibliotheque.liste"))
     ressource.consultation_sur_place = not ressource.consultation_sur_place
     db.session.commit()
     etat = "verrouillée (consultation sur place)" if ressource.consultation_sur_place else "déverrouillée (téléchargeable)"
@@ -270,6 +325,9 @@ def importer():
             if not extension_autorisee(fichier.filename, EXTENSIONS_BIBLIOTHEQUE):
                 refus.append(f"{fichier.filename} (type non autorisé)")
                 continue
+            if verrouillee and not protegeable(fichier.filename):
+                refus.append(f"{fichier.filename} (consultation sur place possible seulement pour un PDF ou une image)")
+                continue
             contenu, erreur = _lire_fichier(fichier, reserve)
             if erreur:
                 refus.append(f"{fichier.filename} ({erreur})")
@@ -302,13 +360,13 @@ def importer():
 @roles_required(*ROLES_GESTION, module="bibliotheque")
 def exporter():
     """Télécharge toutes les ressources (ou celles du type filtré) en un
-    seul fichier ZIP — pour récupérer/sauvegarder tout d'un coup."""
+    seul fichier ZIP - pour récupérer/sauvegarder tout d'un coup."""
     type_filtre = request.args.get("type")
     requete = Ressource.query
     if type_filtre:
         requete = requete.filter_by(type=type_filtre)
     # Une ressource verrouillée (consultation sur place) ne sort jamais
-    # dans un export groupé — sinon le verrouillage individuel ne
+    # dans un export groupé - sinon le verrouillage individuel ne
     # servirait à rien (sept. 2026).
     ids = [i for (i,) in requete.filter_by(consultation_sur_place=False).with_entities(Ressource.id).all()]
     if not ids:

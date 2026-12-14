@@ -39,7 +39,7 @@
           </a>
           <div class="carte-livre-texte">
             <a class="carte-livre-titre" href="{{ lien }}">{{ l.titre }}</a>
-            <span class="carte-livre-details">{{ l.auteur or "—" }}{% if l.cote %} · {{ _("cote") }} {{ l.cote }}{% endif %}</span>
+            <span class="carte-livre-details">{{ l.auteur or "-" }}{% if l.cote %} · {{ _("cote") }} {{ l.cote }}{% endif %}</span>
             <span class="badge {% if l.disponibles %}badge-ok{% else %}badge-critique{% endif %}">{{ l.disponibles }} / {{ l.exemplaires }} {{ _("disponible(s)") }}</span>
           </div>
         </li>

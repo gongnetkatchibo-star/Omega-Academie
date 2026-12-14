@@ -4,13 +4,13 @@ from datetime import datetime
 from app.extensions import db
 from app.services.temps import maintenant
 
-# Publication interne à l'application uniquement — l'envoi réel par
+# Publication interne à l'application uniquement - l'envoi réel par
 # SMS/email nécessitera un service comme Twilio ou une passerelle SMS
 # locale (§9 du cahier des charges).
 DESTINATAIRES = ["tous", "parent", "enseignant", "eleve"]
 
 # Un enseignant ne peut pas diffuser à toute l'école (portée limitée à ses
-# interlocuteurs directs) — décision prise en corrigeant l'incohérence
+# interlocuteurs directs) - décision prise en corrigeant l'incohérence
 # relevée en septembre 2026.
 DESTINATAIRES_ENSEIGNANT = ["parent", "enseignant", "eleve"]
 

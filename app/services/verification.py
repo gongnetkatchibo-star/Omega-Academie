@@ -123,14 +123,14 @@ def trouver(code):
 # --- Contenu figé de chaque type de document --------------------------------
 
 def _nombre(valeur, decimales=2):
-    return f"{valeur:.{decimales}f}".replace(".", ",") if valeur is not None else "—"
+    return f"{valeur:.{decimales}f}".replace(".", ",") if valeur is not None else "-"
 
 
 def emettre_bulletin(eleve, classe, calcul, bulletin):
     details = [
         ("Moyenne générale", f"{_nombre(bulletin['moyenne'])} / {calcul['bareme']}"),
-        ("Rang", f"{bulletin['rang']} sur {calcul['effectif_classe']}" if bulletin.get("rang") else "—"),
-        ("Mention", bulletin.get("mention") or "—"),
+        ("Rang", f"{bulletin['rang']} sur {calcul['effectif_classe']}" if bulletin.get("rang") else "-"),
+        ("Mention", bulletin.get("mention") or "-"),
     ]
     if bulletin.get("decision"):
         details.append(("Décision", bulletin["decision"]))

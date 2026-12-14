@@ -15,14 +15,14 @@
         {% for t in tests %}
           {% set note_max = bareme(t.classe_demandee)[0] %}
           <tr>
-            <td>{{ t.nom_candidat }} ({{ t.sexe_candidat or "—" }})</td>
+            <td>{{ t.nom_candidat }} ({{ t.sexe_candidat or "-" }})</td>
             <td>{{ t.classe_demandee.nom }}</td>
             <td>{{ t.date_test.strftime("%d/%m/%Y") }}</td>
-            <td>{% if t.note_obtenue is not none %}{{ "%g"|format(t.note_obtenue) }}/{{ note_max }}{% else %}—{% endif %}</td>
+            <td>{% if t.note_obtenue is not none %}{{ "%g"|format(t.note_obtenue) }}/{{ note_max }}{% else %}-{% endif %}</td>
             <td class="{% if t.decision == 'admis' %}solde-ok{% elif t.decision == 'refuse' %}solde-du{% endif %}">{{ libelles.get(t.decision, t.decision) }}</td>
             <td>
               {% if t.eleve %}
-                <a href="{{ url_for('eleves.detail', eleve_id=t.eleve.id) }}">{{ _("Inscrit —") }} {{ t.eleve.matricule }}</a>
+                <a href="{{ url_for('eleves.detail', eleve_id=t.eleve.id) }}">{{ _("Inscrit -") }} {{ t.eleve.matricule }}</a>
               {% else %}
                 <form method="post" action="{{ url_for('tests_niveau.decision', test_id=t.id) }}" class="formulaire-note-test">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

@@ -16,11 +16,11 @@
         {% for j in entrees %}
           <tr>
             <td>{{ j.date_action.strftime("%d/%m/%Y %H:%M") }}</td>
-            <td>{{ ecoles[j.ecole_id].nom if j.ecole_id in ecoles else "—" }}</td>
-            <td>{{ j.utilisateur.nom_complet if j.utilisateur else "—" }}</td>
+            <td>{{ ecoles[j.ecole_id].nom if j.ecole_id in ecoles else "-" }}</td>
+            <td>{{ j.utilisateur.nom_complet if j.utilisateur else "-" }}</td>
             <td>{{ j.action }}</td>
             <td>{{ j.details or "" }}</td>
-            <td>{{ j.adresse_ip or "—" }}</td>
+            <td>{{ j.adresse_ip or "-" }}</td>
           </tr>
         {% endfor %}
       </tbody>

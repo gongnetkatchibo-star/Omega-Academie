@@ -1,7 +1,7 @@
-"""Notifications automatiques par email — paiement enregistré, nouvelle
+"""Notifications automatiques par email - paiement enregistré, nouvelle
 annonce (document complémentaire, sept. 2026).
 
-Envoyées via l'API Brevo (voir app/extensions.py) — jamais SMTP, bloqué
+Envoyées via l'API Brevo (voir app/extensions.py) - jamais SMTP, bloqué
 par Render sur son plan gratuit. Ne lève jamais d'exception : une
 notification ratée ne doit jamais empêcher un paiement d'être enregistré."""
 
@@ -41,7 +41,7 @@ def notifier_paiement(paiement, eleve):
         f"Ceci est une confirmation automatique : vous n'avez rien à faire.\n\n"
         f"{signature()}"
     )
-    return notifier(destinataires, f"Paiement enregistré — {eleve.nom_complet}", corps)
+    return notifier(destinataires, f"Paiement enregistré - {eleve.nom_complet}", corps)
 
 
 def notifier_annonce(annonce):
@@ -78,4 +78,4 @@ def notifier_annonce(annonce):
         f"{annonce.contenu}\n\n"
         f"Voir plus : {lien}"
     )
-    return notifier(destinataires, f"Nouvelle annonce — {annonce.titre}", corps)
+    return notifier(destinataires, f"Nouvelle annonce - {annonce.titre}", corps)

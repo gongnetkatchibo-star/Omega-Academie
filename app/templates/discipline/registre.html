@@ -33,7 +33,7 @@
             <td><a href="{{ url_for('absences.historique', eleve_id=i.eleve_id) }}">{{ i.eleve.nom_complet }}</a></td>
             <td>{{ i.classe.nom }}</td>
             <td>{{ _(i.libelle) }}{% if i.minutes %} ({{ i.minutes }} min){% endif %}{% if i.duree_jours %} ({{ i.duree_jours }} {{ _("j") }}){% endif %}</td>
-            <td>{{ i.motif or "—" }}</td>
+            <td>{{ i.motif or "-" }}</td>
             <td>
               {% if i.auteur_id == current_user.id or supervise_discipline %}
                 <form method="post" action="{{ url_for('discipline.supprimer', incident_id=i.id) }}" onsubmit="return confirm({{ _('Retirer cette ligne du registre ?')|tojson|forceescape }});">

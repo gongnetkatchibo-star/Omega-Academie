@@ -67,7 +67,7 @@
           <tbody>
             {% for e in page %}
               <tr>
-                <td><a class="lien-eleve" href="{{ url_for('eleves.detail', eleve_id=e.id) }}">
+                <td><a class="lien-eleve" href="{{ url_for('eleves.detail', eleve_id=e.id, classe_id=classe_id or None, q=terme or None, page=(page.numero if page.numero > 1 else None)) }}">
                   {% if e.photo_mime %}
                     <img class="initiales-rondes" src="{{ url_for('eleves.photo', eleve_id=e.id) }}" alt="" loading="lazy">
                   {% else %}

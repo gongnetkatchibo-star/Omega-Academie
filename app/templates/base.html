@@ -23,6 +23,7 @@
   {{ theme_ecole() }}
 </head>
 <body data-connecte="{{ 'oui' if current_user.is_authenticated else 'non' }}">
+<a class="lien-evitement" href="#contenu">{{ _("Aller au contenu") }}</a>
 {% include "_icones.html" %}
 <div id="bandeau-hors-ligne" class="bandeau-hors-ligne" role="status" hidden>
   <strong>{{ _("Pas de connexion.") }}</strong>
@@ -125,14 +126,16 @@
         {% set peut_caisse = acces("comptable", "fondateur", "administrateur_general", module="caisse") %}
         {% set peut_salaires = acces("comptable", "fondateur", "administrateur_general", module="salaires") %}
         {% set peut_stats = acces("comptable", *direction, module="statistiques") %}
-        {% if peut_scolarite or peut_caisse or peut_salaires or peut_stats %}
-          <details class="sidebar-deroulant" {% if module_actif in ["finances", "caisse", "salaires", "statistiques"] %}open{% endif %}>
+        {% if peut_scolarite or peut_caisse or peut_salaires %}
+          <details class="sidebar-deroulant" {% if module_actif in ["finances", "caisse", "salaires"] %}open{% endif %}>
             <summary>{{ icone("finances") }} {{ _("Finances") }}</summary>
             {% if peut_scolarite %}<a href="{{ url_for('finances.liste') }}">{{ _("Scolarité", contexte="frais") }}</a>{% endif %}
             {% if peut_caisse %}<a href="{{ url_for('caisse.liste') }}">{{ _("Caisse") }}</a>{% endif %}
             {% if peut_salaires %}<a href="{{ url_for('salaires.liste') }}">{{ _("Salaires") }}</a>{% endif %}
-            {% if peut_stats %}<a href="{{ url_for('statistiques.tableau') }}">{{ _("Statistiques") }}</a>{% endif %}
           </details>
+        {% endif %}
+        {% if peut_stats %}
+          <a href="{{ url_for('statistiques.tableau') }}" {% if module_actif == "statistiques" %}class="actif" aria-current="page"{% endif %}>{{ icone("tableau_de_bord") }} {{ _("Statistiques") }}</a>
         {% endif %}
 
         {% if current_user.role == "parent" or current_user.enfants or acces("secretaire", *direction, module="messagerie") %}
@@ -152,7 +155,7 @@
 
         {% set peut_demandes = acces("secretaire", "fondateur", "administrateur_general", module="secretariat") %}
         {% set peut_roles = acces("developpeur", module="gestion_roles") %}
-        {% set peut_etablissement = acces("developpeur", "fondateur", module="gestion_roles") %}
+        {% set peut_etablissement = acces("fondateur", "administrateur_general", module="parametres_ecole") %}
         {% set peut_sauvegarde = acces("developpeur", module="sauvegarde") %}
         {% set peut_permissions = acces("fondateur", "secretaire") %}
         {% set peut_abonnement = acces("fondateur", "administrateur_general") %}
@@ -181,7 +184,7 @@
       <button type="button" id="bouton-installer" class="bouton-installer" hidden>{{ icone("telecharger") }} {{ _("Installer l'application") }}</button>
       <div class="sidebar-pied"><img class="sidebar-pied-logo" src="{{ url_for('static', filename='images/logo-toumai.svg') }}?v={{ version_fichier_statique('images/logo-toumai.svg') }}" alt=""><span>{{ _("Propulsé par") }} <strong>{{ nom_plateforme() }}</strong></span></div>
     </aside>
-    <div class="contenu-principal">
+    <main id="contenu" class="contenu-principal" tabindex="-1">
       <div class="barre-devise">
         {% if ecole_active and ecole_active.logo %}<img class="barre-devise-logo" src="{{ url_for('main.image_ecole', image='logo') }}" alt="">{% endif %}
         <span class="barre-devise-texte">{{ (ecole_active.devise or ecole_active.nom) if ecole_active else nom_plateforme() }}</span>
@@ -198,7 +201,8 @@
     {% set accueil = ecole_accueil() %}
     {% if accueil %}
       <a class="navbar-marque" href="{{ url_for('main.page_ecole', identifiant=accueil.identifiant) }}">
-        {% if accueil.logo %}<img class="logo-mark" src="{{ url_for('main.logo_ecole_public', identifiant=accueil.identifiant) }}" alt="">{% endif %}
+        {% if accueil.logo %}<img class="logo-mark logo-plateforme" src="{{ url_for('main.logo_ecole_public', identifiant=accueil.identifiant) }}" alt="">
+        {% else %}<span class="logo-mark logo-plateforme logo-sigle" aria-hidden="true">{{ (accueil.sigle or accueil.nom[:2])|upper }}</span>{% endif %}
         <span>{{ accueil.nom }}</span>
       </a>
     {% else %}
@@ -218,7 +222,7 @@
 {% if current_user.is_authenticated %}
       </div>
       {% include "_pied.html" %}
-    </div>
+    </main>
   </div>
 {% else %}
   </div>

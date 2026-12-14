@@ -17,7 +17,7 @@
   <p class="sous">Reçu de paiement{% if bilingue %} &nbsp; {{ ar("وصل دفع", "font-size:13pt;") }}{% endif %}</p>
 
   <table>
-    <tr><td class="label">Référence</td><td>{{ m.reference or "—" }}</td>{% if bilingue %}<td class="label-ar">{{ ar("Référence"|trad_doc) }}</td>{% endif %}</tr>
+    <tr><td class="label">Référence</td><td>{{ m.reference or "-" }}</td>{% if bilingue %}<td class="label-ar">{{ ar("Référence"|trad_doc) }}</td>{% endif %}</tr>
     <tr><td class="label">Date</td><td>{{ m.date.strftime("%d/%m/%Y") }}</td>{% if bilingue %}<td class="label-ar">{{ ar("Date"|trad_doc) }}</td>{% endif %}</tr>
     <tr><td class="label">Libellé</td><td>{{ m.libelle }}</td>{% if bilingue %}<td class="label-ar">{{ ar("Libellé"|trad_doc) }}</td>{% endif %}</tr>
     {% if m.eleve %}
@@ -27,7 +27,7 @@
         <tr><td class="label">Parent(s)</td><td>{{ m.eleve.parents|map(attribute='nom_complet')|join(', ') }}</td>{% if bilingue %}<td class="label-ar">{{ ar("Parent(s)"|trad_doc) }}</td>{% endif %}</tr>
       {% endif %}
     {% endif %}
-    <tr><td class="label">Encaissé par</td><td>{{ m.responsable.nom_complet if m.responsable else "—" }}</td>{% if bilingue %}<td class="label-ar">{{ ar("Encaissé par"|trad_doc) }}</td>{% endif %}</tr>
+    <tr><td class="label">Encaissé par</td><td>{{ m.responsable.nom_complet if m.responsable else "-" }}</td>{% if bilingue %}<td class="label-ar">{{ ar("Encaissé par"|trad_doc) }}</td>{% endif %}</tr>
   </table>
 
   <p class="montant">Montant : {{ (m.recette or m.depense)|fcfa }}{% if bilingue %} &nbsp; {{ ar("المبلغ", "font-size:18pt;") }}{% endif %}</p>

@@ -2,7 +2,7 @@
 {% block title %}{{ _("Modifier la classe") }}{% endblock %}
 {% block content %}
   {{ fil_ariane(("Classes", url_for('classes.liste', annee=classe.annee_scolaire)), (classe.nom, None)) }}
-  <h1>{{ _("Modifier la classe") }} {{ classe.nom }} — {{ classe.annee_scolaire }}</h1>
+  <h1>{{ _("Modifier la classe") }} {{ classe.nom }} - {{ classe.annee_scolaire }}</h1>
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}<ul class="flashes">{% for category, message in messages %}<li class="flash-{{ category }}">{{ _(message) }}</li>{% endfor %}</ul>{% endif %}
   {% endwith %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ ressource.titre }}{% endblock %}
+{% block content %}
+  {{ fil_ariane(("Bibliothèque", url_for('bibliotheque.liste')), (ressource.titre, None)) }}
+  <h1>{{ ressource.titre }}</h1>
+  <p class="lien-secondaire">{{ icone("cadenas") }} {{ _("Consultation sur place : ce document se lit ici, il ne peut pas être téléchargé ni imprimé.") }}</p>
+  <div class="lecture-protegee" oncontextmenu="return false" ondragstart="return false">
+    {% for n in range(1, pages + 1) %}
+      <img src="{{ url_for('bibliotheque.page_protegee', ressource_id=ressource.id, numero=n) }}" alt="{{ _('Page') }} {{ n }} / {{ pages }}" loading="{{ 'eager' if n <= 2 else 'lazy' }}" draggable="false">
+    {% endfor %}
+  </div>
+{% endblock %}

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ _("Pré-inscription en ligne") }} — {{ etab.nom }}{% endblock %}
+{% block title %}{{ _("Pré-inscription en ligne") }} - {{ etab.nom }}{% endblock %}
 {% block content %}
   <h1>{{ _("Pré-inscription en ligne") }}</h1>
   <p><strong>{{ etab.nom }}</strong>{% if etab.ville %} · {{ etab.ville }}{% endif %}</p>
@@ -14,7 +14,7 @@
     <label>{{ _("Nom complet") }}<input type="text" name="nom_candidat" maxlength="120" value="{{ form.get('nom_candidat', '') }}" required></label>
     <label>{{ _("Genre") }}
       <select name="sexe">
-        <option value="">—</option>
+        <option value="">-</option>
         <option value="M" {% if form.get('sexe') == 'M' %}selected{% endif %}>{{ _("Masculin") }}</option>
         <option value="F" {% if form.get('sexe') == 'F' %}selected{% endif %}>{{ _("Féminin") }}</option>
       </select>

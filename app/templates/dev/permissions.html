@@ -9,7 +9,7 @@
   {% endwith %}
 
   {% if portee == "ecole" %}
-    <p>{{ _("Réglage propre à l'école :") }} <strong>{{ ecole_reglee.nom if ecole_reglee else "—" }}</strong>.
+    <p>{{ _("Réglage propre à l'école :") }} <strong>{{ ecole_reglee.nom if ecole_reglee else "-" }}</strong>.
       {% if personnalise %}{{ _("Cette école a ses propres réglages.") }}{% else %}{{ _("Cette école suit le réglage commun à toutes les écoles.") }}{% endif %}</p>
     <p class="lien-secondaire">{{ _("Seules les cases qui diffèrent du réglage commun sont retenues pour l'école ; le reste suit le réglage commun.") }}</p>
   {% else %}
@@ -39,7 +39,7 @@
               <td>{{ _(role|role_libelle) }}</td>
               {% for cle, libelle in modules %}
                 <td style="text-align:center;">
-                  <input type="checkbox" name="{{ role }}__{{ cle }}" aria-label="{{ _(role|role_libelle) }} — {{ _(libelle) }}"
+                  <input type="checkbox" name="{{ role }}__{{ cle }}" aria-label="{{ _(role|role_libelle) }} - {{ _(libelle) }}"
                     {% if etat[(role, cle)] %}checked{% endif %}>
                 </td>
               {% endfor %}

@@ -2,7 +2,15 @@
 {% from "_whatsapp.html" import boutons_whatsapp with context %}
 {% block title %}{{ eleve.nom_complet }}{% endblock %}
 {% block content %}
-  {{ fil_ariane(("Élèves", url_for('eleves.liste')), (eleve.nom_complet, None)) }}
+  {{ fil_ariane(("Élèves", url_for('eleves.liste', **filtre_liste)), (eleve.nom_complet, None)) }}
+  {% if voisins %}
+    <nav class="navigation-eleve" aria-label="{{ _('Parcourir la liste') }}">
+      {% if voisins.precedent %}<a class="bouton" rel="prev" href="{{ url_for('eleves.detail', eleve_id=voisins.precedent, **filtre_liste) }}">‹ {{ _("Précédent") }}</a>{% else %}<span class="bouton bouton-inactif" aria-disabled="true">‹ {{ _("Précédent") }}</span>{% endif %}
+      <span class="navigation-eleve-rang">{{ voisins.rang }} / {{ voisins.total }}</span>
+      {% if voisins.suivant %}<a class="bouton" rel="next" href="{{ url_for('eleves.detail', eleve_id=voisins.suivant, **filtre_liste) }}">{{ _("Suivant") }} ›</a>{% else %}<span class="bouton bouton-inactif" aria-disabled="true">{{ _("Suivant") }} ›</span>{% endif %}
+      <a class="bouton" href="{{ url_for('eleves.liste', **filtre_liste) }}">{{ _("Retour à la liste") }}</a>
+    </nav>
+  {% endif %}
   <h1>{{ eleve.nom_complet }}</h1>
 
   {% if acces("secretaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general") %}
@@ -29,7 +37,7 @@
   {% if not eleve.actif %}
     <div class="carte-attente carte-attente-critique">
       <p><strong>{{ _("Élève parti de l'école") }}</strong>
-        {% if eleve.date_depart %} — {{ _("le") }} {{ eleve.date_depart|date_longue(False) }}{% endif %}
+        {% if eleve.date_depart %} - {{ _("le") }} {{ eleve.date_depart|date_longue(False) }}{% endif %}
         · {{ _(eleve.libelle_motif_depart) }}
         {% if eleve.ecole_destination %} · {{ _("vers") }} {{ eleve.ecole_destination }}{% endif %}
         {% if eleve.details_depart %}<br>{{ eleve.details_depart }}{% endif %}
@@ -59,7 +67,7 @@
     <div><dt>{{ _("Matricule") }}</dt><dd class="stat-chiffre-texte">{{ eleve.matricule }}</dd></div>
     <div><dt>{{ _("Genre") }}</dt><dd class="stat-chiffre-texte">{{ _(eleve.sexe|genre_libelle) }}</dd></div>
     {% if vue_gestion %}
-      <div><dt>{{ _("Moyenne générale") }}</dt><dd>{% if moyenne is not none %}{{ moyenne }}<small>/ {{ 10 if eleve.classe.niveau <= 6 else 20 }}</small>{% else %}—{% endif %}</dd></div>
+      <div><dt>{{ _("Moyenne générale") }}</dt><dd>{% if moyenne is not none %}{{ moyenne }}<small>/ {{ 10 if eleve.classe.niveau <= 6 else 20 }}</small>{% else %}-{% endif %}</dd></div>
       <div><dt>{{ _("Dossier") }}</dt><dd><span class="badge {{ 'badge-ok' if eleve.statut_dossier == 'complet' else 'badge-attention' }}">{{ _(eleve.statut_dossier) }}</span></dd></div>
     {% endif %}
   </dl>
@@ -80,13 +88,13 @@
     {% if eleve.photo_mime %}<img class="photo-eleve" src="{{ url_for('eleves.photo', eleve_id=eleve.id) }}" alt="Photo de {{ eleve.nom_complet }}">{% endif %}
     <dl class="fiche-eleve-champs">
       <dt>{{ _("Année scolaire") }}</dt><dd>{{ eleve.classe.annee_scolaire }}</dd>
-      <dt>{{ _("Naissance") }}</dt><dd>{{ eleve.date_naissance.strftime("%d/%m/%Y") if eleve.date_naissance else "—" }}{% if eleve.lieu_naissance %} {{ _("à") }} {{ eleve.lieu_naissance }}{% endif %}</dd>
+      <dt>{{ _("Naissance") }}</dt><dd>{{ eleve.date_naissance.strftime("%d/%m/%Y") if eleve.date_naissance else "-" }}{% if eleve.lieu_naissance %} {{ _("à") }} {{ eleve.lieu_naissance }}{% endif %}</dd>
       {% if eleve.nationalite %}<dt>{{ _("Nationalité") }}</dt><dd>{{ eleve.nationalite }}</dd>{% endif %}
       {% if eleve.adresse %}<dt>{{ _("Adresse") }}</dt><dd>{{ eleve.adresse }}</dd>{% endif %}
       {% if eleve.nom_pere %}<dt>{{ _("Père") }}</dt><dd>{{ eleve.nom_pere }}</dd>{% endif %}
       {% if eleve.nom_mere %}<dt>{{ _("Mère") }}</dt><dd>{{ eleve.nom_mere }}</dd>{% endif %}
-      <dt>{{ _("Téléphone parent") }}</dt><dd>{{ eleve.telephone_parent or "—" }}</dd>
-      {% if eleve.personne_urgence or eleve.telephone_urgence %}<dt>{{ _("Urgence") }}</dt><dd>{{ eleve.personne_urgence or "" }}{% if eleve.telephone_urgence %} — {{ eleve.telephone_urgence }}{% endif %}</dd>{% endif %}
+      <dt>{{ _("Téléphone parent") }}</dt><dd>{{ eleve.telephone_parent or "-" }}</dd>
+      {% if eleve.personne_urgence or eleve.telephone_urgence %}<dt>{{ _("Urgence") }}</dt><dd>{{ eleve.personne_urgence or "" }}{% if eleve.telephone_urgence %} - {{ eleve.telephone_urgence }}{% endif %}</dd>{% endif %}
       {% if eleve.ecole_origine %}<dt>{{ _("École d'origine") }}</dt><dd>{{ eleve.ecole_origine }}</dd>{% endif %}
       <dt>{{ _("Inscrit le") }}</dt><dd>{{ eleve.date_inscription.strftime("%d/%m/%Y") }}</dd>
     </dl>
@@ -122,7 +130,7 @@
       <ul>
         {% for p in eleve.parents %}
           <li>
-            {{ p.nom_complet }} ({{ p.email }}{% if p.telephone %} — {{ p.telephone }}{% endif %})
+            {{ p.nom_complet }} ({{ p.email }}{% if p.telephone %} - {{ p.telephone }}{% endif %})
             <form method="post" action="{{ url_for('eleves.retirer_parent', eleve_id=eleve.id, parent_id=p.id) }}" style="display:inline;">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button type="submit">{{ _("Retirer") }}</button>
@@ -149,7 +157,7 @@
         <p class="lien-secondaire">{{ _("Aucun autre compte parent actif disponible pour l'instant.") }}</p>
       {% endif %}
     {% else %}
-      <p class="lien-secondaire">{{ _("Maximum de") }} {{ max_parents }} {{ _("parents atteint — retire un parent avant d'en ajouter un autre.") }}</p>
+      <p class="lien-secondaire">{{ _("Maximum de") }} {{ max_parents }} {{ _("parents atteint - retire un parent avant d'en ajouter un autre.") }}</p>
     {% endif %}
   {% endif %}
 
@@ -157,13 +165,13 @@
     <p>
       <strong>{{ _("Moyenne générale (") }}{{ eleve.classe.annee_scolaire }}) :</strong>
       {% if moyenne is not none %}
-        {{ moyenne }}/{{ 10 if eleve.classe.niveau <= 6 else 20 }} —
+        {{ moyenne }}/{{ 10 if eleve.classe.niveau <= 6 else 20 }} -
         <span class="{% if reussite %}solde-ok{% else %}solde-du{% endif %}">
           {{ _("Admissible" if reussite else "Sous le seuil requis") }}
         </span>
         {{ _("(seuil :") }} {{ seuil }})
       {% else %}
-        {{ _("Aucune note enregistrée cette année — admission indéterminable.") }}
+        {{ _("Aucune note enregistrée cette année - admission indéterminable.") }}
       {% endif %}
     </p>
     {% if not eleve.actif %}
@@ -217,7 +225,7 @@
     <h2>{{ _("Livres empruntés") }}</h2>
     <ul>
       {% for p in livres_empruntes %}
-        <li>{{ p.livre.titre }} — {{ _("à rendre le") }} <span class="{% if p.en_retard %}solde-du{% endif %}">{{ p.date_retour_prevue.strftime("%d/%m/%Y")|ltr }}</span></li>
+        <li>{{ p.livre.titre }} - {{ _("à rendre le") }} <span class="{% if p.en_retard %}solde-du{% endif %}">{{ p.date_retour_prevue.strftime("%d/%m/%Y")|ltr }}</span></li>
       {% endfor %}
     </ul>
   {% endif %}
@@ -229,7 +237,7 @@
         <li class="carte-demande">
           <div class="infos">
             <strong>{{ h.annee_scolaire }}</strong>
-            <span>{{ h.classe.nom }} — {{ h.resultat }}</span>
+            <span>{{ h.classe.nom }} - {{ h.resultat }}</span>
           </div>
         </li>
       {% endfor %}

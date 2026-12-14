@@ -23,7 +23,7 @@
           <a href="{{ lien_campagne }}" dir="ltr">{{ lien_campagne }}</a>
           <button type="button" class="lien-ecole-copier" data-lien="{{ lien_campagne }}" data-copie="{{ _('Lien copié') }}"
                   onclick="var b=this; navigator.clipboard.writeText(b.dataset.lien).then(function(){ var t=b.textContent; b.textContent=b.dataset.copie; setTimeout(function(){ b.textContent=t; }, 1600); });">{{ _("Copier le lien") }}</button>
-          <a class="lien-ecole-copier" target="_blank" rel="noopener" href="https://wa.me/?text={{ (_('Pré-inscription en ligne') ~ ' — ' ~ etab.nom ~ ' : ' ~ lien_campagne)|urlencode }}">{{ _("Partager sur WhatsApp") }}</a>
+          <a class="lien-ecole-copier" target="_blank" rel="noopener" href="https://wa.me/?text={{ (_('Pré-inscription en ligne') ~ ' - ' ~ etab.nom ~ ' : ' ~ lien_campagne)|urlencode }}">{{ _("Partager sur WhatsApp") }}</a>
         </span>
       {% else %}
         <p>{{ _("Tant que la campagne est fermée, le formulaire n'est pas accessible aux familles, même avec le lien.") }}</p>
@@ -44,7 +44,7 @@
           <tr>
             <td>{{ d.date_creation.strftime("%d/%m/%Y")|ltr }}</td>
             <td><a href="{{ url_for('preinscriptions.detail', demande_id=d.id) }}">{{ d.nom_candidat }}</a></td>
-            <td>{{ d.classe_demandee.nom if d.classe_demandee else "—" }}</td>
+            <td>{{ d.classe_demandee.nom if d.classe_demandee else "-" }}</td>
             <td>{{ d.nom_parent }}<br><span class="lien-secondaire">{{ d.telephone_parent|ltr }}</span></td>
             <td>{{ _(d.libelle_statut) }}</td>
           </tr>

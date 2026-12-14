@@ -39,6 +39,9 @@ class ParametreEtablissement(AppartientEcole, db.Model):
     inspection_arabe = db.Column(db.String(160))
     email_documents = db.Column(db.String(120))
     directeur_primaire = db.Column(db.String(120))
+    # Signataires propres à un type de document (JSON : {type: {nom, qualite, genre}}) ;
+    # sans entrée, le signataire par défaut ci-dessus s'applique.
+    signataires_json = db.Column(db.Text)
 
     @staticmethod
     def get():

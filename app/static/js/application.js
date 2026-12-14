@@ -109,3 +109,26 @@
     });
   });
 })();
+
+/* Numéros de téléphone : un seul numéro par champ. Deux numéros séparés par
+   « / » rendent le contact WhatsApp invalide : alerte dès la saisie. */
+(function () {
+  var SEPARATEUR = /[\/;,\\|]|\s(?:et|ou)\s/i;
+  var MESSAGE = "Un seul numéro par champ : mets le second dans « Autre numéro ».";
+  document.addEventListener("input", function (e) {
+    var champ = e.target;
+    if (!champ.matches || !champ.matches("input[data-un-numero]")) return;
+    var alerte = champ.parentNode.querySelector(".alerte-numero");
+    var invalide = SEPARATEUR.test(champ.value) || (champ.value.replace(/\D/g, "").length > 15);
+    champ.setCustomValidity(invalide ? MESSAGE : "");
+    if (invalide && !alerte) {
+      alerte = document.createElement("small");
+      alerte.className = "alerte-numero";
+      alerte.setAttribute("role", "alert");
+      alerte.textContent = MESSAGE;
+      champ.parentNode.appendChild(alerte);
+    } else if (!invalide && alerte) {
+      alerte.remove();
+    }
+  });
+})();

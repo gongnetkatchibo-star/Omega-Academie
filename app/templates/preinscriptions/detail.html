@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ _("Pré-inscription") }} — {{ d.nom_candidat }}{% endblock %}
+{% block title %}{{ _("Pré-inscription") }} - {{ d.nom_candidat }}{% endblock %}
 {% block content %}
   {{ fil_ariane(("Pré-inscriptions", url_for('preinscriptions.liste')), (d.nom_candidat, None)) }}
   <h1>{{ d.nom_candidat }}</h1>
@@ -8,17 +8,17 @@
   {% endwith %}
   <dl class="fiche-eleve-champs">
     <dt>{{ _("Référence") }}</dt><dd>{{ d.reference|ltr }}</dd>
-    <dt>{{ _("Statut") }}</dt><dd>{{ _(d.libelle_statut) }}{% if d.motif_refus %} — {{ d.motif_refus }}{% endif %}</dd>
+    <dt>{{ _("Statut") }}</dt><dd>{{ _(d.libelle_statut) }}{% if d.motif_refus %} - {{ d.motif_refus }}{% endif %}</dd>
     <dt>{{ _("Reçue le") }}</dt><dd>{{ d.date_creation.strftime("%d/%m/%Y %H:%M")|ltr }}</dd>
-    <dt>{{ _("Genre") }}</dt><dd>{{ _(d.sexe|genre_libelle) if d.sexe else "—" }}</dd>
-    <dt>{{ _("Naissance") }}</dt><dd>{{ d.date_naissance.strftime("%d/%m/%Y") if d.date_naissance else "—" }}{% if d.lieu_naissance %} {{ _("à") }} {{ d.lieu_naissance }}{% endif %}</dd>
-    <dt>{{ _("Classe demandée") }}</dt><dd>{{ d.classe_demandee.nom if d.classe_demandee else "—" }}</dd>
+    <dt>{{ _("Genre") }}</dt><dd>{{ _(d.sexe|genre_libelle) if d.sexe else "-" }}</dd>
+    <dt>{{ _("Naissance") }}</dt><dd>{{ d.date_naissance.strftime("%d/%m/%Y") if d.date_naissance else "-" }}{% if d.lieu_naissance %} {{ _("à") }} {{ d.lieu_naissance }}{% endif %}</dd>
+    <dt>{{ _("Classe demandée") }}</dt><dd>{{ d.classe_demandee.nom if d.classe_demandee else "-" }}</dd>
     {% if d.ecole_origine %}<dt>{{ _("École d'origine") }}</dt><dd>{{ d.ecole_origine }}</dd>{% endif %}
     <dt>{{ _("Parent") }}</dt><dd>{{ d.nom_parent }}</dd>
     <dt>{{ _("Téléphone") }}</dt><dd>{{ d.telephone_parent|ltr }} · <a href="https://wa.me/{{ d.telephone_parent.lstrip('+') }}" target="_blank" rel="noopener">{{ icone("whatsapp") }} WhatsApp</a></dd>
     {% if d.email_parent %}<dt>{{ _("Email") }}</dt><dd>{{ d.email_parent }}</dd>{% endif %}
     {% if d.message %}<dt>{{ _("Message") }}</dt><dd>{{ d.message }}</dd>{% endif %}
-    {% if d.test_niveau %}<dt>{{ _("Test de niveau") }}</dt><dd><a href="{{ url_for('tests_niveau.liste') }}">{{ d.test_niveau.date_test.strftime("%d/%m/%Y") }} — {{ d.test_niveau.classe_demandee.nom }}</a></dd>{% endif %}
+    {% if d.test_niveau %}<dt>{{ _("Test de niveau") }}</dt><dd><a href="{{ url_for('tests_niveau.liste') }}">{{ d.test_niveau.date_test.strftime("%d/%m/%Y") }} - {{ d.test_niveau.classe_demandee.nom }}</a></dd>{% endif %}
   </dl>
 
   {% if d.statut == "nouvelle" %}

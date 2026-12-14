@@ -8,7 +8,7 @@ from app.main import main_bp
 from app.models.user import ROLES_DIRECTION, ROLES_PERSONNEL
 from app.models.eleve import Eleve
 from app.models.telephone import NumeroTelephone, OPERATEURS_TCHAD
-from app.utils import normaliser_numero_tchad
+from app.utils import mot_de_passe_courant, normaliser_numero_tchad
 from app.services.guides import guides_pour, guide_pour, DESCRIPTION_PLATEFORME
 from app.services.temps import maintenant
 from app.services.tableau_de_bord import donnees_tableau_de_bord
@@ -67,7 +67,7 @@ def _modules_pour(role):
     modules.append({"label": "Annonces", "endpoint": "communication.liste",
                      "description": "Communications internes."})
     modules.append({"label": "Assistant", "endpoint": "assistant.index",
-                     "description": "Aperçu de l'assistant (aucune IA connectée)."})
+                     "description": "Réponses rapides sur les données de l'école."})
 
     if role == "developpeur":
         # Accès complet : toutes les cartes, direction comme personnel.
@@ -90,7 +90,7 @@ def _modules_pour(role):
 
 def _cartes_enfants(enfants):
     """Pour chaque enfant : solde de la scolarité, absences non
-    justifiées de l'année et prochains devoirs — de quoi voir d'un coup
+    justifiées de l'année et prochains devoirs - de quoi voir d'un coup
     d'œil ce qui demande attention."""
     from app.models.absence import Absence
     from app.models.cahier_textes import SeanceCahier
@@ -137,15 +137,15 @@ def index():
         mon_dossier_eleve = Eleve.query.filter_by(user_id=user.id, actif=True).first()
 
     # Tout compte peut avoir des enfants liés (tout le personnel peut
-    # être parent, décision de la direction, sept. 2026) — pas seulement
+    # être parent, décision de la direction, sept. 2026) - pas seulement
     # le rôle "parent". On affiche la section "Mes enfants" dès qu'il y
     # en a, en plus de l'espace propre au rôle.
     enfants = sorted((e for e in user.enfants if e.actif), key=lambda e: e.nom_complet)
     cartes_enfants = _cartes_enfants(enfants)
 
-    # Rappel de sauvegarde — seulement visible pour ceux qui ont
+    # Rappel de sauvegarde - seulement visible pour ceux qui ont
     # réellement le droit d'en déclencher une (respecte la matrice de
-    # permissions, pas une liste de rôles fixe — sept. 2026).
+    # permissions, pas une liste de rôles fixe - sept. 2026).
     alerte_sauvegarde = None
     from app.services.permissions import role_a_acces
     if role_a_acces(user.role, "sauvegarde", []):
@@ -250,7 +250,7 @@ def aide():
 @main_bp.route("/guide/<cle>")
 @login_required
 def guide(cle):
-    """Guide d'utilisation d'un module — seulement ceux des modules
+    """Guide d'utilisation d'un module - seulement ceux des modules
     auxquels le compte a accès."""
     fiche = guide_pour(current_user, cle)
     if fiche is None:
@@ -313,6 +313,39 @@ def double_verification():
     )
 
 
+@main_bp.route("/mot-de-passe-provisoire", methods=["GET", "POST"])
+@login_required
+@limiter.limit("10 per minute", methods=["POST"])
+def mot_de_passe_provisoire():
+    """Première connexion avec le mot de passe provisoire donné par
+    l'administration : le compte ne sert à rien d'autre tant que
+    l'utilisateur n'a pas choisi le sien."""
+    if not current_user.mot_de_passe_provisoire:
+        return redirect(url_for("main.index"))
+    if request.method == "POST":
+        nouveau = request.form.get("nouveau_mot_de_passe", "")
+        confirmation = request.form.get("confirmation", "")
+        if len(nouveau) < 8:
+            flash("Le nouveau mot de passe doit faire au moins 8 caractères.", "error")
+        elif mot_de_passe_courant(nouveau):
+            flash("Ce mot de passe est trop courant : choisis-en un plus difficile à deviner.", "error")
+        elif nouveau != confirmation:
+            flash("Les deux saisies du nouveau mot de passe ne correspondent pas.", "error")
+        elif current_user.verifier_mot_de_passe(nouveau):
+            flash("Choisis un mot de passe différent du mot de passe provisoire.", "error")
+        else:
+            from app.services.journal import journaliser
+            from flask_login import login_user
+            current_user.set_mot_de_passe(nouveau)
+            current_user.mot_de_passe_provisoire = False
+            journaliser("changement_mot_de_passe", cible_type="User", cible_id=current_user.id)
+            db.session.commit()
+            login_user(current_user._get_current_object())
+            flash("Mot de passe enregistré. Bienvenue !", "info")
+            return redirect(url_for("main.index"))
+    return render_template("main/mot_de_passe_provisoire.html")
+
+
 @main_bp.route("/profil/mot-de-passe", methods=["POST"])
 @login_required
 def changer_mot_de_passe():
@@ -323,6 +356,8 @@ def changer_mot_de_passe():
         flash("Le mot de passe actuel est incorrect.", "error")
     elif len(nouveau) < 8:
         flash("Le nouveau mot de passe doit faire au moins 8 caractères.", "error")
+    elif mot_de_passe_courant(nouveau):
+        flash("Ce mot de passe est trop courant : choisis-en un plus difficile à deviner.", "error")
     elif nouveau != confirmation:
         flash("Les deux saisies du nouveau mot de passe ne correspondent pas.", "error")
     elif nouveau == actuel:
@@ -359,7 +394,7 @@ def ajouter_numero():
 
     numero_normalise = normaliser_numero_tchad(saisie)
     if not numero_normalise:
-        flash("Numéro invalide — un mobile tchadien a 8 chiffres et commence par 6 ou 9 (ex. 66 12 34 56).", "error")
+        flash("Numéro invalide - un mobile tchadien a 8 chiffres et commence par 6 ou 9 (ex. 66 12 34 56).", "error")
         return redirect(url_for("main.profil"))
 
     if operateur not in dict(OPERATEURS_TCHAD):
@@ -408,7 +443,9 @@ def page_ecole(identifiant):
     if current_user.is_authenticated:
         return redirect(url_for("main.index"))
     retenir_ecole_d_accueil(etab)
-    return render_template("main/page_ecole.html", etab=etab)
+    from app.services import accueil_ecole
+    return render_template("main/page_ecole.html", etab=etab, position=accueil_ecole.position(etab),
+                           reseaux=accueil_ecole.liens(etab))
 
 
 @main_bp.route("/e/<identifiant>/logo")

@@ -93,7 +93,7 @@ def emettre_facture(ecole_id):
     quantite = request.form.get("quantite", type=int)
     facture = abonnements.emettre(ecole, quantite=quantite, note=request.form.get("note", "").strip())
     db.session.flush()
-    _journaliser(ecole.id, "facture_emise", f"{facture.numero} — {facture.montant} FCFA")
+    _journaliser(ecole.id, "facture_emise", f"{facture.numero} - {facture.montant} FCFA")
     db.session.commit()
     envoyee = abonnements.notifier_facture(facture)
     flash(f"Facture {facture.numero} émise{' et envoyée par email à la direction' if envoyee else ''}.", "info")
@@ -118,7 +118,7 @@ def payer_facture(facture_id):
         else:
             facture.statut, facture.date_paiement, facture.mode_reglement = "payee", date_paiement, mode
             facture.reference_reglement = request.form.get("reference_reglement", "").strip()[:80] or None
-            _journaliser(facture.ecole_id, "facture_payee", f"{facture.numero} — {MODES_REGLEMENT[mode]}")
+            _journaliser(facture.ecole_id, "facture_payee", f"{facture.numero} - {MODES_REGLEMENT[mode]}")
             db.session.commit()
             flash(f"Facture {facture.numero} marquée payée.", "info")
     return redirect(request.form.get("retour") or url_for("plateforme.abonnement", ecole_id=facture.ecole_id))

@@ -20,7 +20,7 @@
         <li class="carte-demande">
           <div class="infos">
             <strong>{{ u.nom_complet }}</strong>
-            <span>{{ u.role }} — {{ u.email }}</span>
+            <span>{{ u.role }} - {{ u.email }}</span>
           </div>
           <div class="actions">
             <form method="post" action="{{ url_for('secretariat.approuver', user_id=u.id) }}">

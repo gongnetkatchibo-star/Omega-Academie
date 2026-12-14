@@ -2,7 +2,7 @@
 {% block title %}{{ _("Passage de classe") }}{% endblock %}
 {% block content %}
   {{ fil_ariane(("Élèves", url_for('eleves.liste')), ("Passage de classe", None)) }}
-  {{ banniere("eleves", "Passage de classe" ~ (" — " ~ classe.nom ~ " " ~ classe.annee_scolaire if classe else "")) }}
+  {{ banniere("eleves", "Passage de classe" ~ (" - " ~ classe.nom ~ " " ~ classe.annee_scolaire if classe else "")) }}
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}<ul class="flashes">{% for category, message in messages %}<li class="flash-{{ category }}">{{ _(message) }}</li>{% endfor %}</ul>{% endif %}
   {% endwith %}
@@ -61,7 +61,7 @@
             <tr>
               <td>{{ e.nom_complet }}</td>
               <td class="{% if b %}{{ 'solde-ok' if b.moyenne >= calcul.seuil else 'solde-du' }}{% endif %}">{{ "%.2f"|format(b.moyenne) if b else "Aucune note" }}</td>
-              <td>{{ b.rang if b else "—" }}</td>
+              <td>{{ b.rang if b else "-" }}</td>
               <td>
                 <select name="decision_{{ e.id }}" aria-label="Décision pour {{ e.nom_complet }}">
                   {% for cle, libelle in decisions.items() %}

@@ -9,7 +9,7 @@
   {% endwith %}
 
   <p><strong>{{ _("Genre :") }}</strong> {{ _(enseignant.user.genre|genre_libelle) }}</p>
-  <p><strong>{{ _("Spécialité :") }}</strong> {{ enseignant.specialite or "—" }}</p>
+  <p><strong>{{ _("Spécialité :") }}</strong> {{ enseignant.specialite or "-" }}</p>
   <p><strong>{{ _("Email :") }}</strong> {{ enseignant.user.email }}</p>
 
   <h2>{{ _("Classes affectées") }}</h2>

@@ -209,7 +209,7 @@ def relancer(pret_id):
         return redirect(url_for("prets.prets"))
     if pret.eleve:
         destinataires = [p.email for p in pret.eleve.parents if p.email]
-        sujet = f"Livre à rendre — {pret.eleve.nom_complet}"
+        sujet = f"Livre à rendre - {pret.eleve.nom_complet}"
         texte = f"{pret.eleve.nom_complet} a emprunté « {pret.livre.titre} »"
     else:
         destinataires = [pret.emprunteur_personnel.email] if pret.emprunteur_personnel else []

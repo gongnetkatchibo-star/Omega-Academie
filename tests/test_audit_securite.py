@@ -156,7 +156,8 @@ def test_bibliotheque_public_et_verrou(client, db, creer_utilisateur):
     assert client.post(f"/bibliotheque/{corrige.id}/verrouiller").status_code == 403
     assert "Corrigé" in _texte(client.get("/bibliotheque/"))
     sur_place = client.get(f"/bibliotheque/{corrige.id}/telecharger")
-    assert sur_place.headers["Cache-Control"] == "no-store"
+    # Un PDF verrouillé n'est jamais remis : on est renvoyé vers la lecture page par page.
+    assert sur_place.status_code == 302 and sur_place.headers["Location"].endswith(f"/bibliotheque/{corrige.id}/lire")
     client.post("/auth/deconnexion")
     connecter(client, "pa@t.td")
     assert "Corrigé" not in _texte(client.get("/bibliotheque/"))

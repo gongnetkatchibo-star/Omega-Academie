@@ -33,8 +33,8 @@
     <thead><tr><th>Élément</th><th class="montant">Montant</th></tr></thead>
     <tbody>
       <tr><td>Salaire de base</td><td class="montant">{{ s.base|fcfa }}</td></tr>
-      {% if s.primes %}<tr><td>Primes et indemnités{% if s.motif_primes %} — {{ s.motif_primes }}{% endif %}</td><td class="montant">+ {{ s.primes|fcfa }}</td></tr>{% endif %}
-      {% if s.retenues %}<tr><td>Retenues{% if s.motif_retenues %} — {{ s.motif_retenues }}{% endif %}</td><td class="montant">− {{ s.retenues|fcfa }}</td></tr>{% endif %}
+      {% if s.primes %}<tr><td>Primes et indemnités{% if s.motif_primes %} - {{ s.motif_primes }}{% endif %}</td><td class="montant">+ {{ s.primes|fcfa }}</td></tr>{% endif %}
+      {% if s.retenues %}<tr><td>Retenues{% if s.motif_retenues %} - {{ s.motif_retenues }}{% endif %}</td><td class="montant">− {{ s.retenues|fcfa }}</td></tr>{% endif %}
       <tr class="net"><td>Net à payer{% if bilingue %} &nbsp; {{ ar("صافي الأجر", "font-size:11pt;") }}{% endif %}</td><td class="montant">{{ s.montant|fcfa }}</td></tr>
     </tbody>
   </table>

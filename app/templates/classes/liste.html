@@ -4,7 +4,7 @@
 {% block content %}
   {{ fil_ariane(("Classes", None)) }}
   {{ banniere("classes", "Classes") }}
-  {% if annee_selectionnee != annee_courante %}<span class="badge-retard">{{ _("année") }} {{ annee_selectionnee }} {{ _("— archive") }}</span>{% endif %}
+  {% if annee_selectionnee != annee_courante %}<span class="badge-retard">{{ _("année") }} {{ annee_selectionnee }} {{ _("- archive") }}</span>{% endif %}
 
   {% if annees_disponibles %}
     <form method="get" style="margin-bottom:12px;">

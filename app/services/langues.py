@@ -23,7 +23,7 @@ import re
 
 from flask import has_request_context, request, session
 
-LANGUES = {"fr": "Français", "ar": "العربية"}
+LANGUES = {"fr": "Français", "en": "English", "ar": "العربية"}
 LANGUE_PAR_DEFAUT = "fr"
 CLE_REQUETE = "toumai.langue"
 
@@ -53,10 +53,14 @@ def traduire(texte, contexte=None, **valeurs):
     from markupsafe import Markup, escape
 
     texte = str(texte)
-    if langue_courante() == "ar":
+    langue = langue_courante()
+    if langue == "ar":
         from app.services.traductions_ar import INTERFACE
         precise = INTERFACE.get(f"{contexte}|{texte}") if contexte else None
         texte = precise or _en_arabe(texte)
+    elif langue == "en":
+        from app.services.traductions_en import INTERFACE as EN
+        texte = (EN.get(f"{contexte}|{texte}") if contexte else None) or EN.get(texte, texte)
     if valeurs:
         texte = texte.format(**{cle: str(valeur) for cle, valeur in valeurs.items()})
     # Échappé (le texte peut contenir un nom saisi par un utilisateur), mais
@@ -73,10 +77,10 @@ def _en_arabe(texte):
     # Libellés partagés avec les documents : mentions, décisions, matières.
     if texte in DOCUMENTS:
         return DOCUMENTS[texte]
-    # Titre composé « Bulletin — Awa Mahamat » : on traduit le début.
-    debut, separateur, fin = texte.partition(" — ")
+    # Titre composé « Bulletin - Awa Mahamat » : on traduit le début.
+    debut, separateur, fin = texte.partition(" - ")
     if separateur and debut in INTERFACE:
-        return f"{INTERFACE[debut]} — {fin}"
+        return f"{INTERFACE[debut]} - {fin}"
     return texte
 
 

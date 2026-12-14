@@ -60,7 +60,7 @@ class Eleve(AppartientEcole, db.Model):
     statut_dossier = db.Column(db.String(20), default="incomplet")
     date_inscription = db.Column(db.DateTime, default=maintenant)
     actif = db.Column(db.Boolean, default=True, nullable=False)
-    # Départ de l'école (radiation) — vide tant que l'élève est inscrit.
+    # Départ de l'école (radiation) - vide tant que l'élève est inscrit.
     date_depart = db.Column(db.Date)
     motif_depart = db.Column(db.String(20))
     details_depart = db.Column(db.String(250))
@@ -125,7 +125,7 @@ class Eleve(AppartientEcole, db.Model):
         """Un dossier est complet quand toutes les informations
         essentielles sont réunies : identité, classe, au moins un parent
         lié, et un téléphone de contact (le sien ou celui d'un parent).
-        Recalculé automatiquement — jamais coché à la main (décision de
+        Recalculé automatiquement - jamais coché à la main (décision de
         la direction, sept. 2026)."""
         return bool(
             self.date_naissance
