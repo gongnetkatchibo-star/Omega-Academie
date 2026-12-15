@@ -3,10 +3,9 @@
 Un PDF ouvert dans le lecteur du navigateur peut toujours être
 enregistré ou imprimé. Pour une ressource « consultation sur place », le
 serveur ne remet donc jamais le fichier : il envoie chaque page en image
-JPEG, marquée au nom de l'école et à la date, que la page de lecture
-affiche sans menu, sans sélection ni impression. Aucun nom de personne
-n'apparaît dans le filigrane, ni celui du lecteur ni celui de qui a mis
-le document en ligne (demande de la direction, déc. 2026)."""
+JPEG, sans aucun filigrane (la page est montrée telle qu'elle est),
+que la page de lecture affiche sans menu, sans sélection ni impression
+(demande de la direction, déc. 2026)."""
 
 import io
 
@@ -41,11 +40,11 @@ def nombre_de_pages(contenu):
 
 
 def page_en_jpeg(contenu, numero, lecteur):
-    """JPEG de la page `numero` (à partir de 1) portant le filigrane du
-    lecteur, ou None."""
+    """JPEG de la page `numero` (à partir de 1), sans filigrane, ou None.
+    `lecteur` est conservé pour compatibilité et n'est plus utilisé."""
     try:
         import pypdfium2
-        from PIL import Image, ImageDraw, ImageFont
+        from PIL import Image
 
         if est_image(contenu):
             # Image verrouillée : même traitement qu'une page de PDF.
@@ -65,18 +64,6 @@ def page_en_jpeg(contenu, numero, lecteur):
             finally:
                 document.close()
 
-        texte = f"{lecteur} · Consultation sur place · {aujourd_hui().strftime('%d/%m/%Y')}"
-        calque = Image.new("RGBA", image.size, (255, 255, 255, 0))
-        dessin = ImageDraw.Draw(calque)
-        try:
-            police = ImageFont.load_default(size=max(18, image.width // 40))
-        except TypeError:
-            police = ImageFont.load_default()
-        pas_x, pas_y = image.width // 2, image.height // 5
-        for y in range(pas_y // 2, image.height, pas_y):
-            for x in range(0, image.width, pas_x):
-                dessin.text((x + (pas_x // 3 if (y // pas_y) % 2 else 0), y), texte, fill=(90, 90, 90, 46), font=police)
-        image = Image.alpha_composite(image.convert("RGBA"), calque).convert("RGB")
         sortie = io.BytesIO()
         image.save(sortie, "JPEG", quality=82)
         return sortie.getvalue()

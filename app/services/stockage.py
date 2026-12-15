@@ -52,6 +52,8 @@ CATEGORIES = {
     "ressources": "Bibliothèque numérique",
     "annonces": "Pièces jointes des annonces",
     "livres": "Couvertures des livres",
+    "fichiers_activite": "Cours en ligne",
+    "remises_devoir": "Devoirs rendus en ligne",
 }
 
 

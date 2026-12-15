@@ -17,6 +17,19 @@
     </details>
   {% endif %}
 
+  {% if echeances %}
+    <section class="panneau" aria-labelledby="titre-echeances-cours">
+      <div class="panneau-tete"><h2 id="titre-echeances-cours">{{ _("Échéances des cours en ligne") }}</h2><a href="{{ url_for('cours.liste') }}">{{ _("Cours en ligne") }}</a></div>
+      <ul class="cours-echeances">
+        {% for a, c in echeances %}
+          <li><span class="cours-echeance-date">{{ a.date_limite.strftime("%d/%m")|ltr }}<small>{{ a.date_limite.strftime("%Hh%M")|ltr }}</small></span>
+            <span>{{ icone(a.icone) }} <a href="{{ url_for('cours.activite', activite_id=a.id) }}">{{ a.titre }}</a>
+              <span class="tdb-discret">{{ _(a.libelle_type) }} · {{ _(c.matiere) }} · {{ c.classe.nom }}</span></span></li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
   {% if par_mois %}
     {% for mois, evenements in par_mois %}
       <h2>{{ (mois|date_longue(False)).split(" ", 1)[1]|capitalize }}</h2>

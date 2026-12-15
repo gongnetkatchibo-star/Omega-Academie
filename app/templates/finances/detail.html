@@ -12,7 +12,7 @@
     <div class="stat-chiffre-principal"><dt>{{ _("Total dû") }}</dt><dd>{{ resume.du|fcfa(False) }}<small>FCFA</small></dd></div>
     <div><dt><i class="ton-encaisse"></i>{{ _("Total payé") }}</dt><dd>{{ resume.paye|fcfa(False) }}<small>FCFA</small></dd></div>
     <div><dt><i class="ton-reste"></i>{{ _("Solde") }}</dt><dd>{{ resume.solde|fcfa(False) }}<small>FCFA</small></dd></div>
-    <div><dt>{{ _("Statut") }}</dt><dd><span class="badge {{ {'PAYÉ': 'badge-ok', 'PARTIEL': 'badge-attention'}.get(resume.statut, 'badge-critique') }}">{{ _(resume.statut) }}</span></dd></div>
+    <div><dt>{{ _("Statut") }}</dt><dd><span class="badge {{ {'PAYÉ': 'badge-ok', 'PARTIEL': 'badge-attention', 'FRAIS NON FIXÉS': 'badge-neutre'}.get(resume.statut, 'badge-critique') }}">{{ _(resume.statut) }}</span></dd></div>
   </dl>
 
   {% if resume.solde > 0 and acces("comptable", "fondateur", "administrateur_general", module="finances") %}

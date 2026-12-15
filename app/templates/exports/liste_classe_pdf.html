@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: a4 portrait; margin: 1.6cm 1.8cm 1.6cm 1.8cm; }
+  body { font-family: Times-Roman, "Times New Roman", serif; color: #000; font-size: 11pt; }
+  .titre { text-align: center; font-size: 15pt; font-weight: bold; letter-spacing: 1pt; margin: 14pt 0 4pt 0; text-decoration: underline; }
+  .sous-titre { text-align: center; font-size: 11.5pt; margin: 0 0 2pt 0; }
+  .effectif { text-align: center; font-size: 10.5pt; margin: 4pt 0 12pt 0; }
+  table.liste { width: 100%; border-collapse: collapse; }
+  table.liste th { border: 0.8pt solid #000; padding: 4pt 5pt; font-size: 10pt; font-weight: bold; text-align: center; background: none; }
+  table.liste td { border: 0.6pt solid #000; padding: 3.5pt 5pt; font-size: 10.5pt; }
+  .c { text-align: center; }
+  .arrete { margin-top: 12pt; font-size: 10.5pt; }
+</style>
+</head>
+<body>
+  {% include "documents_officiels/_entete.html" %}
+  <p class="titre">LISTE NOMINATIVE DES ÉLÈVES</p>
+  <p class="sous-titre">Classe : <strong>{{ classe_nom }}</strong>{% if annee %} &nbsp;-&nbsp; Année scolaire : <strong>{{ annee }}</strong>{% endif %}</p>
+  {% if not noms_seuls %}<p class="effectif">Effectif : <strong>{{ eleves|length }}</strong> &nbsp;(Garçons : {{ garcons }} &nbsp;-&nbsp; Filles : {{ filles }})</p>{% else %}<p class="effectif">Effectif : <strong>{{ eleves|length }}</strong></p>{% endif %}
+  {% if noms_seuls %}
+  {# Noms seuls (protection des données) : ni matricule, ni sexe, ni naissance. #}
+  <table class="liste" repeat="1">
+    <thead><tr><th style="width:10%;">N°</th><th style="width:{{ '90%' if not toutes else '68%' }};">Noms et prénoms</th>{% if toutes %}<th style="width:22%;">Classe</th>{% endif %}</tr></thead>
+    <tbody>
+      {% for e in eleves %}
+        <tr><td class="c">{{ loop.index }}</td><td>{{ e.nom_complet|upper }}</td>{% if toutes %}<td class="c">{{ e.classe.nom }}</td>{% endif %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <table class="liste" repeat="1">
+    <thead>
+      <tr>
+        <th style="width:7%;">N°</th>
+        <th style="width:16%;">Matricule</th>
+        <th style="width:{{ '37%' if not toutes else '29%' }};">Noms et prénoms</th>
+        <th style="width:7%;">Sexe</th>
+        <th style="width:{{ '33%' if not toutes else '27%' }};">Date et lieu de naissance</th>
+        {% if toutes %}<th style="width:14%;">Classe</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in eleves %}
+        <tr>
+          <td class="c">{{ loop.index }}</td>
+          <td class="c">{{ e.matricule or "" }}</td>
+          <td>{{ e.nom_complet|upper }}</td>
+          <td class="c">{{ e.sexe or "" }}</td>
+          <td>{% if e.date_naissance %}{{ e.date_naissance.strftime('%d/%m/%Y') }}{% endif %}{% if e.lieu_naissance %} à {{ e.lieu_naissance }}{% endif %}</td>
+          {% if toutes %}<td class="c">{{ e.classe.nom }}</td>{% endif %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  <p class="arrete">Arrêtée la présente liste au nombre de <strong>{{ eleves|length }}</strong> élève{{ "s" if eleves|length > 1 else "" }}.</p>
+  {% include "documents_officiels/_signature.html" %}
+</body>
+</html>

@@ -42,10 +42,18 @@
         {% endif %}
         <span>{{ ecole_active.nom if ecole_active else nom_plateforme() }}</span>
       </div>
-      <div class="sidebar-utilisateur">
-        <span class="navbar-avatar">{{ current_user.nom_complet|initiales }}</span>
-        <span>{{ current_user.nom_complet }}</span>
-      </div>
+      {# Menu du compte, toujours visible en haut (audit, déc. 2026). #}
+      <details class="sidebar-utilisateur menu-compte">
+        <summary><span class="navbar-avatar">{{ current_user.nom_complet|initiales }}</span>
+          <span>{{ current_user.nom_complet }}</span></summary>
+        <div class="menu-compte-liens">
+          <a href="{{ url_for('main.profil') }}">{{ icone("profil") }} {{ _("Mon profil") }}</a>
+          <form method="post" action="{{ url_for('auth.deconnexion') }}" class="form-deconnexion">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">{{ icone("deconnexion") }} {{ _("Déconnexion") }}</button>
+          </form>
+        </div>
+      </details>
       <nav class="sidebar-liens">
         <a href="{{ url_for('main.index') }}" {% if request.endpoint == "main.index" %}class="lien-actif"{% endif %}>{{ icone("tableau_de_bord") }} {{ _("Tableau de bord") }}</a>
         {% if current_user.role == "developpeur" %}
@@ -58,6 +66,7 @@
             <a href="{{ url_for('finances.detail', eleve_id=e.id) }}">{{ _("Scolarité", contexte="frais") }}</a>
             <a href="{{ url_for('notes.bulletin', eleve_id=e.id) }}">{{ _("Bulletin") }}</a>
             <a href="{{ url_for('cahier_textes.eleve', eleve_id=e.id) }}">{{ _("Devoirs") }}</a>
+            <a href="{{ url_for('cours.liste') }}">{{ _("Cours en ligne") }}</a>
             <a href="{{ url_for('emploi_du_temps.eleve', eleve_id=e.id) }}">{{ _("Emploi du temps") }}</a>
             <a href="{{ url_for('absences.historique', eleve_id=e.id) }}">{{ _("Absences et discipline") }}</a>
           </details>
@@ -69,6 +78,7 @@
               <summary>{{ icone("chapeau") }} {{ _("Mon espace") }}</summary>
               <a href="{{ url_for('eleves.detail', eleve_id=dossier.id) }}">{{ _("Ma fiche") }}</a>
               <a href="{{ url_for('notes.bulletin', eleve_id=dossier.id) }}">{{ _("Mon bulletin") }}</a>
+              <a href="{{ url_for('cours.liste') }}">{{ _("Mes cours en ligne") }}</a>
               <a href="{{ url_for('cahier_textes.eleve', eleve_id=dossier.id) }}">{{ _("Mes devoirs") }}</a>
               <a href="{{ url_for('emploi_du_temps.eleve', eleve_id=dossier.id) }}">{{ _("Mon emploi du temps") }}</a>
               <a href="{{ url_for('absences.historique', eleve_id=dossier.id) }}">{{ _("Mes absences") }}</a>
@@ -102,9 +112,11 @@
         {% set peut_alertes = acces("responsable_pedagogique", "secretaire", *direction, module="alertes") %}
         {% set peut_cahier = est_enseignant or acces("responsable_pedagogique", *direction, module="cahier_textes") %}
         {% set peut_discipline = est_enseignant or acces("responsable_pedagogique", "secretaire", *direction, module="discipline") %}
-        {% if peut_notes or peut_edt or peut_enseignants or peut_suivi or peut_alertes or peut_cahier or peut_discipline %}
-          <details class="sidebar-deroulant" {% if module_actif in ["notes", "absences", "emploi_du_temps", "enseignants", "suivi_cours", "alertes", "cahier_textes", "discipline"] %}open{% endif %}>
+        {% set peut_cours = est_enseignant or acces("responsable_pedagogique", *direction, module="cours_en_ligne") %}
+        {% if peut_cours or peut_notes or peut_edt or peut_enseignants or peut_suivi or peut_alertes or peut_cahier or peut_discipline %}
+          <details class="sidebar-deroulant" {% if module_actif in ["notes", "absences", "emploi_du_temps", "enseignants", "suivi_cours", "alertes", "cahier_textes", "discipline", "cours"] or (request.endpoint or "").startswith("cours.") %}open{% endif %}>
             <summary>{{ icone("pedagogie") }} {{ _("Pédagogie") }}</summary>
+            {% if peut_cours %}<a href="{{ url_for('cours.liste') }}">{{ _("Cours en ligne") }}</a>{% endif %}
             {% if peut_notes %}<a href="{{ url_for('notes.index') }}">{{ _("Notes et bulletins") }}</a>{% endif %}
             {% if est_enseignant %}
               <a href="{{ url_for('absences.index') }}">{{ _("Absences") }}</a>
@@ -130,27 +142,32 @@
           <details class="sidebar-deroulant" {% if module_actif in ["finances", "caisse", "salaires"] %}open{% endif %}>
             <summary>{{ icone("finances") }} {{ _("Finances") }}</summary>
             {% if peut_scolarite %}<a href="{{ url_for('finances.liste') }}">{{ _("Scolarité", contexte="frais") }}</a>{% endif %}
+            {% if peut_scolarite and not peut_classes %}<a href="{{ url_for('classes.liste') }}">{{ _("Frais par classe") }}</a>{% endif %}
             {% if peut_caisse %}<a href="{{ url_for('caisse.liste') }}">{{ _("Caisse") }}</a>{% endif %}
             {% if peut_salaires %}<a href="{{ url_for('salaires.liste') }}">{{ _("Salaires") }}</a>{% endif %}
           </details>
         {% endif %}
         {% if peut_stats %}
-          <a href="{{ url_for('statistiques.tableau') }}" {% if module_actif == "statistiques" %}class="actif" aria-current="page"{% endif %}>{{ icone("tableau_de_bord") }} {{ _("Statistiques") }}</a>
+          <a href="{{ url_for('statistiques.tableau') }}" {% if module_actif == "statistiques" %}class="actif" aria-current="page"{% endif %}>{{ icone("statistiques") }} {{ _("Statistiques") }}</a>
         {% endif %}
 
-        {% if current_user.role == "parent" or current_user.enfants or acces("secretaire", *direction, module="messagerie") %}
-          {% set nb_messages = messages_non_lus() %}
-          <a href="{{ url_for('messagerie.index') }}">{{ icone("messagerie") }} {{ _("Messages") }}{% if nb_messages %} <span class="pastille">{{ nb_messages }}</span>{% endif %}</a>
-        {% endif %}
-        {% if acces("responsable_pedagogique", "secretaire", *direction, module="absences") or acces("comptable", "fondateur", "administrateur_general", module="finances") %}
-          <a href="{{ url_for('relances.index') }}" {% if module_actif == "relances" %}class="lien-actif"{% endif %}>{{ icone("relances") }} {{ _("Relances WhatsApp") }}</a>
-        {% endif %}
-        <a href="{{ url_for('communication.liste') }}">{{ icone("annonces") }} {{ _("Annonces") }}</a>
-        <a href="{{ url_for('calendrier.index') }}" {% if module_actif == "calendrier" %}class="lien-actif"{% endif %}>{{ icone("calendrier") }} {{ _("Calendrier scolaire") }}</a>
-        <a href="{{ url_for('bibliotheque.liste') }}">{{ icone("bibliotheque") }} {{ _("Bibliothèque") }}</a>
-        {% if acces("bibliothecaire", *direction, module="prets") %}
-          <a href="{{ url_for('prets.catalogue') }}" {% if module_actif == "prets" %}class="lien-actif"{% endif %}>{{ icone("livre") }} {{ _("Livres et prêts") }}</a>
-        {% endif %}
+        {# Communication et vie scolaire regroupées (audit, déc. 2026) : même
+           liens qu'avant, moins d'entrées au premier niveau. #}
+        {% set peut_messages = current_user.role == "parent" or current_user.enfants or acces("secretaire", *direction, module="messagerie") %}
+        {% set nb_messages = messages_non_lus() if peut_messages else 0 %}
+        {% set peut_relances = acces("responsable_pedagogique", "secretaire", *direction, module="absences") or acces("comptable", "fondateur", "administrateur_general", module="finances") %}
+        <details class="sidebar-deroulant" {% if module_actif in ["messagerie", "relances", "communication"] or (request.endpoint or "").split(".")[0] in ["messagerie", "relances", "communication"] %}open{% endif %}>
+          <summary>{{ icone("messagerie") }} {{ _("Communication") }}{% if nb_messages %} <span class="pastille">{{ nb_messages }}</span>{% endif %}</summary>
+          {% if peut_messages %}<a href="{{ url_for('messagerie.index') }}">{{ _("Messages") }}{% if nb_messages %} <span class="pastille">{{ nb_messages }}</span>{% endif %}</a>{% endif %}
+          <a href="{{ url_for('communication.liste') }}">{{ _("Annonces") }}</a>
+          {% if peut_relances %}<a href="{{ url_for('relances.index') }}">{{ _("Relances WhatsApp") }}</a>{% endif %}
+        </details>
+        <details class="sidebar-deroulant" {% if module_actif in ["calendrier", "prets", "bibliotheque"] or (request.endpoint or "").split(".")[0] in ["calendrier", "prets", "bibliotheque"] %}open{% endif %}>
+          <summary>{{ icone("vie_scolaire") }} {{ _("Vie scolaire") }}</summary>
+          <a href="{{ url_for('calendrier.index') }}">{{ _("Calendrier scolaire") }}</a>
+          <a href="{{ url_for('bibliotheque.liste') }}">{{ _("Bibliothèque") }}</a>
+          {% if acces("bibliothecaire", *direction, module="prets") %}<a href="{{ url_for('prets.catalogue') }}">{{ _("Livres et prêts") }}</a>{% endif %}
+        </details>
         <a href="{{ url_for('assistant.index') }}">{{ icone("assistant") }} {{ _("Assistant") }}</a>
 
         {% set peut_demandes = acces("secretaire", "fondateur", "administrateur_general", module="secretariat") %}
@@ -168,18 +185,14 @@
             {% if peut_permissions %}<a href="{{ url_for('dev.permissions') }}">{{ _("Permissions") }}</a>{% endif %}
             {% if peut_sauvegarde %}<a href="{{ url_for('sauvegarde.exporter') }}">{{ _("Télécharger une sauvegarde") }}</a>{% endif %}
             {% if peut_abonnement %}
+              <span class="sidebar-sous-titre">{{ nom_plateforme() }}</span>
               <a href="{{ url_for('gouvernance.abonnement') }}">{{ _("Abonnement et stockage") }}</a>
               <a href="{{ url_for('gouvernance.assistance') }}">{{ _("Assistance de la plateforme") }}{% if demandes_non_lues_ecole() %} <span class="pastille">{{ demandes_non_lues_ecole() }}</span>{% endif %}</a>
             {% endif %}
           </details>
         {% endif %}
 
-        <a href="{{ url_for('main.aide') }}" {% if request.endpoint in ("main.aide", "main.guide") %}class="lien-actif"{% endif %}>{{ icone("livre") }} {{ _("Aide") }}</a>
-        <a href="{{ url_for('main.profil') }}">{{ icone("profil") }} {{ _("Mon profil") }}</a>
-        <form method="post" action="{{ url_for('auth.deconnexion') }}" class="form-deconnexion">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit">{{ icone("deconnexion") }} {{ _("Déconnexion") }}</button>
-        </form>
+        <a href="{{ url_for('main.aide') }}" {% if request.endpoint in ("main.aide", "main.guide") %}class="lien-actif"{% endif %}>{{ icone("aide") }} {{ _("Aide") }}</a>
       </nav>
       <button type="button" id="bouton-installer" class="bouton-installer" hidden>{{ icone("telecharger") }} {{ _("Installer l'application") }}</button>
       <div class="sidebar-pied"><img class="sidebar-pied-logo" src="{{ url_for('static', filename='images/logo-toumai.svg') }}?v={{ version_fichier_statique('images/logo-toumai.svg') }}" alt=""><span>{{ _("Propulsé par") }} <strong>{{ nom_plateforme() }}</strong></span></div>
@@ -188,6 +201,8 @@
       <div class="barre-devise">
         {% if ecole_active and ecole_active.logo %}<img class="barre-devise-logo" src="{{ url_for('main.image_ecole', image='logo') }}" alt="">{% endif %}
         <span class="barre-devise-texte">{{ (ecole_active.devise or ecole_active.nom) if ecole_active else nom_plateforme() }}</span>
+        {# Sur téléphone, le sigle remplace un nom long coupé (audit, déc. 2026). #}
+        {% if ecole_active and ecole_active.sigle and not ecole_active.devise %}<span class="barre-devise-sigle">{{ ecole_active.sigle }}</span>{% endif %}
         {% if peut_classes or peut_enseignants or peut_roles %}
           <form method="get" action="{{ url_for('main.recherche') }}" class="recherche-globale" role="search">
             <input type="search" name="q" placeholder="{{ _('Rechercher un nom...') }}" aria-label="{{ _('Rechercher un élève, un enseignant ou un compte') }}" minlength="2" required>

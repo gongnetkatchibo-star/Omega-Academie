@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Cours en ligne") }}{% endblock %}
+{% block content %}
+  {{ fil_ariane(("Cours en ligne", None)) }}
+  {{ banniere("cours", "Cours en ligne", "Les cours, documents, devoirs, quiz et forums de chaque classe.") }}
+  {% include "cours/_flash.html" %}
+
+  {% if a_creer %}
+    <section class="panneau">
+      <div class="panneau-tete"><h2>{{ _("Créer l'espace de cours d'une classe") }}</h2></div>
+      <p class="tdb-sous-titre">{{ _("Un espace par classe et par matière que tu enseignes. Les élèves de la classe et leurs parents y ont accès.") }}</p>
+      <div class="cours-a-creer">
+        {% for a in a_creer %}
+          <form method="post" action="{{ url_for('cours.nouveau') }}" class="cours-a-creer-ligne">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="classe_id" value="{{ a.classe_id }}">
+            <input type="hidden" name="matiere" value="{{ a.matiere }}">
+            <strong>{{ _(a.matiere) }} · {{ a.classe.nom }}</strong>
+            <select name="format" aria-label="{{ _('Organisation du cours') }}">
+              {% for cle, lib in formats.items() %}<option value="{{ cle }}">{{ _("Par") }} {{ _(lib)|lower }}</option>{% endfor %}
+            </select>
+            <button type="submit" class="bouton bouton-plein">{{ icone("plus") }} {{ _("Créer le cours") }}</button>
+          </form>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if echeances %}
+    <section class="panneau">
+      <div class="panneau-tete"><h2>{{ _("Échéances à venir") }}</h2><a href="{{ url_for('calendrier.index') }}">{{ _("Calendrier scolaire") }}</a></div>
+      <ul class="cours-echeances">
+        {% for a, c in echeances %}
+          <li>
+            <span class="cours-echeance-date">{{ a.date_limite.strftime("%d/%m")|ltr }}<small>{{ a.date_limite.strftime("%Hh%M")|ltr }}</small></span>
+            <span>{{ icone(a.icone) }} <a href="{{ url_for('cours.activite', activite_id=a.id) }}">{{ a.titre }}</a>
+              <span class="tdb-discret">{{ _(a.libelle_type) }} · {{ _(c.matiere) }} · {{ c.classe.nom }}</span></span>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  {% if cours %}
+    <div class="cours-grille">
+      {% for c in cours %}
+        <a class="cours-carte" href="{{ url_for('cours.voir', cours_id=c.id) }}">
+          <span class="cours-carte-bandeau">{{ _(c.matiere) }}</span>
+          <strong>{{ c.titre }}</strong>
+          <span class="tdb-discret">{{ c.classe.nom }} · {{ c.sections|length }} {{ _("sections") }}</span>
+          {% if progressions.get(c.id) %}
+            {% set p = progressions[c.id] %}
+            <span class="cours-progression" aria-label="{{ _('Progression') }} {{ p[2] }} %"><span style="width: {{ p[2] }}%"></span></span>
+            <span class="tdb-discret">{{ p[0] }}/{{ p[1] }} {{ _("terminés") }} · {{ p[2] }} %</span>
+          {% endif %}
+        </a>
+      {% endfor %}
+    </div>
+  {% elif not a_creer %}
+    {{ etat_vide("Aucun cours en ligne pour l'instant.", "cours") }}
+  {% endif %}
+{% endblock %}

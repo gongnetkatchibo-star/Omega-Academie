@@ -52,8 +52,10 @@ def paginer_liste(elements, par_page=PAR_PAGE):
 
 def liens_pagination(page):
     """Barre « Précédent / Suivant » qui conserve les filtres de l'adresse."""
+    from app.services.langues import traduire as t
+
     if page.nb_pages <= 1:
-        return Markup(f'<p class="pagination-resume">{page.total} résultat(s)</p>') if page.total else Markup("")
+        return Markup(f'<p class="pagination-resume">{t("{n} résultat(s)", n=page.total)}</p>') if page.total else Markup("")
 
     def lien(numero, libelle, actif=True):
         if not actif:
@@ -66,8 +68,8 @@ def liens_pagination(page):
 
     return Markup(
         '<nav class="pagination" aria-label="Pages">'
-        + lien(page.numero - 1, "← Précédent", page.numero > 1)
-        + f'<span class="pagination-resume">{page.premier}-{page.dernier} sur {page.total} · page {page.numero}/{page.nb_pages}</span>'
-        + lien(page.numero + 1, "Suivant ›", page.numero < page.nb_pages)
+        + lien(page.numero - 1, str(t("← Précédent")), page.numero > 1)
+        + f'<span class="pagination-resume">{page.premier}-{page.dernier} {t("sur")} {page.total} · {t("page {page}/{total}", page=page.numero, total=page.nb_pages)}</span>'
+        + lien(page.numero + 1, str(t("Suivant ›")), page.numero < page.nb_pages)
         + "</nav>"
     )

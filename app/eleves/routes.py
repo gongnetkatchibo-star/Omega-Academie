@@ -137,6 +137,105 @@ def _lignes_export_eleves(classe_id=None, cycle=None):
     return entetes, lignes
 
 
+def _liste_nominative_pdf(classe_obj, nom_fichier, noms_seuls=False):
+    """Liste nominative mise en page comme un document Word officiel
+    (en-tête de l'école, titre, effectif, numérotation, mention « arrêtée »
+    et signature), et non une copie du tableau Excel (déc. 2026)."""
+    from flask import make_response
+    from sqlalchemy.orm import joinedload
+    from app.services.documents_officiels import contexte_entete_officiel
+    from app.utils import html_vers_pdf, en_ligne
+
+    requete = Eleve.query.filter_by(actif=True).options(joinedload(Eleve.classe))
+    if classe_obj:
+        requete = requete.filter_by(classe_id=classe_obj.id)
+    eleves = requete.order_by(Eleve.nom_complet).all()
+    cycle = cycle_du_role(current_user.role)
+    if cycle:
+        eleves = [e for e in eleves if classe_dans_le_cycle(e.classe, cycle)]
+    if not classe_obj:
+        eleves.sort(key=lambda e: (e.classe.nom if e.classe else "", e.nom_complet or ""))
+    sexes = [(e.sexe or "").upper() for e in eleves]
+    html = render_template(
+        "exports/liste_classe_pdf.html", eleves=eleves, toutes=classe_obj is None,
+        classe_nom=classe_obj.nom if classe_obj else "Toutes les classes",
+        annee=classe_obj.annee_scolaire if classe_obj else None,
+        garcons=sexes.count("M"), filles=sexes.count("F"), noms_seuls=noms_seuls,
+        **contexte_entete_officiel(),
+    )
+    reponse = make_response(html_vers_pdf(html))
+    reponse.headers["Content-Type"] = "application/pdf"
+    reponse.headers["Content-Disposition"] = en_ligne(f"liste_{'noms_' if noms_seuls else ''}{nom_fichier}.pdf")
+    return reponse
+
+
+@eleves_bp.route("/registre-matricule")
+@login_required
+@roles_required(*ROLES_GESTION, module="eleves")
+def registre_matricule():
+    """Registre matricule : tous les élèves inscrits depuis l'ouverture,
+    y compris ceux qui sont partis, dans l'ordre des matricules, avec la
+    date d'entrée et la date et le motif de sortie. C'est le document que
+    demande l'inspection (audit, déc. 2026)."""
+    from flask import make_response
+    from sqlalchemy.orm import joinedload
+    from app.services.documents_officiels import contexte_entete_officiel
+    from app.utils import html_vers_pdf, en_ligne
+
+    eleves = Eleve.query.options(joinedload(Eleve.classe)).all()
+    cycle = cycle_du_role(current_user.role)
+    if cycle:
+        eleves = [e for e in eleves if classe_dans_le_cycle(e.classe, cycle)]
+    eleves.sort(key=lambda e: ((e.date_inscription or datetime.min), e.matricule or ""))
+    html = render_template(
+        "exports/registre_matricule_pdf.html", eleves=eleves, motifs=LIBELLES_MOTIF_DEPART,
+        presents=sum(1 for e in eleves if e.actif), partis=sum(1 for e in eleves if not e.actif),
+        **contexte_entete_officiel(),
+    )
+    reponse = make_response(html_vers_pdf(html))
+    reponse.headers["Content-Type"] = "application/pdf"
+    reponse.headers["Content-Disposition"] = en_ligne("registre_matricule.pdf")
+    return reponse
+
+
+@eleves_bp.route("/fiche-statistique-rentree")
+@login_required
+@roles_required(*ROLES_GESTION, module="eleves")
+def fiche_rentree():
+    """Fiche statistique de rentrée : effectif par classe et par sexe, avec
+    les nouveaux inscrits de l'année et la tranche d'âge (audit, déc. 2026)."""
+    from datetime import date
+    from flask import make_response
+    from app.services.documents_officiels import contexte_entete_officiel
+    from app.utils import html_vers_pdf, en_ligne
+
+    annee = Eleve.annee_scolaire_courante()
+    debut = date(int(annee[:4]), 8, 1)
+    classes = Classe.query.filter_by(annee_scolaire=annee).order_by(Classe.niveau, Classe.nom).all()
+    cycle = cycle_du_role(current_user.role)
+    if cycle:
+        classes = [c for c in classes if classe_dans_le_cycle(c, cycle)]
+    lignes = []
+    for c in classes:
+        eleves = Eleve.query.filter_by(classe_id=c.id, actif=True).all()
+        ages = [debut.year - e.date_naissance.year for e in eleves if e.date_naissance]
+        lignes.append({
+            "classe": c.nom,
+            "garcons": sum(1 for e in eleves if e.sexe == "M"),
+            "filles": sum(1 for e in eleves if e.sexe == "F"),
+            "total": len(eleves),
+            "nouveaux": sum(1 for e in eleves if e.date_inscription and e.date_inscription.date() >= debut),
+            "age_min": min(ages) if ages else None, "age_max": max(ages) if ages else None,
+        })
+    totaux = {k: sum(l[k] for l in lignes) for k in ("garcons", "filles", "total", "nouveaux")}
+    html = render_template("exports/fiche_rentree_pdf.html", lignes=lignes, totaux=totaux, annee=annee,
+                           **contexte_entete_officiel())
+    reponse = make_response(html_vers_pdf(html))
+    reponse.headers["Content-Type"] = "application/pdf"
+    reponse.headers["Content-Disposition"] = en_ligne(f"fiche_statistique_rentree_{annee}.pdf")
+    return reponse
+
+
 @eleves_bp.route("/export/<fmt>")
 @login_required
 @roles_required(*ROLES_GESTION, module="eleves")
@@ -146,13 +245,21 @@ def export(fmt):
     sous_titre = f"Classe : {classe_obj.nom}" if classe_obj else "Toutes classes"
     nom_fichier = f"eleves_{classe_obj.nom}" if classe_obj else "eleves_toutes_classes"
     entetes, lignes = _lignes_export_eleves(classe_id, cycle=cycle_du_role(current_user.role))
+    if request.args.get("contenu") == "noms" and fmt in ("csv", "xlsx"):
+        # Noms seuls (protection des données) : aucune autre information.
+        if classe_obj:
+            entetes, lignes = ["N°", "Noms et prénoms"], [(i, l[1]) for i, l in enumerate(lignes, 1)]
+        else:
+            lignes = sorted(lignes, key=lambda l: (l[3], l[1]))
+            entetes, lignes = ["N°", "Noms et prénoms", "Classe"], [(i, l[1], l[3]) for i, l in enumerate(lignes, 1)]
+        nom_fichier = f"noms_{nom_fichier}"
 
     if fmt == "csv":
         return export_csv(entetes, lignes, nom_fichier)
     if fmt == "xlsx":
         return export_xlsx(entetes, lignes, nom_fichier, "Élèves")
     if fmt == "pdf":
-        return export_pdf_liste("Liste des élèves", sous_titre, entetes, lignes, nom_fichier)
+        return _liste_nominative_pdf(classe_obj, nom_fichier, noms_seuls=request.args.get("contenu") == "noms")
     flash("Format d'export inconnu.", "error")
     return redirect(url_for("eleves.liste"))
 
@@ -672,7 +779,9 @@ def supprimer(eleve_id):
         return redirect(url_for("eleves.detail", eleve_id=eleve.id))
 
     nom, matricule, compte = eleve.nom_complet, eleve.matricule, eleve.compte
-    for modele in (Absence, AppreciationBulletin, Incident, HistoriqueScolaire):
+    from app.models.cours_en_ligne import AchevementActivite, RemiseDevoir, TentativeQuiz
+    for modele in (Absence, AppreciationBulletin, Incident, HistoriqueScolaire,
+                   AchevementActivite, RemiseDevoir, TentativeQuiz):
         modele.query.filter_by(eleve_id=eleve.id).delete()
     eleve.parents = []  # les comptes des parents restent
     db.session.flush()

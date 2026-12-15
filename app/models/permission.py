@@ -23,6 +23,7 @@ MODULES = [
     ("alertes", "Alertes (absences/moyennes)"),
     ("messagerie", "Messagerie parent-école"),
     ("cahier_textes", "Cahier de textes (consultation)"),
+    ("cours_en_ligne", "Cours en ligne (consultation)"),
     ("discipline", "Retards et discipline"),
     ("calendrier", "Calendrier scolaire (modification)"),
     ("prets", "Prêt de livres"),

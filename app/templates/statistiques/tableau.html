@@ -65,8 +65,13 @@
 
         <section class="panneau" aria-labelledby="titre-resultats">
           <div class="panneau-tete"><h2 id="titre-resultats">{{ _("Résultats des élèves") }}</h2></div>
-          <p class="tdb-sous-titre">{{ _("Admis : la moyenne requise est atteinte. Sans note : aucun résultat saisi.") }}</p>
-          {{ graphique.secteurs(secteurs_resultats, _('Admis, non admis et élèves sans note')) }}
+          {% if s.nb_avec_notes %}
+            <p class="tdb-sous-titre">{{ _("Admis : la moyenne requise est atteinte. Sans note : aucun résultat saisi.") }}</p>
+            {{ graphique.secteurs(secteurs_resultats, _('Admis, non admis et élèves sans note')) }}
+          {% else %}
+            {# Un disque « 100 % sans note » n'apprend rien (audit, déc. 2026). #}
+            <p class="tdb-vide">{{ _("Aucun élève n'a encore de notes saisies pour cette sélection.") }}</p>
+          {% endif %}
         </section>
       </div>
 

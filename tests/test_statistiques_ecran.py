@@ -19,7 +19,8 @@ def test_statistiques_vue_d_ensemble_classe_et_finances(client, db, creer_utilis
     page = client.get("/statistiques/").get_data(as_text=True)
     # Chiffres clés en ligne, secteurs pour le sexe, barres pour les classes.
     assert 'class="stat-chiffres"' in page and "Effectif total" in page
-    assert "Répartition par sexe" in page and page.count('class="stat-secteurs"') == 2
+    # Sans aucune note, le disque des résultats est masqué (audit, déc. 2026).
+    assert "Répartition par sexe" in page and page.count('class="stat-secteurs"') == 1
     assert "Effectif par classe" in page and "Taux de réussite par classe" in page and f"vue=classe_{cp1.id}" in page
     assert "Aucun élève n'a encore de notes" in page  # pas d'histogramme sans notes
     detail = client.get(f"/statistiques/?vue=classe_{cp1.id}").get_data(as_text=True)

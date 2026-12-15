@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ sujet.titre }}{% endblock %}
+{% block content %}
+  {{ fil_ariane(("Cours en ligne", url_for('cours.liste')), (cours.titre, url_for('cours.voir', cours_id=cours.id)), (activite.titre, url_for('cours.activite', activite_id=activite.id)), (sujet.titre, None)) }}
+  <h1>{{ sujet.titre }}</h1>
+  {% include "cours/_flash.html" %}
+  {% for m in [sujet] + reponses %}
+    {% if not m.masque or modere %}
+      <article class="panneau cours-message{% if m.masque %} cours-masque{% endif %}">
+        <div class="cours-message-tete">
+          <span class="navbar-avatar">{{ (m.auteur.nom_complet if m.auteur else "?")|initiales }}</span>
+          <strong>{{ m.auteur.nom_complet if m.auteur else "" }}</strong>
+          {% if m.auteur and m.auteur.role == "enseignant" %}<span class="badge badge-ok">{{ _("Enseignant") }}</span>{% endif %}
+          <span class="tdb-discret">{{ m.date.strftime("%d/%m/%Y %Hh%M")|ltr }}</span>
+          {% if modere %}
+            <form method="post" action="{{ url_for('cours.masquer_message', message_id=m.id) }}" class="cours-actions"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit">{{ _("Montrer") if m.masque else _("Masquer") }}</button></form>
+          {% endif %}
+        </div>
+        <div class="cours-texte">{{ m.texte|texte_cours }}</div>
+      </article>
+    {% endif %}
+  {% endfor %}
+  <span id="fin"></span>
+  {% if peut_ecrire %}
+    <form method="post" class="formulaire-etroit">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>{{ _("Répondre") }}<textarea name="texte" rows="4" maxlength="5000" required></textarea></label>
+      <button type="submit" class="bouton bouton-plein">{{ _("Envoyer") }}</button>
+    </form>
+  {% endif %}
+  <p class="lien-secondaire"><a href="{{ url_for('cours.activite', activite_id=activite.id) }}">‹ {{ _("Tous les sujets") }}</a></p>
+{% endblock %}

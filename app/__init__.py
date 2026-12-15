@@ -50,6 +50,11 @@ SECTIONS_DU_MENU = {
     **dict.fromkeys(("classes", "eleves", "tests_niveau", "documents_officiels", "preinscriptions"), "Scolarité"),
     **dict.fromkeys(("notes", "absences", "emploi_du_temps", "enseignants", "suivi_cours", "alertes", "cahier_textes", "discipline"), "Pédagogie"),
     **dict.fromkeys(("finances", "caisse", "salaires"), "Finances"),
+    # Nouveaux groupes du menu (audit, déc. 2026).
+    **dict.fromkeys(("messagerie", "communication", "relances"), "Communication"),
+    **dict.fromkeys(("calendrier", "bibliotheque", "prets"), "Vie scolaire"),
+    "cours": "Pédagogie",
+    **dict.fromkeys(("dev", "secretariat", "sauvegarde", "gouvernance"), "Administration"),
 }
 
 
@@ -290,11 +295,11 @@ def create_app(config_name=None):
         "annonces": "annonce", "communication": "annonce", "assistant": "question", "demandes": "boite",
         "secretariat": "boite", "tableau_de_bord": "accueil", "profil": "personne", "deconnexion": "sortie",
         "dev": "outil", "emploi_du_temps": "calendrier", "notes": "liste", "etablissement": "ecole",
-        "documents": "document", "sauvegarde": "disque", "scolarite": "chapeau", "pedagogie": "livre",
+        "documents": "document", "sauvegarde": "disque", "scolarite": "chapeau", "pedagogie": "tableau-noir", "aide": "bouee", "vie_scolaire": "cloche",
         "administration": "reglages", "plateforme": "globe", "mes_enfants": "eleves", "mon_espace": "chapeau",
         "mon_edt": "calendrier", "roles": "outil", "absences": "calendrier", "relances": "whatsapp",
         "cahier_textes": "crayon", "discipline": "bouclier", "calendrier": "calendrier", "anciens": "dossier",
-        "preinscriptions": "document", "prets": "livre",
+        "preinscriptions": "document", "prets": "livre", "cours": "ecran",
     }
 
     @app.template_global()
@@ -361,8 +366,15 @@ def create_app(config_name=None):
             from app.services import traductions_ar as ar
             texte = f"{jour.day} {ar.MOIS[jour.month - 1]} {jour.year}"
             return f"{ar.JOURS[jour.weekday()]} {texte}" if avec_jour else texte
+        if (langue or langue_courante()) == "en":
+            texte = f"{jour.day} {MOIS_EN[jour.month - 1]} {jour.year}"
+            return f"{JOURS_EN[jour.weekday()]} {texte}" if avec_jour else texte
         texte = f"{'1er' if jour.day == 1 else jour.day} {MOIS[jour.month - 1]} {jour.year}"
         return f"{JOURS[jour.weekday()]} {texte}" if avec_jour else texte
+
+    MOIS_EN = ["January", "February", "March", "April", "May", "June", "July",
+               "August", "September", "October", "November", "December"]
+    JOURS_EN = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
     from app.services.langues import traduire, langue_courante, arabe_pdf, traduction_document
     app.add_template_global(traduire, "_")
@@ -424,8 +436,13 @@ def create_app(config_name=None):
         if rubrique and items and items[0][0] != rubrique:
             morceaux.append('<span class="fil-ariane-sep">›</span>')
             morceaux.append(f'<span class="fil-ariane-section">{escape(t(rubrique))}</span>')
+        # Parents et élèves n'ont pas accès aux listes générales (Élèves,
+        # Finances) : pas de lien qui mènerait à « Accès refusé ».
+        famille = current_user.is_authenticated and current_user.role in ("parent", "eleve")
         for label, url in items:
             morceaux.append('<span class="fil-ariane-sep">›</span>')
+            if url and famille and url.rstrip("/").split("?")[0] in (url_for("eleves.liste").rstrip("/"), url_for("finances.liste").rstrip("/")):
+                url = None
             if url:
                 morceaux.append(f'<a href="{escape(url)}">{escape(t(label))}</a>')
             else:
@@ -767,6 +784,9 @@ def create_app(config_name=None):
     from app.prets import prets_bp
     app.register_blueprint(prets_bp)
 
+    from app.cours import cours_bp
+    app.register_blueprint(cours_bp)
+
     @app.cli.command("creer-compte-initial")
     @click.option("--nom", prompt="Nom complet")
     @click.option("--email", prompt="Email")
@@ -819,6 +839,7 @@ def create_app(config_name=None):
         from app.models.livre import Livre, Pret  # noqa: F401
         from app.models.matiere import MatiereEcole  # noqa: F401
         from app.models.absence import AppelFait  # noqa: F401
+        from app.models import cours_en_ligne  # noqa: F401
 
         db.create_all()
         from app.services.auto_migration import ajouter_colonnes_manquantes

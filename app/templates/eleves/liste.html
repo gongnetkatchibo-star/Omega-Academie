@@ -58,6 +58,11 @@
             <a href="{{ url_for('eleves.export', fmt='csv', classe_id=classe_id) }}">CSV</a>
             <a href="{{ url_for('eleves.export', fmt='xlsx', classe_id=classe_id) }}">Excel</a>
             <a href="{{ url_for('eleves.export', fmt='pdf', classe_id=classe_id) }}" target="_blank" rel="noopener">PDF</a>
+            <a href="{{ url_for('eleves.export', fmt='pdf', classe_id=classe_id, contenu='noms') }}" target="_blank" rel="noopener">{{ _("PDF (noms seuls)") }}</a>
+            <a href="{{ url_for('eleves.export', fmt='xlsx', classe_id=classe_id, contenu='noms') }}">{{ _("Excel (noms seuls)") }}</a>
+            <a href="{{ url_for('eleves.export', fmt='csv', classe_id=classe_id, contenu='noms') }}">{{ _("CSV (noms seuls)") }}</a>
+            · <a href="{{ url_for('eleves.registre_matricule') }}" target="_blank" rel="noopener">{{ _("Registre matricule (PDF)") }}</a>
+            · <a href="{{ url_for('eleves.fiche_rentree') }}" target="_blank" rel="noopener">{{ _("Fiche statistique de rentrée (PDF)") }}</a>
           </span>
         {% endif %}
       </div>

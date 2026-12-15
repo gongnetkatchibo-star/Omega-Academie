@@ -5,10 +5,19 @@
   {{ banniere("finances", "Finances") }}
   <form method="get" class="barre-recherche" role="search">
     <input type="search" name="q" value="{{ terme }}" placeholder="{{ _("Nom ou matricule") }}" aria-label="{{ _("Nom ou matricule de l'élève") }}">
+    <select name="classe_id" aria-label="{{ _("Classe") }}">
+      <option value="">{{ _("Toutes les classes") }}</option>
+      {% for c in classes %}<option value="{{ c.id }}" {% if c.id == classe_id %}selected{% endif %}>{{ c.nom }}</option>{% endfor %}
+    </select>
+    <select name="statut" aria-label="{{ _("Statut") }}">
+      <option value="">{{ _("Tous les statuts") }}</option>
+      {% for st in statuts %}<option value="{{ st }}" {% if st == statut %}selected{% endif %}>{{ _(st) }}</option>{% endfor %}
+    </select>
+    {% if en_retard %}<input type="hidden" name="retard" value="1">{% endif %}
     <button type="submit">{{ _("Chercher") }}</button>
   </form>
   <p class="lien-secondaire">
-    {% if en_retard %}<a href="{{ url_for('finances.liste', q=terme) }}">{{ _("Tous les élèves") }}</a>{% else %}<a href="{{ url_for('finances.liste', retard=1, q=terme) }}">{{ _("Seulement les retards") }}</a>{% endif %}
+    {% if en_retard %}<a href="{{ url_for('finances.liste', q=terme, classe_id=classe_id, statut=statut) }}">{{ _("Tous les élèves") }}</a>{% else %}<a href="{{ url_for('finances.liste', retard=1, q=terme, classe_id=classe_id, statut=statut) }}">{{ _("Seulement les retards") }}</a>{% endif %}
     · <a href="{{ url_for('finances.frais_annexes') }}">{{ _("Frais annexes") }}</a>
   </p>
   {% if lignes %}
@@ -19,11 +28,17 @@
           <tr>
             <td>{{ l.eleve.nom_complet }}</td>
             <td>{{ l.eleve.classe.nom }}</td>
+            {% if l.statut == "FRAIS NON FIXÉS" %}
+              {# Rien n'est dû : pas de « 0 FCFA » en vert qui ferait croire
+                 que tout est réglé (audit, déc. 2026). #}
+              <td>-</td><td>{{ l.paye|fcfa if l.paye else "-" }}</td><td>-</td>
+            {% else %}
             <td>{{ l.du|fcfa }}</td>
             <td>{{ l.paye|fcfa }}</td>
             <td class="{% if l.solde > 0 %}solde-du{% else %}solde-ok{% endif %}">{{ l.solde|fcfa }}</td>
+            {% endif %}
             <td class="{% if l.retard > 0 %}solde-du{% endif %}">{{ l.retard|fcfa if l.retard > 0 else "-" }}</td>
-            <td><span class="badge {{ {'PAYÉ': 'badge-ok', 'PARTIEL': 'badge-attention'}.get(l.statut, 'badge-critique') }}">{{ _(l.statut) }}</span></td>
+            <td><span class="badge {{ {'PAYÉ': 'badge-ok', 'PARTIEL': 'badge-attention', 'FRAIS NON FIXÉS': 'badge-neutre'}.get(l.statut, 'badge-critique') }}">{{ _(l.statut) }}</span></td>
             <td><a href="{{ url_for('finances.detail', eleve_id=l.eleve.id) }}">{{ _("Détail") }}</a></td>
           </tr>
         {% endfor %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ activite.titre }}{% endblock %}
+{% block content %}
+  {{ fil_ariane(("Cours en ligne", url_for('cours.liste')), (cours.titre, url_for('cours.voir', cours_id=cours.id)), (activite.titre, url_for('cours.activite', activite_id=activite.id)), ("Résultat", None)) }}
+  <h1>{{ activite.titre }}</h1>
+  <div class="panneau cours-score">
+    <strong>{{ tentative.note|chiffre }} / {{ activite.note_sur|chiffre }}</strong>
+    <span class="tdb-discret">{{ tentative.score|chiffre }} / {{ tentative.score_max|chiffre }} {{ _("points") }} · {{ tentative.eleve.nom_complet }} · {{ tentative.fin.strftime("%d/%m/%Y %Hh%M")|ltr }}</span>
+  </div>
+  {% if corrige %}
+    {% for q in activite.questions %}
+      {% set coches = reponses.get(q.id, []) %}
+      {% set juste = justes.get(q.id) %}
+      <section class="panneau cours-question {{ 'juste' if juste else 'faux' }}">
+        <p><strong>{{ _("Question") }} {{ loop.index }}</strong> · {{ _("Juste") if juste else _("Faux") }}</p>
+        <div class="cours-texte">{{ q.enonce|texte_cours }}</div>
+        <ul class="cours-correction-choix">
+          {% for c in q.choix %}
+            <li class="{{ 'bonne' if c.correct }}{{ ' cochee' if c.id in coches }}">{{ "✓" if c.correct else "✗" }} {{ _(c.texte) if q.type == "vrai_faux" else c.texte }}{% if c.id in coches %} <em>({{ _("ta réponse") }})</em>{% endif %}</li>
+          {% endfor %}
+        </ul>
+        {% if q.explication %}<div class="cours-texte tdb-sous-titre">{{ q.explication|texte_cours }}</div>{% endif %}
+      </section>
+    {% endfor %}
+  {% else %}
+    <p class="tdb-vide">{{ _("Le corrigé n'est pas affiché pour ce quiz.") }}</p>
+  {% endif %}
+  <p class="lien-secondaire"><a href="{{ url_for('cours.activite', activite_id=activite.id) }}">‹ {{ _("Retour au quiz") }}</a></p>
+{% endblock %}

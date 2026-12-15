@@ -457,7 +457,8 @@ def _ouvrir_session(user, destination=None, se_souvenir_appareil=False):
     ))
     db.session.commit()
     session.permanent = True  # déconnexion automatique après inactivité
-    flash(f"Bienvenue, {user.nom_complet}.", "info")
+    # Plus de « Bienvenue » : le tableau de bord salue déjà la personne, et
+    # le message ressortait sur la page suivante (audit, déc. 2026).
     reponse = redirect(destination or url_for("main.index"))
     if se_souvenir_appareil:
         reponse.set_cookie(

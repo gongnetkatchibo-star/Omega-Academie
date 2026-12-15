@@ -22,15 +22,15 @@
       </div>
     </header>
   {% else %}
-    <section class="accueil-carte-ecole">
-      {% if ecole() and ecole().logo %}
-        <span class="accueil-carte-ecole-logo"><img src="{{ url_for('main.image_ecole', image='logo') }}" alt=""></span>
-      {% endif %}
+    {# Salutation et date, comme pour la direction : le texte de
+       présentation de la plateforme ne servait à rien aux familles et aux
+       enseignants (audit, déc. 2026). #}
+    <header class="tdb-entete">
       <div>
-        <h1>{{ ecole().nom if ecole() else nom_plateforme() }}</h1>
-        <p>{{ description_plateforme }}</p>
+        <h1>{{ _("Bonjour, {prenom}", prenom=user.nom_complet.split()[0]) }}</h1>
+        <p>{{ (aujourd_hui|date_longue)|capitalize }}{% if ecole() %} · {{ ecole().nom }}{% endif %}</p>
       </div>
-    </section>
+    </header>
   {% endif %}
 
   {% if alerte_sauvegarde %}
@@ -38,6 +38,45 @@
       <p><strong>{{ _("Sauvegarde recommandée.") }}</strong> {{ alerte_sauvegarde }}
         <a href="{{ url_for('sauvegarde.exporter') }}">{{ _("Télécharger une sauvegarde maintenant") }}</a>.</p>
     </div>
+  {% endif %}
+
+  {% if mes_classes is not none %}
+    <section class="panneau" aria-labelledby="titre-mes-classes">
+      <div class="panneau-tete">
+        <h2 id="titre-mes-classes">{{ _("Mes classes") }}</h2>
+        <a href="{{ url_for('emploi_du_temps.moi') }}">{{ _("Mon emploi du temps") }}</a>
+      </div>
+      {% if mes_classes %}
+        <div class="tdb-classes-enseignant">
+          {% for l in mes_classes %}
+            <div class="tdb-classe-enseignant">
+              <strong>{{ l.classe.nom }}</strong>
+              <span class="tdb-discret">{{ l.matieres|join(", ") }}</span>
+              <span class="tdb-liens-classe">
+                <a href="{{ url_for('notes.saisie', classe_id=l.classe.id) }}">{{ _("Notes") }}</a>
+                <a href="{{ url_for('absences.saisie', classe_id=l.classe.id) }}">{{ _("Faire l'appel") }}</a>
+                <a href="{{ url_for('cahier_textes.classe', classe_id=l.classe.id) }}">{{ _("Cahier de textes") }}</a>
+              </span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="tdb-vide">{{ _("Aucune classe ne t'est encore attribuée.") }} {{ _("La direction t'affecte tes classes et tes matières.") }}</p>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  {% if echeances_cours %}
+    <section class="panneau" aria-labelledby="titre-echeances-cours">
+      <div class="panneau-tete"><h2 id="titre-echeances-cours">{{ _("À rendre en ligne") }}</h2><a href="{{ url_for('cours.liste') }}">{{ _("Cours en ligne") }}</a></div>
+      <ul class="cours-echeances">
+        {% for a, c in echeances_cours %}
+          <li><span class="cours-echeance-date">{{ a.date_limite.strftime("%d/%m")|ltr }}<small>{{ a.date_limite.strftime("%Hh%M")|ltr }}</small></span>
+            <span>{{ icone(a.icone) }} <a href="{{ url_for('cours.activite', activite_id=a.id) }}">{{ a.titre }}</a>
+              <span class="tdb-discret">{{ _(a.libelle_type) }} · {{ _(c.matiere) }} · {{ c.classe.nom }}</span></span></li>
+        {% endfor %}
+      </ul>
+    </section>
   {% endif %}
 
   {% if cartes_enfants %}
@@ -51,7 +90,8 @@
             <p class="lien-secondaire">{{ e.classe.nom }} · {{ e.matricule }}</p>
             <ul>
               <li>{{ _("Scolarité :") }}
-                {% if c.solde %}<span class="{{ 'solde-du' if c.retard else '' }}">{{ _("reste") }} {{ c.solde|fcfa }}{% if c.retard %} ({{ _("dont") }} {{ c.retard|fcfa }} {{ _("en retard") }}){% endif %}</span>
+                {% if not c.frais_fixes %}<span class="tdb-discret">{{ _("frais non fixés") }}</span>
+                {% elif c.solde %}<span class="{{ 'solde-du' if c.retard else '' }}">{{ _("reste") }} {{ c.solde|fcfa }}{% if c.retard %} ({{ _("dont") }} {{ c.retard|fcfa }} {{ _("en retard") }}){% endif %}</span>
                 {% else %}<span class="solde-ok">{{ _("à jour") }}</span>{% endif %}</li>
               <li>{{ _("Absences non justifiées cette année :") }} <strong class="{{ 'solde-du' if c.absences else 'solde-ok' }}">{{ c.absences }}</strong></li>
               {% for d in c.devoirs %}<li>{{ _("Devoir") }} {{ d.matiere }} {{ _("pour le") }} {{ d.date_rendu.strftime("%d/%m") }}</li>{% endfor %}
@@ -101,10 +141,11 @@
             {% if f.evolution_mois is not none %}
               <span class="{{ 'tdb-hausse' if f.evolution_mois >= 0 else 'tdb-baisse' }}">{{ "%+d"|format(f.evolution_mois) }} %</span> {{ _("par rapport à l'an dernier") }}
             {% else %}
-              {% if langue_courante() == "ar" %}{{ _("Depuis le début du mois") }}{% else %}Depuis le 1<sup>er</sup> du mois{% endif %}
+              {% if langue_courante() == "fr" %}Depuis le 1<sup>er</sup> du mois{% else %}{{ _("Depuis le début du mois") }}{% endif %}
             {% endif %}
           </span>
         </div>
+        {% if f.total_attendu %}
         <div class="tdb-indicateur tdb-ton-{{ f.etat_recouvrement[0]|replace('badge-', '') }}">
           <span class="tdb-indicateur-titre"><span class="tdb-puce">{{ icone("tendance") }}</span> {{ _("Recouvrement de l'année") }}</span>
           <span class="tdb-indicateur-valeur">{{ f.taux_recouvrement }} %<small>{{ _("du total attendu") }}</small>
@@ -112,12 +153,20 @@
           <span class="tdb-jauge" aria-hidden="true"><span style="width: {{ [f.taux_recouvrement, 100]|min }}%"></span></span>
           <span class="tdb-indicateur-detail">{{ _("Reste") }} <strong>{{ f.reste_a_recouvrer|fcfa }}</strong></span>
         </div>
+        {% else %}
+        <div class="tdb-indicateur tdb-ton-neutre">
+          <span class="tdb-indicateur-titre"><span class="tdb-puce">{{ icone("tendance") }}</span> {{ _("Recouvrement de l'année") }}</span>
+          <span class="tdb-indicateur-valeur tdb-indicateur-valeur-texte">{{ _("Frais non fixés") }}</span>
+          <span class="tdb-indicateur-detail">{{ _("Fixez les frais de scolarité de chaque classe pour suivre le recouvrement.") }}
+            {% if acces("comptable", "fondateur", "administrateur_general", module="finances") %}<a href="{{ url_for('classes.liste') }}">{{ _("Fixer les frais") }}</a>{% endif %}</span>
+        </div>
+        {% endif %}
       {% endif %}
       {% if eff %}
         <div class="tdb-indicateur tdb-ton-neutre">
           <span class="tdb-indicateur-titre"><span class="tdb-puce">{{ icone("eleves") }}</span> {{ _("Élèves inscrits") }}</span>
           <span class="tdb-indicateur-valeur">{{ eff.total }}</span>
-          <span class="tdb-indicateur-detail">{% if langue_courante() == "ar" %}{{ _("{filles} filles · {garcons} garçons · {classes} classes", filles=eff.filles, garcons=eff.garcons, classes=eff.classes) }}{% else %}{{ eff.filles }} filles · {{ eff.garcons }} garçons · {{ eff.classes }} classe{{ "s" if eff.classes > 1 }}{% endif %}</span>
+          <span class="tdb-indicateur-detail">{% if langue_courante() != "fr" %}{{ _("{filles} filles · {garcons} garçons · {classes} classes", filles=eff.filles, garcons=eff.garcons, classes=eff.classes) }}{% else %}{{ eff.filles }} filles · {{ eff.garcons }} garçons · {{ eff.classes }} classe{{ "s" if eff.classes > 1 }}{% endif %}</span>
         </div>
       {% endif %}
       {% if a %}
@@ -125,14 +174,14 @@
           <span class="tdb-indicateur-titre"><span class="tdb-puce">{{ icone("calendrier") }}</span> {{ _("Absents aujourd'hui") }}</span>
           <span class="tdb-indicateur-valeur">{{ a.absents }}</span>
           <span class="tdb-indicateur-detail">
-            {% if a.absents %}{% if langue_courante() == "ar" %}{{ _("dont {n} non justifiés", n=a.non_justifies) }}{% else %}dont {{ a.non_justifies }} non justifié{{ "s" if a.non_justifies > 1 }}{% endif %}{% else %}{{ _("Aucune absence signalée") }}{% endif %}
+            {% if a.absents %}{% if langue_courante() != "fr" %}{{ _("dont {n} non justifiés", n=a.non_justifies) }}{% else %}dont {{ a.non_justifies }} non justifié{{ "s" if a.non_justifies > 1 }}{% endif %}{% else %}{{ _("Aucune absence signalée") }}{% endif %}
           </span>
         </div>
       {% endif %}
     </section>
 
     <div class="tdb-grille">
-      {% if f %}
+      {% if f and f.total_attendu %}
         <section class="panneau" aria-labelledby="titre-echeancier">
           <div class="panneau-tete">
             <h2 id="titre-echeancier">{{ _("Échéancier de la scolarité") }}</h2>
@@ -206,7 +255,7 @@
                   </tbody>
                 </table>
               </div>
-              {% if f.nb_classes_masquees %}<p class="tdb-discret">{% if langue_courante() == "ar" %}{{ _("Et {n} autre(s) classe(s) mieux recouvrée(s).", n=f.nb_classes_masquees) }}{% else %}Et {{ f.nb_classes_masquees }} autre{{ "s" if f.nb_classes_masquees > 1 }} classe{{ "s" if f.nb_classes_masquees > 1 }} mieux recouvrée{{ "s" if f.nb_classes_masquees > 1 }}.{% endif %}</p>{% endif %}
+              {% if f.nb_classes_masquees %}<p class="tdb-discret">{% if langue_courante() != "fr" %}{{ _("Et {n} autre(s) classe(s) mieux recouvrée(s).", n=f.nb_classes_masquees) }}{% else %}Et {{ f.nb_classes_masquees }} autre{{ "s" if f.nb_classes_masquees > 1 }} classe{{ "s" if f.nb_classes_masquees > 1 }} mieux recouvrée{{ "s" if f.nb_classes_masquees > 1 }}.{% endif %}</p>{% endif %}
             {% else %}
               <p class="tdb-vide">{{ _("Aucun frais de scolarité n'est encore fixé pour cette année.") }}</p>
             {% endif %}
@@ -225,12 +274,38 @@
             {% if a.par_classe %}
               <ul class="tdb-absences">
                 {% for l in a.par_classe %}
-                  <li><span>{{ l.classe.nom }}</span><strong>{% if langue_courante() == "ar" %}{{ _("{n} absent(s)", n=l.absents) }}{% else %}{{ l.absents }} absent{{ "s" if l.absents > 1 }}{% endif %}<span class="tdb-discret"> {{ _("sur {n}", n=l.effectif) }}</span></strong></li>
+                  <li><span>{{ l.classe.nom }}</span><strong>{% if langue_courante() != "fr" %}{{ _("{n} absent(s)", n=l.absents) }}{% else %}{{ l.absents }} absent{{ "s" if l.absents > 1 }}{% endif %}<span class="tdb-discret"> {{ _("sur {n}", n=l.effectif) }}</span></strong></li>
                 {% endfor %}
               </ul>
             {% else %}
               <p class="tdb-vide">{{ _("Aucune absence n'a été signalée aujourd'hui.") }}</p>
             {% endif %}
+          </section>
+        {% endif %}
+
+        {% if eff and eff.par_classe and not f %}
+          {# Vue par classe pour les directeurs : effectif et notes saisies
+             (audit, déc. 2026). #}
+          <section class="panneau tdb-pleine-largeur" aria-labelledby="titre-classes-cycle">
+            <div class="panneau-tete">
+              <h2 id="titre-classes-cycle">{{ _("Mes classes") if user.role in ("directeur_primaire", "directeur_college") else _("Classes") }}</h2>
+              {% if acces("comptable", *direction, module="statistiques") %}<a href="{{ url_for('statistiques.tableau') }}">{{ _("Toutes les statistiques") }}</a>{% endif %}
+            </div>
+            <p class="tdb-sous-titre">{{ _("Effectif de chaque classe et nombre de notes saisies cette année.") }}</p>
+            <div class="defile-horizontal">
+              <table class="tableau-compact">
+                <thead><tr><th>{{ _("Classe") }}</th><th class="nombre">{{ _("Effectif") }}</th><th class="nombre">{{ _("Filles") }}</th><th class="nombre">{{ _("Garçons") }}</th><th class="nombre">{{ _("Notes saisies") }}</th></tr></thead>
+                <tbody>
+                  {% for l in eff.par_classe %}
+                    <tr>
+                      <td>{% if acces("secretaire", *direction, module="eleves") %}<a href="{{ url_for('eleves.liste', classe_id=l.classe.id) }}">{{ l.classe.nom }}</a>{% else %}{{ l.classe.nom }}{% endif %}</td>
+                      <td class="nombre">{{ l.effectif }}</td><td class="nombre">{{ l.filles }}</td><td class="nombre">{{ l.garcons }}</td>
+                      <td class="nombre">{% if l.notes %}{{ l.notes }}{% else %}<span class="badge badge-attention">{{ _("aucune") }}</span>{% endif %}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
           </section>
         {% endif %}
       </div>

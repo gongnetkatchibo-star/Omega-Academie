@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+{% block title %}{{ activite.titre }} - {{ cours.titre }}{% endblock %}
+{% block content %}
+  {{ fil_ariane(("Cours en ligne", url_for('cours.liste')), (cours.titre, url_for('cours.voir', cours_id=cours.id)), (activite.titre, None)) }}
+  <header class="cours-activite-entete">
+    <span class="cours-element-icone">{{ icone(activite.icone) }}</span>
+    <div>
+      <span class="tdb-discret">{{ _(activite.libelle_type) }} · {{ activite.section.titre }}</span>
+      <h1>{{ activite.titre }}{% if not activite.visible %} <span class="badge badge-neutre">{{ _("masqué") }}</span>{% endif %}</h1>
+    </div>
+    {% if modifiable %}<a class="bouton" href="{{ url_for('cours.modifier_activite', activite_id=activite.id) }}">{{ icone("crayon") }} {{ _("Modifier") }}</a>{% endif %}
+  </header>
+  {% include "cours/_flash.html" %}
+
+  {% if activite.est_note %}
+    <dl class="cours-dates">
+      {% if activite.date_ouverture %}<div><dt>{{ _("Ouvert le") }}</dt><dd>{{ activite.date_ouverture.strftime("%d/%m/%Y %Hh%M")|ltr }}</dd></div>{% endif %}
+      {% if activite.date_limite %}<div><dt>{{ _("Date limite") }}</dt><dd>{{ activite.date_limite.strftime("%d/%m/%Y %Hh%M")|ltr }}</dd></div>{% endif %}
+      <div><dt>{{ _("Noté sur") }}</dt><dd>{{ activite.note_sur|chiffre }}</dd></div>
+      {% if activite.compte_bulletin %}<div><dt>{{ _("Bulletin") }}</dt><dd>{{ _(libelle_periode(activite.periode)) }} · {{ _("coef.") }} {{ activite.coefficient|chiffre }}</dd></div>{% endif %}
+    </dl>
+  {% endif %}
+
+  {% if activite.contenu and activite.type not in ("livre",) %}
+    <div class="panneau cours-texte">{{ activite.contenu|texte_cours }}</div>
+  {% endif %}
+  {% if activite.type == "etiquette" %}
+    {% for f in activite.fichiers %}<img class="cours-image" src="{{ url_for('cours.fichier', fichier_id=f.id) }}" alt="">{% endfor %}
+  {% endif %}
+
+  {# ---------- Fichier, dossier, lien ---------- #}
+  {% if activite.type in ("fichier", "dossier") %}
+    <section class="panneau">
+      <ul class="cours-fichiers">
+        {% for f in activite.fichiers %}
+          <li>{{ icone("document") }} <a href="{{ url_for('cours.fichier', fichier_id=f.id) }}" target="_blank" rel="noopener">{{ f.nom_fichier }}</a>
+            <span class="tdb-discret">{{ (f.taille / 1024)|round(0)|int }} Ko</span>
+            <a href="{{ url_for('cours.fichier', fichier_id=f.id, telecharger=1) }}">{{ _("Télécharger") }}</a></li>
+        {% else %}<li class="tdb-vide">{{ _("Aucun fichier.") }}</li>{% endfor %}
+      </ul>
+    </section>
+  {% elif activite.type == "url" %}
+    <p><a class="bouton bouton-plein" href="{{ url_for('cours.ouvrir_lien', activite_id=activite.id) }}" target="_blank" rel="noopener">{{ icone("globe") }} {{ _("Ouvrir le lien") }}</a>
+      <span class="tdb-discret">{{ activite.url }}</span></p>
+
+  {# ---------- Livre ---------- #}
+  {% elif activite.type == "livre" %}
+    <div class="cours-livre">
+      <nav class="cours-livre-sommaire panneau" aria-label="{{ _('Sommaire') }}">
+        <h2>{{ _("Sommaire") }}</h2>
+        {% if activite.contenu %}<div class="cours-texte tdb-sous-titre">{{ activite.contenu|texte_cours }}</div>{% endif %}
+        <ol>
+          {% for c in activite.chapitres %}
+            <li class="{% if c.sous_chapitre %}sous{% endif %}{% if chapitre and c.id == chapitre.id %} actif{% endif %}">
+              <a href="{{ url_for('cours.activite', activite_id=activite.id, chapitre=c.id) }}">{{ c.titre }}</a></li>
+          {% else %}<li class="tdb-vide">{{ _("Pas encore de chapitre.") }}</li>{% endfor %}
+        </ol>
+      </nav>
+      <article class="panneau cours-livre-page">
+        {% if chapitre %}
+          <h2>{{ chapitre.titre }}</h2>
+          <div class="cours-texte">{{ chapitre.contenu|texte_cours }}</div>
+          {% set chapitres = activite.chapitres %}
+          {% set i = chapitres.index(chapitre) %}
+          <p class="cours-livre-nav">
+            {% if i > 0 %}<a href="{{ url_for('cours.activite', activite_id=activite.id, chapitre=chapitres[i-1].id) }}">‹ {{ chapitres[i-1].titre }}</a>{% else %}<span></span>{% endif %}
+            {% if i + 1 < chapitres|length %}<a href="{{ url_for('cours.activite', activite_id=activite.id, chapitre=chapitres[i+1].id) }}">{{ chapitres[i+1].titre }} ›</a>{% endif %}
+          </p>
+          {% if modifiable %}
+            <details class="cours-ajouter"><summary class="bouton">{{ icone("crayon") }} {{ _("Modifier ce chapitre") }}</summary>
+              <form method="post" action="{{ url_for('cours.modifier_chapitre', chapitre_id=chapitre.id) }}" class="formulaire-etroit">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label>{{ _("Titre") }}<input type="text" name="titre" value="{{ chapitre.titre }}" maxlength="150" required></label>
+                <label>{{ _("Contenu") }}<textarea name="contenu" rows="12">{{ chapitre.contenu }}</textarea></label>
+                <label class="ligne-case"><input type="checkbox" name="sous_chapitre" value="1" {% if chapitre.sous_chapitre %}checked{% endif %}> {{ _("Sous-chapitre") }}</label>
+                <button type="submit" class="bouton bouton-plein">{{ _("Enregistrer") }}</button>
+              </form>
+              <div class="cours-actions">
+                <form method="post" action="{{ url_for('cours.deplacer_chapitre', chapitre_id=chapitre.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="sens" value="haut"><button type="submit">↑ {{ _("Monter") }}</button></form>
+                <form method="post" action="{{ url_for('cours.deplacer_chapitre', chapitre_id=chapitre.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="sens" value="bas"><button type="submit">↓ {{ _("Descendre") }}</button></form>
+                <form method="post" action="{{ url_for('cours.supprimer_chapitre', chapitre_id=chapitre.id) }}" onsubmit="return confirm({{ _('Supprimer ce chapitre ?')|tojson|forceescape }});"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">× {{ _("Supprimer") }}</button></form>
+              </div>
+            </details>
+          {% endif %}
+        {% else %}
+          <p class="tdb-vide">{{ _("Ce livre n'a pas encore de chapitre.") }}</p>
+        {% endif %}
+        {% if modifiable %}
+          <details class="cours-ajouter" {% if not chapitre %}open{% endif %}><summary class="bouton">{{ icone("plus") }} {{ _("Ajouter un chapitre") }}</summary>
+            <form method="post" action="{{ url_for('cours.ajouter_chapitre', activite_id=activite.id) }}" class="formulaire-etroit">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <label>{{ _("Titre du chapitre") }}<input type="text" name="titre" maxlength="150" required></label>
+              <label>{{ _("Contenu") }}<textarea name="contenu" rows="10"></textarea></label>
+              <label class="ligne-case"><input type="checkbox" name="sous_chapitre" value="1"> {{ _("Sous-chapitre") }}</label>
+              <button type="submit" class="bouton bouton-plein">{{ _("Ajouter") }}</button>
+            </form>
+          </details>
+        {% endif %}
+      </article>
+    </div>
+
+  {# ---------- Devoir ---------- #}
+  {% elif activite.type == "devoir" %}
+    {% if eleve %}
+      <section class="panneau">
+        <div class="panneau-tete"><h2>{{ _("Ma remise") if est_eleve else _("Travail de") ~ " " ~ eleve.nom_complet }}</h2>
+          <span class="badge {{ {'rendu': 'badge-ok', 'en_retard': 'badge-attention', 'non_rendu_retard': 'badge-critique'}.get(etat[0], 'badge-neutre') }}">{{ _(etat[1]) }}</span></div>
+        {% if remise and remise.date_remise %}
+          <p class="tdb-discret">{{ _("Rendu le") }} {{ remise.date_remise.strftime("%d/%m/%Y %Hh%M")|ltr }}</p>
+          {% if remise.texte %}<div class="cours-texte cours-remise">{{ remise.texte|texte_cours }}</div>{% endif %}
+          {% if remise.nom_fichier %}<p>{{ icone("trombone") }} <a href="{{ url_for('cours.fichier_remise', remise_id=remise.id) }}" target="_blank" rel="noopener">{{ remise.nom_fichier }}</a></p>{% endif %}
+        {% endif %}
+        {% if remise and remise.note is not none %}
+          <div class="cours-correction"><strong>{{ _("Note") }} : {{ remise.note|chiffre }} / {{ activite.note_sur|chiffre }}</strong>
+            {% if remise.commentaire %}<div class="cours-texte">{{ remise.commentaire|texte_cours }}</div>{% endif %}</div>
+        {% elif est_eleve and ouvert %}
+          <form method="post" action="{{ url_for('cours.remettre', activite_id=activite.id) }}" enctype="multipart/form-data" class="formulaire-etroit">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% if activite.remise_texte %}<label>{{ _("Ma réponse") }}<textarea name="texte" rows="8">{{ remise.texte if remise and remise.texte else "" }}</textarea></label>{% endif %}
+            {% if activite.remise_fichier %}<label>{{ _("Fichier ou photo de ma copie") }}<input type="file" name="fichier" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt">
+              {% if remise and remise.nom_fichier %}<small>{{ _("Un nouveau fichier remplace le précédent.") }}</small>{% endif %}</label>{% endif %}
+            <button type="submit" class="bouton bouton-plein">{{ _("Modifier ma remise") if remise and remise.date_remise else _("Rendre mon devoir") }}</button>
+          </form>
+        {% elif est_eleve %}
+          <p class="tdb-vide">{{ _("Ce devoir n'est pas ouvert à la remise.") }}</p>
+        {% endif %}
+      </section>
+    {% endif %}
+
+    {% if voit_tout %}
+      <section class="panneau" id="corrections">
+        <div class="panneau-tete"><h2>{{ _("Remises de la classe") }}</h2><span class="tdb-discret">{{ nb_rendus }} / {{ lignes|length }} {{ _("rendus") }}</span></div>
+        <form method="post" action="{{ url_for('cours.corriger', activite_id=activite.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="defile-horizontal">
+            <table class="tableau-compact cours-corrections">
+              <thead><tr><th>{{ _("Élève") }}</th><th>{{ _("État") }}</th><th>{{ _("Travail rendu") }}</th><th>{{ _("Note") }} / {{ activite.note_sur|chiffre }}</th><th>{{ _("Commentaire") }}</th></tr></thead>
+              <tbody>
+                {% for e, r, et in lignes %}
+                  <tr>
+                    <td>{{ e.nom_complet }}</td>
+                    <td><span class="badge {{ {'rendu': 'badge-ok', 'en_retard': 'badge-attention', 'non_rendu_retard': 'badge-critique'}.get(et[0], 'badge-neutre') }}">{{ _(et[1]) }}</span>
+                      {% if r and r.date_remise %}<br><small class="tdb-discret">{{ r.date_remise.strftime("%d/%m %Hh%M")|ltr }}</small>{% endif %}</td>
+                    <td>{% if r and r.texte %}<details><summary>{{ _("Lire") }}</summary><div class="cours-texte">{{ r.texte|texte_cours }}</div></details>{% endif %}
+                      {% if r and r.nom_fichier %}<a href="{{ url_for('cours.fichier_remise', remise_id=r.id) }}" target="_blank" rel="noopener">{{ icone("trombone") }} {{ r.nom_fichier }}</a>{% endif %}</td>
+                    <td>{% if modifiable %}<input type="text" inputmode="decimal" name="note_{{ e.id }}" value="{{ r.note|chiffre if r and r.note is not none else '' }}" size="5" aria-label="{{ _('Note de') }} {{ e.nom_complet }}">{% else %}{{ r.note|chiffre if r and r.note is not none else "-" }}{% endif %}</td>
+                    <td>{% if modifiable %}<textarea name="commentaire_{{ e.id }}" rows="1" aria-label="{{ _('Commentaire pour') }} {{ e.nom_complet }}">{{ r.commentaire if r and r.commentaire else '' }}</textarea>{% else %}{{ r.commentaire if r and r.commentaire else "" }}{% endif %}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if modifiable %}<button type="submit" class="bouton bouton-plein">{{ _("Enregistrer les corrections") }}</button>{% endif %}
+        </form>
+      </section>
+    {% endif %}
+
+  {# ---------- Quiz ---------- #}
+  {% elif activite.type == "quiz" %}
+    <p class="tdb-discret">{{ activite.questions|length }} {{ _("question(s)") }}
+      {% if activite.duree_minutes %} · {{ activite.duree_minutes }} {{ _("minutes") }}{% endif %}
+      · {% if activite.essais_max %}{{ activite.essais_max }} {{ _("essai(s)") }}{% else %}{{ _("essais illimités") }}{% endif %}</p>
+    {% if eleve %}
+      <section class="panneau">
+        <div class="panneau-tete"><h2>{{ _("Mes essais") if est_eleve else _("Essais de") ~ " " ~ eleve.nom_complet }}</h2>
+          {% if meilleure %}<span class="badge badge-ok">{{ _("Meilleure note") }} : {{ meilleure.note|chiffre }} / {{ activite.note_sur|chiffre }}</span>{% endif %}</div>
+        {% if tentatives %}
+          <ul class="cours-fichiers">
+            {% for t in tentatives %}<li>{{ _("Essai") }} {{ loop.index }} · {{ t.fin.strftime("%d/%m %Hh%M")|ltr }} · <strong>{{ t.note|chiffre }} / {{ activite.note_sur|chiffre }}</strong>
+              <a href="{{ url_for('cours.revue', tentative_id=t.id) }}">{{ _("Revoir") }}</a></li>{% endfor %}
+          </ul>
+        {% endif %}
+        {% if est_eleve %}
+          {% if en_cours %}
+            <a class="bouton bouton-plein" href="{{ url_for('cours.tentative', tentative_id=en_cours.id) }}">{{ _("Reprendre mon essai") }}</a>
+          {% elif ouvert and essais_restants != 0 and activite.questions %}
+            <form method="post" action="{{ url_for('cours.commencer_quiz', activite_id=activite.id) }}" onsubmit="return confirm({{ _('Commencer le quiz ? Le temps est compté dès maintenant.')|tojson|forceescape if activite.duree_minutes else _('Commencer le quiz ?')|tojson|forceescape }});">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="bouton bouton-plein">{{ _("Commencer le quiz") if not tentatives else _("Faire un nouvel essai") }}</button>
+              {% if essais_restants is not none %}<span class="tdb-discret">{{ essais_restants }} {{ _("essai(s) restant(s)") }}</span>{% endif %}
+            </form>
+          {% elif not ouvert %}<p class="tdb-vide">{{ _("Ce quiz n'est pas ouvert.") }}</p>
+          {% elif essais_restants == 0 %}<p class="tdb-vide">{{ _("Tu as utilisé tous tes essais.") }}</p>{% endif %}
+        {% endif %}
+      </section>
+    {% endif %}
+
+    {% if modifiable %}
+      <section class="panneau" id="questions">
+        <div class="panneau-tete"><h2>{{ _("Questions") }}</h2><span class="tdb-discret">{{ activite.questions|sum(attribute="points")|chiffre }} {{ _("points") }}</span></div>
+        <ol class="cours-questions">
+          {% for q in activite.questions %}
+            <li>
+              <div class="cours-texte">{{ q.enonce|texte_cours }}</div>
+              <ul>{% for c in q.choix %}<li class="{{ 'bonne' if c.correct }}">{{ "✓" if c.correct else "·" }} {{ c.texte }}</li>{% endfor %}</ul>
+              <small class="tdb-discret">{{ q.points|chiffre }} {{ _("point(s)") }}{% if q.plusieurs_reponses %} · {{ _("plusieurs bonnes réponses") }}{% endif %}</small>
+              <form method="post" action="{{ url_for('cours.supprimer_question', question_id=q.id) }}" onsubmit="return confirm({{ _('Supprimer cette question ?')|tojson|forceescape }});" class="cours-actions"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">× {{ _("Supprimer") }}</button></form>
+            </li>
+          {% else %}<li class="tdb-vide">{{ _("Aucune question pour l'instant : ajoute la première ci-dessous.") }}</li>{% endfor %}
+        </ol>
+        <details class="cours-ajouter" {% if not activite.questions %}open{% endif %}><summary class="bouton">{{ icone("plus") }} {{ _("Ajouter une question") }}</summary>
+          <form method="post" action="{{ url_for('cours.ajouter_question', activite_id=activite.id) }}" class="formulaire-etroit cours-question-form" data-type="qcm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label>{{ _("Type") }}
+              <select name="type" onchange="this.form.dataset.type = this.value"><option value="qcm">{{ _("Choix multiples") }}</option><option value="vrai_faux">{{ _("Vrai ou faux") }}</option></select></label>
+            <label>{{ _("Énoncé") }}<textarea name="enonce" rows="3" required></textarea></label>
+            <div class="cours-qcm">
+              <p class="tdb-discret">{{ _("Écris les réponses proposées et coche la ou les bonnes.") }}</p>
+              {% for i in range(6) %}
+                <label class="cours-choix"><input type="checkbox" name="correct" value="{{ i }}" aria-label="{{ _('Bonne réponse') }}"><input type="text" name="choix_{{ i }}" maxlength="500" placeholder="{{ _('Réponse') }} {{ i + 1 }}{% if i > 1 %} ({{ _('facultatif') }}){% endif %}"></label>
+              {% endfor %}
+            </div>
+            <div class="cours-vf">
+              <label>{{ _("Bonne réponse") }}<select name="vrai_faux"><option value="vrai">{{ _("Vrai") }}</option><option value="faux">{{ _("Faux") }}</option></select></label>
+            </div>
+            <label>{{ _("Points") }}<input type="number" name="points" min="0.5" max="20" step="0.5" value="1"></label>
+            <label>{{ _("Explication montrée avec le corrigé (facultatif)") }}<textarea name="explication" rows="2"></textarea></label>
+            <button type="submit" class="bouton bouton-plein">{{ _("Ajouter la question") }}</button>
+          </form>
+        </details>
+      </section>
+    {% endif %}
+    {% if voit_tout %}
+      <section class="panneau">
+        <div class="panneau-tete"><h2>{{ _("Résultats de la classe") }}</h2></div>
+        <div class="defile-horizontal"><table class="tableau-compact">
+          <thead><tr><th>{{ _("Élève") }}</th><th class="nombre">{{ _("Essais") }}</th><th class="nombre">{{ _("Meilleure note") }}</th><th></th></tr></thead>
+          <tbody>{% for e, n, m in resultats %}<tr><td>{{ e.nom_complet }}</td><td class="nombre">{{ n }}</td>
+            <td class="nombre">{{ (m.note|chiffre ~ " / " ~ activite.note_sur|chiffre) if m else "-" }}</td>
+            <td>{% if m %}<a href="{{ url_for('cours.revue', tentative_id=m.id) }}">{{ _("Voir") }}</a>{% endif %}</td></tr>{% endfor %}</tbody>
+        </table></div>
+      </section>
+    {% endif %}
+
+  {# ---------- Forum ---------- #}
+  {% elif activite.type == "forum" %}
+    {% if est_eleve or voit_tout %}
+      <details class="cours-ajouter"><summary class="bouton bouton-plein">{{ icone("plus") }} {{ _("Nouveau sujet de discussion") }}</summary>
+        <form method="post" action="{{ url_for('cours.nouveau_sujet', activite_id=activite.id) }}" class="formulaire-etroit">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label>{{ _("Titre") }}<input type="text" name="titre" maxlength="150" required></label>
+          <label>{{ _("Message") }}<textarea name="texte" rows="5" maxlength="5000" required></textarea></label>
+          <button type="submit" class="bouton bouton-plein">{{ _("Publier") }}</button>
+        </form>
+      </details>
+    {% endif %}
+    <section class="panneau">
+      <ul class="cours-sujets">
+        {% for m in sujets if not m.masque or voit_tout %}
+          <li><a href="{{ url_for('cours.sujet', message_id=m.id) }}"><strong>{{ m.titre }}</strong></a>
+            {% if m.masque %}<span class="badge badge-neutre">{{ _("masqué") }}</span>{% endif %}
+            <span class="tdb-discret">{{ m.auteur.nom_complet if m.auteur else "" }} · {{ m.date.strftime("%d/%m/%Y %Hh%M")|ltr }} · {{ m.reponses|length }} {{ _("réponse(s)") }}</span></li>
+        {% else %}<li class="tdb-vide">{{ _("Aucune discussion pour l'instant.") }}</li>{% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  {% if est_eleve and activite.achevement == "manuel" and activite.type != "etiquette" %}
+    <form method="post" action="{{ url_for('cours.achever', activite_id=activite.id) }}" class="cours-terminer">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="retour" value="activite">
+      <button type="submit" class="bouton{% if not acheve %} bouton-plein{% endif %}">{{ "✓ " ~ _("Terminé") if acheve else _("Marquer comme terminé") }}</button>
+    </form>
+  {% endif %}
+  <p class="lien-secondaire"><a href="{{ url_for('cours.voir', cours_id=cours.id) }}#section-{{ activite.section.position }}">‹ {{ _("Retour au cours") }}</a></p>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% set nouveau = not activite.id %}
+{% block title %}{{ _(libelles[activite.type]) }} - {{ cours.titre }}{% endblock %}
+{% block content %}
+  {{ fil_ariane(("Cours en ligne", url_for('cours.liste')), (cours.titre, url_for('cours.voir', cours_id=cours.id)), (section.titre, None)) }}
+  <h1>{{ _("Ajouter :") if nouveau else _("Modifier :") }} {{ _(libelles[activite.type]) }}</h1>
+  <p class="lien-secondaire">{{ _(descriptions[activite.type]) }}</p>
+  {% if erreur %}<ul class="flashes"><li class="flash-error">{{ _(erreur) }}</li></ul>{% endif %}
+  {% include "cours/_flash.html" %}
+
+  {% set t = activite.type %}
+  <form method="post" enctype="multipart/form-data" class="formulaire-etroit cours-formulaire">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>{{ _("Titre") }}<input type="text" name="titre" maxlength="150" value="{{ activite.titre or '' }}" required></label>
+
+    {% if t == "url" %}
+      <label>{{ _("Adresse du lien") }}<input type="url" name="url" maxlength="500" value="{{ activite.url or '' }}" placeholder="https://" required>
+        <small>{{ _("Une vidéo YouTube, un site d'exercices, un document en ligne...") }}</small></label>
+    {% endif %}
+
+    {% set libelle_texte = {"page": "Texte de la page", "etiquette": "Texte affiché dans le cours", "devoir": "Consigne",
+                             "quiz": "Consignes du quiz (facultatif)", "forum": "Présentation du forum (facultatif)",
+                             "livre": "Présentation du livre (facultatif)"}.get(t, "Description (facultatif)") %}
+    <label>{{ _(libelle_texte) }}
+      <textarea name="contenu" rows="{{ 14 if t == 'page' else 5 }}" {% if t == "page" %}required{% endif %}>{{ activite.contenu or "" }}</textarea>
+      <small>{{ _("Laisse une ligne vide entre deux paragraphes. Les liens https:// deviennent cliquables.") }}</small></label>
+
+    {% if t in ("fichier", "dossier", "etiquette") %}
+      <label>{{ _({"fichier": "Fichier", "dossier": "Fichiers du dossier", "etiquette": "Image (facultatif)"}[t]) }}
+        <input type="file" name="fichiers" {% if t == "dossier" %}multiple{% endif %}
+               {% if t == "etiquette" %}accept="image/*"{% endif %} {% if nouveau and t != "etiquette" %}required{% endif %}>
+        <small>{{ _("20 Mo au maximum par envoi.") }}{% if t == "dossier" %} {{ _("Tu peux en choisir plusieurs d'un coup.") }}{% endif %}</small></label>
+      {% if activite.fichiers %}
+        <ul class="cours-fichiers">
+          {% for f in activite.fichiers %}
+            <li><a href="{{ url_for('cours.fichier', fichier_id=f.id) }}" target="_blank" rel="noopener">{{ f.nom_fichier }}</a>
+              {% if t != "fichier" %}
+                <button type="submit" form="suppr-{{ f.id }}" class="lien-bouton">{{ _("Retirer") }}</button>
+              {% else %}<small class="tdb-discret">{{ _("Choisir un autre fichier le remplace.") }}</small>{% endif %}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endif %}
+
+    {% if activite.est_note %}
+      <fieldset class="cours-groupe">
+        <legend>{{ _("Dates") }}</legend>
+        <label>{{ _("Ouvert à partir du (facultatif)") }}<input type="datetime-local" name="date_ouverture" value="{{ activite.date_ouverture.strftime('%Y-%m-%dT%H:%M') if activite.date_ouverture else '' }}"></label>
+        <label>{{ _("Date limite") }}<input type="datetime-local" name="date_limite" value="{{ activite.date_limite.strftime('%Y-%m-%dT%H:%M') if activite.date_limite else '' }}"></label>
+        {% if t == "devoir" %}
+          <label class="ligne-case"><input type="checkbox" name="retard_accepte" value="1" {% if activite.retard_accepte %}checked{% endif %}> {{ _("Accepter les remises après la date limite (marquées « en retard »)") }}</label>
+        {% endif %}
+      </fieldset>
+      {% if t == "devoir" %}
+        <fieldset class="cours-groupe">
+          <legend>{{ _("Comment l'élève rend son travail") }}</legend>
+          <label class="ligne-case"><input type="checkbox" name="remise_texte" value="1" {% if activite.remise_texte %}checked{% endif %}> {{ _("Réponse écrite en ligne") }}</label>
+          <label class="ligne-case"><input type="checkbox" name="remise_fichier" value="1" {% if activite.remise_fichier %}checked{% endif %}> {{ _("Fichier ou photo de la copie") }}</label>
+        </fieldset>
+      {% endif %}
+      {% if t == "quiz" %}
+        <fieldset class="cours-groupe">
+          <legend>{{ _("Déroulement") }}</legend>
+          <label>{{ _("Durée en minutes (vide : sans limite)") }}<input type="number" name="duree_minutes" min="0" max="300" value="{{ activite.duree_minutes or '' }}"></label>
+          <label>{{ _("Nombre d'essais (0 : illimité)") }}<input type="number" name="essais_max" min="0" max="20" value="{{ activite.essais_max if activite.essais_max is not none else 1 }}"></label>
+          <label class="ligne-case"><input type="checkbox" name="melanger" value="1" {% if activite.melanger %}checked{% endif %}> {{ _("Mélanger l'ordre des questions") }}</label>
+          <label class="ligne-case"><input type="checkbox" name="montrer_corrige" value="1" {% if activite.montrer_corrige %}checked{% endif %}> {{ _("Montrer le corrigé à l'élève après son essai") }}</label>
+        </fieldset>
+      {% endif %}
+      <fieldset class="cours-groupe">
+        <legend>{{ _("Note") }}</legend>
+        <label>{{ _("Noté sur") }}<input type="number" name="note_sur" min="1" max="100" step="0.5" value="{{ "%g"|format(activite.note_sur) if activite.note_sur else 20 }}"></label>
+        <label class="ligne-case"><input type="checkbox" name="compte_bulletin" value="1" {% if activite.compte_bulletin %}checked{% endif %}> {{ _("Compter cette note dans le bulletin (carnet de notes)") }}</label>
+        <label>{{ _("Période du bulletin") }}
+          <select name="periode"><option value="">-</option>{% for code, lib in periodes %}<option value="{{ code }}" {% if activite.periode == code %}selected{% endif %}>{{ _(lib) }}</option>{% endfor %}</select></label>
+        <label>{{ _("Coefficient dans le bulletin") }}<input type="number" name="coefficient" min="0.5" max="10" step="0.5" value="{{ "%g"|format(activite.coefficient or 1) }}"></label>
+        <small>{{ _("La note est ramenée au barème de la classe (sur 10 au primaire, sur 20 au collège).") }}</small>
+      </fieldset>
+    {% endif %}
+
+    <fieldset class="cours-groupe">
+      <legend>{{ _("Affichage et suivi") }}</legend>
+      <label class="ligne-case"><input type="checkbox" name="visible" value="1" {% if activite.visible %}checked{% endif %}> {{ _("Visible par les élèves") }}</label>
+      {% if t != "etiquette" %}
+        <label>{{ _("Quand l'élément est-il terminé ?") }}
+          <select name="achevement">
+            <option value="auto" {% if activite.achevement == "auto" %}selected{% endif %}>{{ _({"devoir": "Automatiquement, quand le devoir est rendu", "quiz": "Automatiquement, quand le quiz est fait", "forum": "Automatiquement, à la première participation"}.get(t, "Automatiquement, quand l'élève l'ouvre")) }}</option>
+            <option value="manuel" {% if activite.achevement == "manuel" %}selected{% endif %}>{{ _("L'élève coche lui-même « terminé »") }}</option>
+          </select></label>
+      {% endif %}
+    </fieldset>
+
+    <div class="barre-enregistrer">
+      <button type="submit" class="bouton bouton-plein">{{ _("Enregistrer") }}</button>
+      <a href="{{ url_for('cours.voir', cours_id=cours.id) }}" class="bouton">{{ _("Annuler") }}</a>
+    </div>
+  </form>
+  {% for f in activite.fichiers %}
+    <form id="suppr-{{ f.id }}" method="post" action="{{ url_for('cours.supprimer_fichier', fichier_id=f.id) }}" hidden><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"></form>
+  {% endfor %}
+{% endblock %}

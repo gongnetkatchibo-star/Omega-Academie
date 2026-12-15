@@ -28,6 +28,9 @@ ROLES_PAR_DEFAUT = {
     # Les enseignants tiennent le cahier et le registre de leurs propres
     # classes quoi qu'il arrive ; ces listes règlent la supervision.
     "cahier_textes": ["directeur_primaire", "directeur_college", "fondateur", "administrateur_general", "responsable_pedagogique"],
+    # Les enseignants tiennent leurs propres cours en ligne ; cette liste
+    # règle qui, dans la direction, peut les consulter (déc. 2026).
+    "cours_en_ligne": ["directeur_primaire", "directeur_college", "fondateur", "administrateur_general", "responsable_pedagogique"],
     "discipline": ["directeur_primaire", "directeur_college", "fondateur", "administrateur_general", "responsable_pedagogique", "secretaire"],
     "calendrier": ["secretaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general"],
     "prets": ["bibliothecaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general"],

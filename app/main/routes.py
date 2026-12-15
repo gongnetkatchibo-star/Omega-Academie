@@ -108,6 +108,7 @@ def _cartes_enfants(enfants):
         )
         cartes.append({
             "eleve": e, "solde": resume["solde"], "retard": resume["retard"],
+            "frais_fixes": resume["du"] > 0,
             "absences": requete_absences_de_l_annee().filter(Absence.eleve_id == e.id).count(), "devoirs": devoirs,
         })
     return cartes
@@ -177,6 +178,35 @@ def index():
         tableau=donnees_tableau_de_bord(user),
         aujourd_hui=maintenant().date(),
         prochains_evenements=prochains_evenements(),
+        mes_classes=_classes_de_l_enseignant(user),
+        echeances_cours=_echeances_cours(user, enfants),
+    )
+
+
+def _echeances_cours(user, enfants):
+    """Devoirs et quiz en ligne à rendre dans les deux semaines."""
+    if user.role not in ("eleve", "enseignant") and not enfants:
+        return []
+    from app.services.cours_en_ligne import echeances_a_venir
+    try:
+        return echeances_a_venir(14)[:6]
+    except Exception:
+        return []
+
+
+def _classes_de_l_enseignant(user):
+    """Classes et matières d'un enseignant, pour son tableau de bord : il
+    n'y voyait qu'un texte de présentation (audit, déc. 2026)."""
+    if user.role != "enseignant" or not user.profil_enseignant:
+        return None
+    par_classe = {}
+    for a in user.profil_enseignant.affectations:
+        if a.classe is None:
+            continue
+        par_classe.setdefault(a.classe, []).append(getattr(a, "matiere", None))
+    return sorted(
+        ({"classe": c, "matieres": sorted({m for m in mats if m})} for c, mats in par_classe.items()),
+        key=lambda l: (l["classe"].niveau or 0, l["classe"].nom),
     )
 
 

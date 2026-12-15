@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Progression") }} - {{ cours.titre }}{% endblock %}
+{% block content %}
+  {{ fil_ariane(("Cours en ligne", url_for('cours.liste')), (cours.titre, url_for('cours.voir', cours_id=cours.id)), ("Progression", None)) }}
+  <h1>{{ _("Progression et notes") }} · {{ cours.titre }}</h1>
+  <p class="tdb-sous-titre">{{ _("✓ : élément terminé par l'élève. Les notes sont sur le barème de chaque devoir ou quiz.") }}</p>
+  {% if eleves and activites %}
+    <div class="defile-horizontal">
+      <table class="tableau-compact cours-grille-progression">
+        <thead><tr><th>{{ _("Élève") }}</th><th class="nombre">%</th>
+          {% for a in activites %}<th title="{{ a.titre }}"><a href="{{ url_for('cours.activite', activite_id=a.id) }}">{{ icone(a.icone) }}<span>{{ a.titre|truncate(18, True, "…") }}</span></a></th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for e in eleves %}
+            {% set f = faits.get(e.id, []) %}
+            <tr><td>{{ e.nom_complet }}</td>
+              <td class="nombre">{{ ((f|length) * 100 / activites|length)|round|int }}</td>
+              {% for a in activites %}
+                <td class="cours-cellule">{% if a.est_note and notes.get((e.id, a.id)) is not none %}<strong>{{ notes[(e.id, a.id)]|chiffre }}</strong>{% elif a.id in f %}✓{% else %}<span class="tdb-discret">·</span>{% endif %}</td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="tdb-vide">{{ _("Rien à suivre pour l'instant.") }}</p>
+  {% endif %}
+{% endblock %}

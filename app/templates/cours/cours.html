@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}{{ cours.titre }}{% endblock %}
+{% block content %}
+  {{ fil_ariane(("Cours en ligne", url_for('cours.liste')), (cours.titre, None)) }}
+  <header class="cours-entete">
+    <div>
+      <span class="cours-carte-bandeau">{{ _(cours.matiere) }} · {{ cours.classe.nom }}</span>
+      <h1>{{ cours.titre }}</h1>
+      {% if cours.description %}<div class="cours-texte">{{ cours.description|texte_cours }}</div>{% endif %}
+    </div>
+    {% if progression %}
+      <div class="cours-entete-progression">
+        <strong>{{ progression[2] }} %</strong>
+        <span class="cours-progression"><span style="width: {{ progression[2] }}%"></span></span>
+        <span class="tdb-discret">{{ progression[0] }}/{{ progression[1] }} {{ _("éléments terminés") }}{% if eleve and not est_eleve and enfants|length > 0 %} · {{ eleve.nom_complet }}{% endif %}</span>
+      </div>
+    {% endif %}
+  </header>
+  {% include "cours/_flash.html" %}
+
+  {% if enfants|length > 1 %}
+    <p class="lien-secondaire">{{ _("Voir le travail de :") }}
+      {% for e in enfants %}<a href="{{ url_for('cours.voir', cours_id=cours.id, eleve=e.id) }}" {% if eleve and e.id == eleve.id %}aria-current="true" class="actif"{% endif %}>{{ e.nom_complet }}</a>{% if not loop.last %} · {% endif %}{% endfor %}
+    </p>
+  {% endif %}
+
+  {% if voit_tout %}
+    <div class="cours-barre-outils">
+      <a class="bouton" href="{{ url_for('cours.progression', cours_id=cours.id) }}">{{ icone("graphique") }} {{ _("Progression et notes de la classe") }}</a>
+      {% if modifiable %}
+        <details class="cours-parametres">
+          <summary class="bouton">{{ icone("reglages") }} {{ _("Paramètres du cours") }}</summary>
+          <form method="post" action="{{ url_for('cours.parametres', cours_id=cours.id) }}" class="formulaire-etroit">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label>{{ _("Titre du cours") }}<input type="text" name="titre" maxlength="150" value="{{ cours.titre }}" required></label>
+            <label>{{ _("Présentation (facultatif)") }}<textarea name="description" rows="3">{{ cours.description or "" }}</textarea></label>
+            <label>{{ _("Organisation") }}
+              <select name="format">{% for cle, lib in formats.items() %}<option value="{{ cle }}" {% if cours.format == cle %}selected{% endif %}>{{ _("Par") }} {{ _(lib)|lower }}</option>{% endfor %}</select></label>
+            <button type="submit" class="bouton bouton-plein">{{ _("Enregistrer") }}</button>
+          </form>
+        </details>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% for s in cours.sections if s.visible or voit_tout %}
+    <section class="panneau cours-section{% if not s.visible %} cours-masque{% endif %}" id="section-{{ s.position }}">
+      <div class="panneau-tete">
+        <h2>{{ s.titre }}{% if not s.visible %} <span class="badge badge-neutre">{{ _("masquée") }}</span>{% endif %}</h2>
+        {% if modifiable %}
+          <div class="cours-actions">
+            <details class="cours-menu">
+              <summary aria-label="{{ _('Modifier la section') }}">{{ icone("crayon") }}</summary>
+              <form method="post" action="{{ url_for('cours.modifier_section', section_id=s.id) }}" class="formulaire-etroit">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label>{{ _("Titre") }}<input type="text" name="titre" value="{{ s.titre }}" maxlength="150" required></label>
+                <label>{{ _("Résumé (facultatif)") }}<textarea name="resume" rows="2">{{ s.resume or "" }}</textarea></label>
+                <button type="submit" class="bouton bouton-plein">{{ _("Enregistrer") }}</button>
+              </form>
+            </details>
+            <form method="post" action="{{ url_for('cours.visibilite_section', section_id=s.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" title="{{ _('Masquer aux élèves') if s.visible else _('Montrer aux élèves') }}">{{ icone("oeil-barre" if s.visible else "oeil") }}</button></form>
+            {% if s.position > 0 %}
+              <form method="post" action="{{ url_for('cours.deplacer_section', section_id=s.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="sens" value="haut"><button type="submit" title="{{ _('Monter') }}">↑</button></form>
+              <form method="post" action="{{ url_for('cours.deplacer_section', section_id=s.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="sens" value="bas"><button type="submit" title="{{ _('Descendre') }}">↓</button></form>
+              <form method="post" action="{{ url_for('cours.supprimer_section', section_id=s.id) }}" onsubmit="return confirm({{ _('Supprimer cette section et tout ce qu\'elle contient ?')|tojson|forceescape }});"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" title="{{ _('Supprimer') }}">×</button></form>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+      {% if s.resume %}<div class="cours-texte tdb-sous-titre">{{ s.resume|texte_cours }}</div>{% endif %}
+
+      <ul class="cours-elements">
+        {% for a in s.activites if a.visible or voit_tout %}
+          <li class="cours-element cours-type-{{ a.type }}{% if not a.visible %} cours-masque{% endif %}">
+            {% if a.type == "etiquette" %}
+              <div class="cours-etiquette">
+                {% if a.contenu %}<div class="cours-texte">{{ a.contenu|texte_cours }}</div>{% endif %}
+                {% for f in a.fichiers %}<img src="{{ url_for('cours.fichier', fichier_id=f.id) }}" alt="{{ a.titre }}" loading="lazy">{% endfor %}
+              </div>
+            {% else %}
+              <span class="cours-element-icone">{{ icone(a.icone) }}</span>
+              <div class="cours-element-corps">
+                {% if a.type == "url" %}
+                  <a href="{{ url_for('cours.ouvrir_lien', activite_id=a.id) }}" target="_blank" rel="noopener">{{ a.titre }}</a>
+                {% elif a.type == "fichier" and a.fichiers %}
+                  <a href="{{ url_for('cours.fichier', fichier_id=a.fichiers[0].id) }}" target="_blank" rel="noopener">{{ a.titre }}</a>
+                {% else %}
+                  <a href="{{ url_for('cours.activite', activite_id=a.id) }}{% if eleve and not est_eleve %}?eleve={{ eleve.id }}{% endif %}">{{ a.titre }}</a>
+                {% endif %}
+                <span class="tdb-discret">{{ _(a.libelle_type) }}
+                  {% if a.date_limite %} · {{ _("à rendre le") }} {{ a.date_limite.strftime("%d/%m/%Y %Hh%M")|ltr }}{% endif %}
+                  {% if a.type == "fichier" and a.fichiers %} · {{ a.fichiers[0].nom_fichier.rsplit(".", 1)[-1]|upper }}{% endif %}
+                  {% if a.type == "dossier" %} · {{ a.fichiers|length }} {{ _("fichier(s)") }}{% endif %}
+                  {% if a.compte_bulletin %} · {{ _("compte dans le bulletin") }}{% endif %}
+                  {% if not a.visible %} · <span class="badge badge-neutre">{{ _("masqué") }}</span>{% endif %}
+                </span>
+                {% if a.id in notes and notes[a.id] is not none %}<span class="badge badge-ok">{{ _("Note") }} : {{ notes[a.id]|chiffre }} / {{ a.note_sur|chiffre }}</span>{% endif %}
+              </div>
+              {% if eleve %}
+                {% if est_eleve and a.achevement == "manuel" %}
+                  <form method="post" action="{{ url_for('cours.achever', activite_id=a.id) }}" class="cours-achevement">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="cours-case{% if a.id in acheves %} faite{% endif %}" title="{{ _('Marquer comme terminé') if a.id not in acheves else _('Marquer comme non terminé') }}">{% if a.id in acheves %}✓{% endif %}</button>
+                  </form>
+                {% else %}
+                  <span class="cours-case{% if a.id in acheves %} faite{% endif %}" title="{{ _('Terminé') if a.id in acheves else _('Pas encore terminé') }}">{% if a.id in acheves %}✓{% endif %}</span>
+                {% endif %}
+              {% endif %}
+            {% endif %}
+            {% if modifiable %}
+              <div class="cours-actions">
+                <a href="{{ url_for('cours.modifier_activite', activite_id=a.id) }}" title="{{ _('Modifier') }}">{{ icone("crayon") }}</a>
+                <form method="post" action="{{ url_for('cours.visibilite_activite', activite_id=a.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" title="{{ _('Masquer aux élèves') if a.visible else _('Montrer aux élèves') }}">{{ icone("oeil-barre" if a.visible else "oeil") }}</button></form>
+                <form method="post" action="{{ url_for('cours.deplacer_activite', activite_id=a.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="sens" value="haut"><button type="submit" title="{{ _('Monter') }}">↑</button></form>
+                <form method="post" action="{{ url_for('cours.deplacer_activite', activite_id=a.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="sens" value="bas"><button type="submit" title="{{ _('Descendre') }}">↓</button></form>
+                <form method="post" action="{{ url_for('cours.supprimer_activite', activite_id=a.id) }}" onsubmit="return confirm({{ _('Supprimer cet élément ? Le travail rendu par les élèves sera aussi supprimé.')|tojson|forceescape }});"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" title="{{ _('Supprimer') }}">×</button></form>
+              </div>
+            {% endif %}
+          </li>
+        {% else %}
+          <li class="tdb-vide">{{ _("Rien dans cette section pour l'instant.") }}</li>
+        {% endfor %}
+      </ul>
+
+      {% if modifiable %}
+        <details class="cours-ajouter">
+          <summary class="bouton">{{ icone("plus") }} {{ _("Ajouter une ressource ou une activité") }}</summary>
+          <div class="cours-types">
+            <h3>{{ _("Ressources") }}</h3>
+            <div class="cours-types-grille">
+              {% for t in ressources %}
+                <a class="cours-type" href="{{ url_for('cours.ajouter_activite', section_id=s.id, type_=t) }}">
+                  <strong>{{ _(libelles[t]) }}</strong><span>{{ _(descriptions[t]) }}</span></a>
+              {% endfor %}
+            </div>
+            <h3>{{ _("Activités") }}</h3>
+            <div class="cours-types-grille">
+              {% for t in activites %}
+                <a class="cours-type" href="{{ url_for('cours.ajouter_activite', section_id=s.id, type_=t) }}">
+                  <strong>{{ _(libelles[t]) }}</strong><span>{{ _(descriptions[t]) }}</span></a>
+              {% endfor %}
+            </div>
+          </div>
+        </details>
+      {% endif %}
+    </section>
+  {% endfor %}
+
+  {% if modifiable %}
+    <form method="post" action="{{ url_for('cours.ajouter_section', cours_id=cours.id) }}" class="cours-nouvelle-section">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="text" name="titre" maxlength="150" placeholder="{{ _('Titre de la nouvelle section (facultatif)') }}" aria-label="{{ _('Titre de la nouvelle section') }}">
+      <button type="submit" class="bouton">{{ icone("plus") }} {{ _("Ajouter une section") }}</button>
+    </form>
+  {% endif %}
+{% endblock %}

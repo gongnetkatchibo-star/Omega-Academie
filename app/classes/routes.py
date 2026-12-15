@@ -9,7 +9,9 @@ from app.services.cycles import cycle_du_role, filtrer_par_cycle, classe_dans_le
 from app.services.groupes_frais import appliquer_frais_au_groupe, groupe_du_niveau
 
 ROLES_GESTION = ["secretaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general"]
-ROLES_LECTURE = ROLES_GESTION + ["enseignant"]
+# Le comptable fixe les frais de chaque classe depuis cette liste (il
+# ne pouvait pas l'ouvrir : audit, déc. 2026).
+ROLES_LECTURE = ROLES_GESTION + ["enseignant", "comptable"]
 # Les montants de la scolarité relèvent de la comptabilité et de la
 # direction générale (le secrétariat et les directeurs de cycle ne voient
 # pas les montants, audit oct. 2026).
@@ -52,6 +54,12 @@ def liste():
     # (document complémentaire, §5) - fondateur/administrateur général
     # voient tout.
     toutes = filtrer_par_cycle(toutes, cycle_du_role(current_user.role))
+    if current_user.role == "enseignant":
+        # Un enseignant ne voit que ses classes : les autres menaient à
+        # « Vous n'enseignez pas dans cette classe » (audit, déc. 2026).
+        from app.services.suivi_eleve import classes_de_l_enseignant
+        mes_classes = set(classes_de_l_enseignant())
+        toutes = [c for c in toutes if c.id in mes_classes]
     from sqlalchemy import func
     effectifs = dict(
         db.session.query(Eleve.classe_id, func.count(Eleve.id))

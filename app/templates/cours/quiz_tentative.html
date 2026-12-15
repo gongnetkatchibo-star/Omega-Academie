@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ activite.titre }}{% endblock %}
+{% block content %}
+  {{ fil_ariane(("Cours en ligne", url_for('cours.liste')), (cours.titre, url_for('cours.voir', cours_id=cours.id)), (activite.titre, None)) }}
+  <h1>{{ activite.titre }}</h1>
+  {% if fin %}
+    <p class="cours-minuteur" id="minuteur" data-fin="{{ ((fin - maintenant).total_seconds())|int }}">{{ _("Temps restant") }} : <strong>--:--</strong></p>
+  {% endif %}
+  <form method="post" id="quiz" class="cours-quiz">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% for q in questions %}
+      <fieldset class="panneau cours-question">
+        <legend>{{ _("Question") }} {{ loop.index }} <span class="tdb-discret">({{ q.points|chiffre }} {{ _("point(s)") }})</span></legend>
+        <div class="cours-texte">{{ q.enonce|texte_cours }}</div>
+        {% if q.plusieurs_reponses %}<p class="tdb-discret">{{ _("Plusieurs réponses possibles.") }}</p>{% endif %}
+        {% for c in q.choix %}
+          <label class="ligne-case cours-reponse"><input type="{{ 'checkbox' if q.plusieurs_reponses else 'radio' }}" name="q{{ q.id }}" value="{{ c.id }}"> {{ _(c.texte) if q.type == "vrai_faux" else c.texte }}</label>
+        {% endfor %}
+      </fieldset>
+    {% endfor %}
+    <button type="submit" class="bouton bouton-plein" onclick="return confirm({{ _('Envoyer tes réponses ? Tu ne pourras plus les modifier.')|tojson|forceescape }});">{{ _("Terminer et envoyer") }}</button>
+  </form>
+  {% if fin %}
+    <script>
+      (function () {
+        var bloc = document.getElementById("minuteur"), reste = parseInt(bloc.dataset.fin, 10), form = document.getElementById("quiz");
+        function tic() {
+          if (reste <= 0) { bloc.querySelector("strong").textContent = "0:00"; form.submit(); return; }
+          var m = Math.floor(reste / 60), s = reste % 60;
+          bloc.querySelector("strong").textContent = m + ":" + (s < 10 ? "0" : "") + s;
+          if (reste <= 60) bloc.classList.add("urgent");
+          reste -= 1; setTimeout(tic, 1000);
+        }
+        tic();
+      })();
+    </script>
+  {% endif %}
+{% endblock %}

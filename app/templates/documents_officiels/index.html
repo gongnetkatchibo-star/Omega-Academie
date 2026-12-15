@@ -13,7 +13,7 @@
   </form>
   {% if page.total %}
     <table class="table">
-      <thead><tr><th>Élève</th><th>Matricule</th><th>Classe</th><th>Documents</th></tr></thead>
+      <thead><tr><th>{{ _("Élève") }}</th><th>{{ _("Matricule") }}</th><th>{{ _("Classe") }}</th><th>{{ _("Documents") }}</th></tr></thead>
       <tbody>
         {% for e in page %}
           <tr>

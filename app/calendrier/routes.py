@@ -66,7 +66,18 @@ def index():
     return render_template(
         "calendrier/index.html", par_mois=par_mois, passes=list(reversed(passes)), types=TYPES_EVENEMENT,
         peut_modifier=peut_modifier(), aujourd_hui=jour, evenement=None,
+        echeances=_echeances_des_cours(),
     )
+
+
+def _echeances_des_cours():
+    """Dates limites des devoirs et quiz des cours en ligne que la personne
+    suit (élève, parent, enseignant, direction) - déc. 2026."""
+    from app.services.cours_en_ligne import echeances_a_venir
+    try:
+        return echeances_a_venir(90)
+    except Exception:
+        return []
 
 
 def _lire_formulaire(evenement):

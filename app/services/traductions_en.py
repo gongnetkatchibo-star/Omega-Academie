@@ -7,6 +7,9 @@ en ajoutant des lignes « français => anglais » ci-dessous."""
 
 _TEXTE = """
 Échanger : si un camarade de la classe porte déjà ce matricule, il reçoit celui de cet élève => Swap: if a classmate already has this ID, they receive this student's ID
+PDF (noms seuls) => PDF (names only)
+Excel (noms seuls) => Excel (names only)
+CSV (noms seuls) => CSV (names only)
 Réseaux et site web => Social media and website
 Affichés en icônes sur la page d'accueil de l'école. Un champ laissé vide n'apparaît pas. => Shown as icons on the school's home page. An empty field is not shown.
 Page Facebook => Facebook page
@@ -245,3 +248,9 @@ for _ligne in _TEXTE.strip().split("\n"):
     _fr, _sep, _en = _ligne.partition(" => ")
     if _sep and _fr.strip():
         INTERFACE.setdefault(_fr.strip(), _en.strip())
+
+# Complément de l'audit de déc. 2026 (le reste de l'interface).
+from app.services.traductions_en_suite import SUITE as _SUITE  # noqa: E402
+
+for _fr, _en in _SUITE.items():
+    INTERFACE.setdefault(_fr, _en)

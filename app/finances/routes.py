@@ -19,6 +19,9 @@ ROLES_GESTION = ["comptable", "fondateur", "administrateur_general"]
 ROLES_SUPPRESSION = ["fondateur", "administrateur_general"]
 
 
+
+STATUTS_FILTRE = ["IMPAYÉ", "PARTIEL", "PAYÉ", "FRAIS NON FIXÉS"]
+
 @finances_bp.route("/")
 @login_required
 @roles_required(*ROLES_GESTION, module="finances")
@@ -31,14 +34,27 @@ def liste():
         motif = f"%{terme}%"
         requete = requete.filter(db.or_(Eleve.nom_complet.ilike(motif), Eleve.matricule.ilike(motif)))
     en_retard = request.args.get("retard") == "1"
-    if en_retard:
-        # Le retard dépend des paiements et des dates limites : il se
-        # calcule élève par élève, puis on pagine le résultat.
+    # Filtres par classe et par statut (audit, déc. 2026).
+    from app.models.classe import Classe
+    classes = Classe.query.filter_by(annee_scolaire=Eleve.annee_scolaire_courante()).order_by(Classe.niveau, Classe.nom).all()
+    classe_id = request.args.get("classe_id", type=int)
+    if classe_id:
+        requete = requete.filter(Eleve.classe_id == classe_id)
+    statut = request.args.get("statut", "")
+    if statut not in STATUTS_FILTRE:
+        statut = ""
+    if en_retard or statut:
+        # Le retard et le statut dépendent des paiements et des dates
+        # limites : ils se calculent élève par élève, puis on pagine.
         from app.services.pagination import paginer_liste
         eleves = requete.order_by(Eleve.nom_complet).all()
         resumes = resumes_paiements(eleves)
         tous = [(e, resumes[e.id]) for e in eleves]
-        page = paginer_liste([(e, r) for e, r in tous if r["retard"] > 0])
+        if en_retard:
+            tous = [(e, r) for e, r in tous if r["retard"] > 0]
+        if statut:
+            tous = [(e, r) for e, r in tous if r["statut"] == statut]
+        page = paginer_liste(tous)
         couples = list(page)
     else:
         page = paginer(requete.order_by(Eleve.nom_complet))
@@ -48,7 +64,8 @@ def liste():
         {"eleve": e, "du": r["du"], "paye": r["paye"], "solde": r["solde"], "statut": r["statut"], "retard": r["retard"]}
         for e, r in couples
     ]
-    return render_template("finances/liste.html", lignes=lignes, page=page, terme=terme, en_retard=en_retard)
+    return render_template("finances/liste.html", lignes=lignes, page=page, terme=terme, en_retard=en_retard,
+                           classes=classes, classe_id=classe_id, statut=statut, statuts=STATUTS_FILTRE)
 
 
 @finances_bp.route("/<int:eleve_id>/remise", methods=["POST"])

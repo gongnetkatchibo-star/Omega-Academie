@@ -15,7 +15,20 @@
   {% endif %}
   <form method="post" enctype="multipart/form-data" class="formulaire-etroit">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <h2>{{ _("Identité") }}</h2>
+    {# Sommaire : la page est longue, on saute directement à la partie
+       voulue. Aucun réglage n'a bougé (audit, déc. 2026). #}
+    <nav class="sommaire-parametres" aria-label="{{ _('Sommaire') }}">
+      <a href="#identite">{{ _("Identité") }}</a>
+      <a href="#couleurs">{{ _("Couleurs") }}</a>
+      <a href="#securite">{{ _("Sécurité") }}</a>
+      <a href="#reseaux">{{ _("Réseaux") }}</a>
+      <a href="#signataires">{{ _("Signataires") }}</a>
+      <a href="#signature">{{ _("Signature et cachet") }}</a>
+      <a href="#bilingue">{{ _("Bilingue") }}</a>
+      <a href="#bulletin">{{ _("Bulletin") }}</a>
+      <a href="#echeances">{{ _("Dates limites") }}</a>
+    </nav>
+    <h2 id="identite">{{ _("Identité") }}</h2>
     <label>{{ _("Nom officiel") }}<input type="text" name="nom" maxlength="120" value="{{ etab.nom or '' }}" required></label>
     <label>{{ _("Sigle") }}<input type="text" name="sigle" value="{{ etab.sigle or '' }}" maxlength="20" required></label>
     <label>{{ _("Ville") }}<input type="text" name="ville" maxlength="80" value="{{ etab.ville or '' }}"></label>
@@ -31,14 +44,14 @@
 
     {% include "dev/_couleurs_securite.html" %}
 
-    <h2>{{ _("Réseaux et site web") }}</h2>
+    <h2 id="reseaux">{{ _("Réseaux et site web") }}</h2>
     <p class="lien-secondaire">{{ _("Affichés en icônes sur la page d'accueil de l'école. Un champ laissé vide n'apparaît pas.") }}</p>
     <label>{{ _("Page Facebook") }}<input type="url" name="lien_facebook" maxlength="255" value="{{ request.form.get('lien_facebook', etab.lien_facebook or '') }}" placeholder="https://facebook.com/votre-ecole"></label>
     <label>{{ _("Numéro WhatsApp (un seul numéro)") }}<input type="tel" name="whatsapp" maxlength="30" inputmode="tel" data-un-numero value="{{ request.form.get('whatsapp', etab.whatsapp or '') }}" placeholder="+235 66 12 34 56"></label>
     <label>{{ _("Page LinkedIn") }}<input type="url" name="lien_linkedin" maxlength="255" value="{{ request.form.get('lien_linkedin', etab.lien_linkedin or '') }}" placeholder="https://linkedin.com/company/votre-ecole"></label>
     <label>{{ _("Site web") }}<input type="url" name="site_web" maxlength="255" value="{{ request.form.get('site_web', etab.site_web or '') }}" placeholder="https://www.votre-ecole.td"></label>
 
-    <h2>{{ _("Signataire des documents") }}</h2>
+    <h2 id="signataires">{{ _("Signataire des documents") }}</h2>
     <label>{{ _("Nom") }}<input type="text" name="nom_directeur" maxlength="120" value="{{ parametre.nom_directeur or '' }}"></label>
     <label>{{ _("Qualité") }}<input type="text" name="titre_directeur" maxlength="120" value="{{ parametre.titre_directeur or 'Directeur' }}"></label>
     <label>{{ _("Genre") }}
@@ -66,7 +79,7 @@
       </fieldset>
     {% endfor %}
 
-    <h2>{{ _("Signature et cachet") }}</h2>
+    <h2 id="signature">{{ _("Signature et cachet") }}</h2>
     <p class="lien-secondaire">{{ _("Facultatif. Photographie la signature et le cachet sur une feuille blanche : le fond blanc est retiré automatiquement.") }}</p>
     {% for champ, libelle in (("signature", "Signature du signataire"), ("cachet", "Cachet de l'école")) %}
       <label>{{ _(libelle) }}{% if images_signature[champ] %} <img src="{{ url_for('dev.image_signature', image=champ) }}" alt="" style="height:44px; vertical-align:middle; background:#fff; border:1px solid var(--bordure, #d5dfe8); border-radius:4px;">{% endif %}
@@ -77,13 +90,13 @@
       {{ _("Imprimer la signature et le cachet sur les documents (bulletins, certificats, attestations, reçus, fiches de paie, cartes d'élève)") }}</label>
     <p class="lien-secondaire">{{ _("Décochée : les documents sont signés et tamponnés à la main. Pour un certificat, une attestation ou des cartes d'élève, le choix est reproposé au moment de la génération. Attention : une fois cochée, toute personne autorisée à éditer un document l'obtient déjà signé.") }}</p>
 
-    <h2>{{ _("Documents bilingues français · arabe") }}</h2>
+    <h2 id="bilingue">{{ _("Documents bilingues français · arabe") }}</h2>
     <label class="ligne-case"><input type="checkbox" name="documents_bilingues" {% if parametre.documents_bilingues %}checked{% endif %}>
       {{ _("Bulletins, certificats, attestations et reçus en français et en arabe") }}</label>
     <label>{{ _("Nom de l'établissement en arabe") }}<input type="text" name="nom_arabe" maxlength="200" dir="rtl" lang="ar" value="{{ etab.nom_arabe or '' }}" placeholder="مثال: أكاديمية أوميغا"></label>
     <label>{{ _("Ville en arabe") }}<input type="text" name="ville_arabe" maxlength="80" dir="rtl" lang="ar" value="{{ etab.ville_arabe or '' }}" placeholder="مثال: انجامينا"></label>
 
-    <h2>{{ _("Modèle de bulletin") }}</h2>
+    <h2 id="bulletin">{{ _("Modèle de bulletin") }}</h2>
     <label>{{ _("Bulletin imprimé") }}
       <select name="modele_bulletin">
         {% for cle, libelle in modeles_bulletin.items() %}
@@ -100,7 +113,7 @@
     <label>{{ _("Directeur du primaire") }}<input type="text" name="directeur_primaire" maxlength="120" value="{{ parametre.directeur_primaire or '' }}">
       <small>{{ _("Vide : le compte qui a le rôle « Directeur du primaire ».") }}</small></label>
 
-    <h2>{{ _("Dates limites de paiement") }}</h2>
+    <h2 id="echeances">{{ _("Dates limites de paiement") }}</h2>
     <label>{{ _("Inscription") }}
       <input type="date" name="date_limite_inscription" value="{{ parametre.date_limite_inscription.isoformat() if parametre.date_limite_inscription else '' }}">
     </label>
@@ -110,6 +123,6 @@
     <label>{{ _("Tranche 2") }}
       <input type="date" name="date_limite_tranche_2" value="{{ parametre.date_limite_tranche_2.isoformat() if parametre.date_limite_tranche_2 else '' }}">
     </label>
-    <button type="submit">{{ _("Enregistrer") }}</button>
+    <div class="barre-enregistrer"><button type="submit">{{ _("Enregistrer") }}</button></div>
   </form>
 {% endblock %}

@@ -121,6 +121,8 @@ def _bloc_finances(eleves, annee, classes):
         "taux_recouvrement": round(totaux["taux_recouvrement"]),
         "etat_recouvrement": etat_recouvrement(round(totaux["taux_recouvrement"])),
         "reste_a_recouvrer": totaux["solde_a_recouvrer"],
+        # 0 : aucun frais fixé, le recouvrement n'a pas de sens (audit, déc. 2026).
+        "total_attendu": sum(e["attendu"] for e in echeancier),
         "echeancier": echeancier,
         "classes": lignes_classes[:NB_CLASSES_RECOUVREMENT],
         "nb_classes_masquees": max(0, len(lignes_classes) - NB_CLASSES_RECOUVREMENT),
@@ -264,6 +266,27 @@ def _taches(role, eleves, finances, absences=None):
     return taches
 
 
+def _effectifs_par_classe(eleves, classes, annee):
+    from sqlalchemy import func
+    from app.models.note import Note
+
+    notes = dict(
+        Note.query.with_entities(Note.classe_id, func.count(Note.id))
+        .filter(Note.annee_scolaire == annee, Note.classe_id.in_([c.id for c in classes]))
+        .group_by(Note.classe_id).all()
+    ) if classes else {}
+    lignes = []
+    for c in classes:
+        siens = [e for e in eleves if e.classe_id == c.id]
+        lignes.append({
+            "classe": c, "effectif": len(siens),
+            "filles": sum(1 for e in siens if e.sexe == "F"),
+            "garcons": sum(1 for e in siens if e.sexe == "M"),
+            "notes": notes.get(c.id, 0),
+        })
+    return lignes
+
+
 def donnees_tableau_de_bord(user):
     """Tout ce qu'affiche le tableau de bord pour ce compte, ou None si
     le rôle n'a accès à aucun des blocs (parent, élève, enseignant...)."""
@@ -294,6 +317,9 @@ def donnees_tableau_de_bord(user):
             "filles": sum(1 for e in eleves if e.sexe == "F"),
             "garcons": sum(1 for e in eleves if e.sexe == "M"),
             "classes": len(classes),
+            # Par classe, avec le nombre de notes saisies cette année : ce
+            # qu'un directeur pilote (audit, déc. 2026).
+            "par_classe": _effectifs_par_classe(eleves, classes, annee),
         }
     absences = _bloc_absences(eleves, classes) if voit_absences else None
 

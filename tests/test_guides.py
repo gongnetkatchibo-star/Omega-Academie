@@ -13,8 +13,9 @@ def test_tableau_de_bord_presente_la_plateforme_et_les_guides(client, creer_util
     creer_utilisateur("Parent", "p@t.com", "parent")
     connecter(client, "p@t.com")
     page = _page(client)
-    assert "accueil-carte-ecole" in page and "École Test" in page
-    assert "Toute la gestion de l&#39;école au même endroit" in page
+    # Salutation et nom de l'école, plus le texte de présentation de la
+    # plateforme (audit, déc. 2026).
+    assert "Bonjour, Parent" in page and "École Test" in page
     # Les guides ne sont plus sur le tableau de bord : un lien mène à la page « Aide ».
     assert 'href="/aide"' in page and 'href="/guide/' not in page
     assert 'href="/guide/mes_enfants"' in _page(client, "/aide")

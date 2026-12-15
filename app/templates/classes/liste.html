@@ -61,8 +61,8 @@
             {% endif %}
           </div>
           <div class="actions">
-            <a href="{{ url_for('eleves.liste', classe_id=c.id) }}">{{ _("Élèves") }}</a>
-            <a href="{{ url_for('emploi_du_temps.classe', classe_id=c.id) }}">{{ _("Emploi du temps") }}</a>
+            {% if acces("secretaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general", "enseignant", module="eleves") %}<a href="{{ url_for('eleves.liste', classe_id=c.id) }}">{{ _("Élèves") }}</a>{% endif %}
+            {% if acces("directeur_primaire", "directeur_college", "fondateur", "administrateur_general", "responsable_pedagogique", "enseignant", module="emploi_du_temps") %}<a href="{{ url_for('emploi_du_temps.classe', classe_id=c.id) }}">{{ _("Emploi du temps") }}</a>{% endif %}
             {% if acces("secretaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general", module="classes") %}
               <a href="{{ url_for('classes.modifier', classe_id=c.id) }}">{{ _("Modifier") }}</a>
             {% endif %}

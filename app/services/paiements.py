@@ -107,7 +107,12 @@ def resume_paiements(eleve, annee=None, classe=None, paiements=None):
     du = sum(l["attendu"] for l in echeances + annexes)
     paye = sum(l["paye"] for l in echeances + annexes)
     solde = max(0, du - paye)
-    statut = "PAYÉ" if solde == 0 else ("IMPAYÉ" if paye == 0 else "PARTIEL")
+    # Aucun frais fixé : rien n'est dû, mais rien n'est payé non plus. Ne
+    # jamais afficher « PAYÉ » dans ce cas (audit, déc. 2026).
+    if du == 0:
+        statut = "FRAIS NON FIXÉS"
+    else:
+        statut = "PAYÉ" if solde == 0 else ("IMPAYÉ" if paye == 0 else "PARTIEL")
     retard = sum(l["reste"] for l in echeances + annexes if l["en_retard"])
 
     return {

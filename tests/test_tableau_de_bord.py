@@ -54,7 +54,7 @@ def test_parent_et_enseignant_gardent_l_accueil_simple(client, creer_utilisateur
         creer_utilisateur(role, f"{role}@t.com", role)
         connecter(client, f"{role}@t.com")
         page = _page(client)
-        assert "accueil-carte-ecole" in page, role
+        assert "Bonjour," in page, role
         assert "Élèves inscrits" not in page, role
         client.post("/auth/deconnexion")
 

@@ -1915,6 +1915,7 @@ button:hover {
 .badge-ok { background: var(--ok-pale); color: var(--ok); }
 .badge-attention { background: var(--attention-pale); color: var(--attention); }
 .badge-critique { background: var(--critique-pale); color: var(--critique); }
+.badge-neutre { background: #E9ECEF; color: #5A6470; }
 
 /* Bandeau de page : sobre, il ne prend plus un quart de l'écran */
 .banniere-page {
@@ -4499,3 +4500,270 @@ a.navbar-marque { color: inherit; text-decoration: none; }
 .lecture-protegee img { max-width: 100%; height: auto; border: 1px solid #ccd; box-shadow: 0 1px 4px rgba(0,0,0,.15); pointer-events: none; }
 @media print { .lecture-protegee, .lecture-protegee * { display: none !important; } }
 .fil-ariane-section { color: inherit; opacity: .8; }
+
+/* Tuile sans chiffre (ex. frais non fixés) : texte plus petit (audit, déc. 2026). */
+.tdb-indicateur-valeur.tdb-indicateur-valeur-texte {
+  font-size: 21px;
+  color: var(--encre-douce, #5A6470);
+}
+
+/* Menu du compte (profil, aide, déconnexion) sous le nom (audit, déc. 2026). */
+.sidebar-utilisateur.menu-compte { display: block; }
+.menu-compte > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+  color: inherit;
+}
+.menu-compte > summary::-webkit-details-marker { display: none; }
+.menu-compte > summary::after {
+  content: "";
+  margin-left: auto;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  padding: 2.5px;
+  transform: rotate(45deg);
+  opacity: .7;
+}
+.menu-compte[open] > summary::after { transform: rotate(-135deg); }
+.menu-compte > summary span:last-of-type {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.menu-compte-liens {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+.menu-compte-liens a,
+.menu-compte-liens .form-deconnexion button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 6px;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 13.5px;
+  background: none;
+  border: 0;
+  width: 100%;
+  cursor: pointer;
+  font: inherit;
+}
+.menu-compte-liens a:hover,
+.menu-compte-liens .form-deconnexion button:hover { background: rgba(255, 255, 255, 0.1); }
+.menu-compte-liens .form-deconnexion { margin: 0; padding: 0; }
+.menu-compte-liens svg.icone { width: 17px; height: 17px; }
+.sidebar-sous-titre {
+  display: block;
+  margin: 8px 0 2px;
+  padding: 6px 12px 0 40px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 11px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  opacity: .65;
+}
+
+/* Tableau de bord de l'enseignant : ses classes (audit, déc. 2026). */
+.tdb-classes-enseignant { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.tdb-classe-enseignant {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 12px 14px; border: 1px solid var(--bordure, #e3e0d6); border-radius: 10px; background: #fff;
+}
+.tdb-classe-enseignant strong { font-size: 16px; }
+.tdb-liens-classe { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 14px; }
+
+.barre-devise-sigle { display: none; }
+@media (max-width: 600px) {
+  .barre-devise:has(.barre-devise-sigle) .barre-devise-texte { display: none; }
+  .barre-devise-sigle {
+    display: inline-block;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--navy, #0F5FA6);
+    letter-spacing: .03em;
+  }
+}
+
+/* Page Établissement : sommaire et bouton toujours visible (audit, déc. 2026). */
+.sommaire-parametres {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin: 0 0 18px; padding: 10px 0;
+  background: var(--cream, #F4F1E8);
+  border-bottom: 1px solid var(--bordure, #e3e0d6);
+}
+.sommaire-parametres a {
+  padding: 5px 11px; border-radius: 999px; font-size: 13px; text-decoration: none;
+  background: #fff; border: 1px solid var(--bordure, #e3e0d6); color: var(--navy, #0F5FA6);
+}
+.sommaire-parametres a:hover { border-color: var(--navy, #0F5FA6); }
+.formulaire-etroit h2[id] { scroll-margin-top: 70px; }
+.barre-enregistrer {
+  position: sticky; bottom: 0; z-index: 5;
+  padding: 12px 0; margin-top: 18px;
+  background: linear-gradient(to top, var(--cream, #F4F1E8) 75%, transparent);
+}
+.tdb-grille > .tdb-pleine-largeur { grid-column: 1 / -1; }
+
+/* ===== Cours en ligne (déc. 2026) ===== */
+.cours-grille { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); margin-top: 16px; }
+.cours-carte {
+  display: flex; flex-direction: column; gap: 6px; padding: 0 0 16px; overflow: hidden;
+  background: #fff; border: 1px solid var(--bordure, #e3e0d6); border-radius: 14px;
+  color: inherit; text-decoration: none; transition: box-shadow .15s, transform .15s;
+}
+.cours-carte:hover { box-shadow: 0 6px 18px rgba(15, 95, 166, .12); transform: translateY(-2px); }
+.cours-carte > *:not(.cours-carte-bandeau) { margin: 0 16px; }
+.cours-carte strong { font-size: 17px; color: var(--navy, #0F5FA6); }
+.cours-carte-bandeau {
+  display: inline-block; padding: 18px 16px 14px; margin-bottom: 4px;
+  background: linear-gradient(120deg, var(--navy, #0F5FA6), var(--teal, #00A99D));
+  color: #fff; font-weight: 700; font-size: 13px; letter-spacing: .04em; text-transform: uppercase;
+}
+.cours-entete .cours-carte-bandeau { border-radius: 999px; padding: 5px 12px; margin: 0 0 8px; }
+.cours-progression { display: block; height: 7px; border-radius: 99px; background: #E7E4DA; overflow: hidden; }
+.cours-progression > span { display: block; height: 100%; background: var(--teal, #00A99D); border-radius: 99px; }
+.cours-a-creer { display: grid; gap: 8px; }
+.cours-a-creer-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--bordure, #e3e0d6); }
+.cours-a-creer-ligne strong { flex: 1 1 200px; }
+.cours-echeances { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cours-echeances li { display: flex; gap: 14px; align-items: center; }
+.cours-echeance-date {
+  display: flex; flex-direction: column; align-items: center; min-width: 58px; padding: 6px 4px;
+  border-radius: 10px; background: var(--cream, #F4F1E8); font-weight: 700; color: var(--navy, #0F5FA6);
+}
+.cours-echeance-date small { font-weight: 500; font-size: 11.5px; color: #5A6470; }
+.cours-echeances svg.icone { width: 16px; height: 16px; vertical-align: -3px; }
+
+.cours-entete { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: flex-end; margin: 6px 0 16px; }
+.cours-entete h1 { margin: 0 0 6px; }
+.cours-entete-progression { min-width: 220px; display: flex; flex-direction: column; gap: 6px; }
+.cours-entete-progression strong { font-size: 26px; color: var(--teal, #00A99D); }
+.cours-barre-outils { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; margin-bottom: 14px; }
+.cours-parametres > summary, .cours-ajouter > summary, .cours-menu > summary { list-style: none; cursor: pointer; }
+.cours-parametres > summary::-webkit-details-marker, .cours-ajouter > summary::-webkit-details-marker, .cours-menu > summary::-webkit-details-marker { display: none; }
+.cours-parametres[open] > form { margin-top: 10px; padding: 14px; background: #fff; border: 1px solid var(--bordure, #e3e0d6); border-radius: 12px; }
+.cours-section { scroll-margin-top: 20px; }
+.cours-masque { opacity: .62; }
+.cours-actions { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.cours-actions form { margin: 0; }
+.cours-actions button, .cours-actions a, .cours-menu > summary {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 8px;
+  border: 1px solid var(--bordure, #e3e0d6); border-radius: 8px; background: #fff; color: #3a4450;
+  font-size: 14px; cursor: pointer; text-decoration: none;
+}
+.cours-actions button:hover, .cours-actions a:hover, .cours-menu > summary:hover { border-color: var(--navy, #0F5FA6); color: var(--navy, #0F5FA6); }
+.cours-actions svg.icone, .cours-menu svg.icone { width: 15px; height: 15px; }
+.cours-menu { position: relative; }
+.cours-menu[open] > form {
+  position: absolute; right: 0; top: 36px; z-index: 10; width: min(360px, 80vw); padding: 14px;
+  background: #fff; border: 1px solid var(--bordure, #e3e0d6); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.12);
+}
+.cours-elements { list-style: none; margin: 6px 0 0; padding: 0; }
+.cours-element { display: flex; align-items: center; gap: 12px; padding: 11px 4px; border-top: 1px solid #EEEBE2; }
+.cours-element:first-child { border-top: 0; }
+.cours-element-icone {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 38px; height: 38px;
+  border-radius: 10px; background: #E8F1FA; color: var(--navy, #0F5FA6);
+}
+.cours-element-icone svg.icone { width: 19px; height: 19px; }
+.cours-type-devoir .cours-element-icone { background: #FFF2DD; color: #B26A00; }
+.cours-type-quiz .cours-element-icone { background: #F0E9FB; color: #6B3FB5; }
+.cours-type-forum .cours-element-icone { background: #E3F6F4; color: #00857B; }
+.cours-type-url .cours-element-icone { background: #EAF5E6; color: #2E7D32; }
+.cours-element-corps { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cours-element-corps > a { font-weight: 600; }
+.cours-element .cours-actions { margin-left: auto; }
+.cours-etiquette { flex: 1 1 auto; }
+.cours-etiquette img, .cours-image { max-width: 100%; max-height: 420px; border-radius: 10px; margin-top: 6px; }
+.cours-case {
+  display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; flex: 0 0 26px;
+  border: 2px solid #C9C4B6; border-radius: 7px; background: #fff; color: #fff; font-weight: 700; cursor: default; padding: 0;
+}
+button.cours-case { cursor: pointer; }
+.cours-case.faite { background: var(--teal, #00A99D); border-color: var(--teal, #00A99D); }
+.cours-achevement { margin: 0; }
+.cours-ajouter { margin-top: 10px; }
+.cours-ajouter[open] > *:not(summary) { margin-top: 12px; }
+.cours-types h3 { margin: 6px 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: .05em; color: #5A6470; }
+.cours-types-grille { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); margin-bottom: 10px; }
+.cours-type {
+  display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border: 1px solid var(--bordure, #e3e0d6);
+  border-radius: 10px; background: #fff; text-decoration: none; color: inherit;
+}
+.cours-type:hover { border-color: var(--navy, #0F5FA6); }
+.cours-type strong { color: var(--navy, #0F5FA6); }
+.cours-type span { font-size: 13px; color: #5A6470; }
+.cours-nouvelle-section { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 30px; }
+.cours-nouvelle-section input { flex: 1 1 260px; }
+.cours-texte p { margin: 0 0 .7em; line-height: 1.6; }
+.cours-texte p:last-child { margin-bottom: 0; }
+.cours-groupe { border: 1px solid var(--bordure, #e3e0d6); border-radius: 12px; padding: 10px 14px 14px; margin: 6px 0; }
+.cours-groupe legend { font-weight: 700; padding: 0 6px; color: var(--navy, #0F5FA6); }
+.cours-fichiers { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cours-fichiers li { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.cours-fichiers svg.icone { width: 17px; height: 17px; }
+.cours-activite-entete { display: flex; gap: 14px; align-items: center; margin: 6px 0 14px; }
+.cours-activite-entete h1 { margin: 2px 0 0; }
+.cours-activite-entete .bouton { margin-left: auto; }
+.cours-dates { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
+.cours-dates div { padding: 8px 14px; background: #fff; border: 1px solid var(--bordure, #e3e0d6); border-radius: 10px; }
+.cours-dates dt { font-size: 12px; color: #5A6470; text-transform: uppercase; letter-spacing: .04em; }
+.cours-dates dd { margin: 2px 0 0; font-weight: 700; }
+.cours-remise { padding: 12px; background: var(--cream, #F4F1E8); border-radius: 10px; }
+.cours-correction { margin-top: 10px; padding: 12px 14px; border-left: 4px solid var(--teal, #00A99D); background: #EFFAF8; border-radius: 8px; }
+.cours-corrections input { width: 70px; }
+.cours-corrections textarea { min-width: 200px; }
+.cours-livre { display: grid; gap: 16px; grid-template-columns: minmax(200px, 260px) 1fr; align-items: start; }
+.cours-livre-sommaire ol { padding-left: 20px; margin: 0; display: grid; gap: 6px; }
+.cours-livre-sommaire li.sous { margin-left: 16px; list-style: circle; }
+.cours-livre-sommaire li.actif > a { font-weight: 700; }
+.cours-livre-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; padding-top: 12px; border-top: 1px solid #EEEBE2; }
+@media (max-width: 760px) { .cours-livre { grid-template-columns: 1fr; } }
+.cours-questions { display: grid; gap: 14px; padding-left: 22px; }
+.cours-questions ul { list-style: none; padding: 0; margin: 6px 0; }
+.cours-questions li.bonne, .cours-correction-choix li.bonne { color: #1E7D3B; font-weight: 600; }
+.cours-question-form .cours-vf { display: none; }
+.cours-question-form[data-type="vrai_faux"] .cours-vf { display: block; }
+.cours-question-form[data-type="vrai_faux"] .cours-qcm { display: none; }
+.cours-choix { display: flex; gap: 8px; align-items: center; }
+.cours-choix input[type="text"] { flex: 1; }
+.cours-question legend { font-weight: 700; }
+.cours-reponse { padding: 8px 10px; border: 1px solid #EEEBE2; border-radius: 8px; margin: 6px 0; }
+.cours-question.juste { border-left: 4px solid #1E7D3B; }
+.cours-question.faux { border-left: 4px solid #C62828; }
+.cours-correction-choix { list-style: none; padding: 0; }
+.cours-correction-choix li.cochee:not(.bonne) { color: #C62828; }
+.cours-score { display: flex; flex-direction: column; gap: 4px; }
+.cours-score strong { font-size: 30px; color: var(--navy, #0F5FA6); }
+.cours-minuteur {
+  position: sticky; top: 0; z-index: 6; display: inline-block; padding: 8px 14px; border-radius: 10px;
+  background: var(--navy, #0F5FA6); color: #fff;
+}
+.cours-minuteur.urgent { background: #C62828; }
+.cours-sujets { list-style: none; margin: 0; padding: 0; }
+.cours-sujets li { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-top: 1px solid #EEEBE2; }
+.cours-sujets li:first-child { border-top: 0; }
+.cours-message-tete { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px; }
+.cours-message-tete .cours-actions { margin-left: auto; }
+.cours-grille-progression th { vertical-align: bottom; font-size: 11.5px; }
+.cours-grille-progression th a { display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; }
+.cours-grille-progression th svg.icone { width: 16px; height: 16px; }
+.cours-cellule { text-align: center; color: var(--teal, #00A99D); }
+.cours-terminer { margin: 16px 0; }
+.lien-bouton { background: none; border: 0; color: #C62828; cursor: pointer; text-decoration: underline; padding: 0; }
+.cours-nouvelle-section { align-items: center; }
+.cours-nouvelle-section input[type="text"] { height: auto; min-height: 0; padding: 10px 12px; }
+.cours-nouvelle-section, .cours-a-creer-ligne { flex-direction: row; }
+.cours-actions form, .cours-achevement, .cours-terminer { margin-top: 0; }
+.cours-formulaire { max-width: 640px; }
