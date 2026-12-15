@@ -113,9 +113,9 @@ def test_liste_des_eleves_paginee_et_recherche(client, db, secretaire, creer_ele
 
     page1 = client.get("/eleves/").get_data(as_text=True)
     assert "Eleve 000" in page1 and "Eleve 049" in page1 and "Eleve 050" not in page1
-    assert "1–50 sur 121" in page1 and "page 1/3" in page1
+    assert "1-50 sur 121" in page1 and "page 1/3" in page1
     page3 = client.get("/eleves/?page=3").get_data(as_text=True)
-    assert "Zara Unique" in page3 and "101–121 sur 121" in page3
+    assert "Zara Unique" in page3 and "101-121 sur 121" in page3
     assert "Eleve 000" in client.get("/eleves/?page=0").get_data(as_text=True)
     assert "Zara Unique" in client.get("/eleves/?page=99").get_data(as_text=True)
 

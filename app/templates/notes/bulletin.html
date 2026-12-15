@@ -23,7 +23,7 @@
 
     {% if bulletin.lignes %}
       <table class="table table-bulletin">
-        <thead><tr><th>{{ _("Matière") }}</th><th>{{ _("Moyenne /") }}{{ calcul.bareme }}</th><th>{{ _("Coef.") }}</th><th>{{ _("Points") }}</th><th>{{ _("Rang") }}</th><th>{{ _("Classe") }}</th><th>{{ _("Min – Max") }}</th><th>{{ _("Appréciation") }}</th></tr></thead>
+        <thead><tr><th>{{ _("Matière") }}</th><th>{{ _("Moyenne /") }}{{ calcul.bareme }}</th><th>{{ _("Coef.") }}</th><th>{{ _("Points") }}</th><th>{{ _("Rang") }}</th><th>{{ _("Classe") }}</th><th>{{ _("Min - Max") }}</th><th>{{ _("Appréciation") }}</th></tr></thead>
         <tbody>
           {% for l in bulletin.lignes %}
             <tr>
@@ -33,7 +33,7 @@
               <td>{{ "%.2f"|format(l.points) }}</td>
               <td>{{ l.rang }}</td>
               <td>{{ "%.2f"|format(l.classe) }}</td>
-              <td>{{ "%.2f"|format(l.min) }} – {{ "%.2f"|format(l.max) }}</td>
+              <td>{{ "%.2f"|format(l.min) }} - {{ "%.2f"|format(l.max) }}</td>
               <td>{{ _(l.mention) }}</td>
             </tr>
           {% endfor %}

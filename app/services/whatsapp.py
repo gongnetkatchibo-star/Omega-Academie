@@ -47,7 +47,7 @@ def contacts(eleve):
 
 
 def numero_lisible(numero):
-    """+23566123456 → +235 66 12 34 56 (tout pays, voir services/numeros.py)."""
+    """+23566123456 › +235 66 12 34 56 (tout pays, voir services/numeros.py)."""
     return _numero_lisible(numero)
 
 

@@ -11,7 +11,7 @@
     <div class="carte-attente" style="border-left: 4px solid #a32d2d;">
       <p><strong>{{ _("Rien n'a été importé.") }}</strong> {{ _("Corrige le fichier puis renvoie-le :") }}</p>
       <ul>{% for e in erreurs[:50] %}<li>{{ e }}</li>{% endfor %}</ul>
-      {% if erreurs|length > 50 %}<p>{{ _("… et") }} {{ erreurs|length - 50 }} {{ _("autre(s) erreur(s).") }}</p>{% endif %}
+      {% if erreurs|length > 50 %}<p>{{ _("... et") }} {{ erreurs|length - 50 }} {{ _("autre(s) erreur(s).") }}</p>{% endif %}
     </div>
   {% endif %}
 

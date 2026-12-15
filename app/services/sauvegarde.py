@@ -387,7 +387,7 @@ def restaurer_ecole(ecole, donnees):
     except ErreurRestauration:
         db.session.rollback()
         raise
-    except Exception as erreur:  # archive abîmée, colonne inattendue…
+    except Exception as erreur:  # archive abîmée, colonne inattendue...
         db.session.rollback()
         raise ErreurRestauration(f"Restauration annulée, rien n'a été modifié : sauvegarde invalide ({erreur}).")
 

@@ -188,7 +188,10 @@ def page_protegee(ressource_id, numero):
     from app.services import lecture_protegee
 
     ressource = _ressource_a_lire(ressource_id)
-    image = lecture_protegee.page_en_jpeg(ressource.contenu, numero, current_user.nom_complet)
+    from app.services.tenant import ecole_courante
+    ecole = ecole_courante()
+    # Filigrane au nom de l'école, jamais d'une personne.
+    image = lecture_protegee.page_en_jpeg(ressource.contenu, numero, (ecole.sigle or ecole.nom) if ecole else "Bibliothèque")
     if image is None:
         abort(404)
     reponse = send_file(io.BytesIO(image), mimetype="image/jpeg", as_attachment=False)

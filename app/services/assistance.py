@@ -54,7 +54,7 @@ def notifier(demande, de_la_plateforme, contenu):
         entete = f"Nouveau message de {demande.ecole.nom}"
     if not destinataires:
         return False
-    extrait = contenu if len(contenu) <= 600 else contenu[:600] + "…"
+    extrait = contenu if len(contenu) <= 600 else contenu[:600] + "..."
     return envoyer(destinataires, f"[Assistance] {demande.sujet}", f"{entete} :\n\n{extrait}\n\nLire et répondre : {lien}")
 
 

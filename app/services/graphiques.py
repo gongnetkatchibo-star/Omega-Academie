@@ -84,7 +84,7 @@ def _repere(maximum):
 
 def histogramme(valeurs, maximum, amplitude, seuil=None):
     """Histogramme d'une variable continue comprise entre 0 et `maximum`,
-    en classes de même amplitude : [0 ; a[, [a ; 2a[ … la dernière classe
+    en classes de même amplitude : [0 ; a[, [a ; 2a[ ... la dernière classe
     contient aussi la valeur maximale. Les barres se touchent."""
     nombre = int(round(maximum / amplitude))
     effectifs = [0] * nombre
@@ -118,7 +118,7 @@ def histogramme(valeurs, maximum, amplitude, seuil=None):
 
 
 def montant_court(valeur):
-    """1 250 000 → « 1,25 M », 85 000 → « 85 k » : pour les étiquettes
+    """1 250 000 › « 1,25 M », 85 000 › « 85 k » : pour les étiquettes
     posées sur un graphique, où la place manque."""
     valeur = int(valeur or 0)
     if abs(valeur) >= 1_000_000:

@@ -16,7 +16,7 @@
   {% endif %}
 
   <form method="get" class="barre-recherche barre-recherche-large" role="search">
-    <input type="search" name="q" value="{{ terme }}" placeholder="{{ _("Titre, matière…") }}" aria-label="{{ _("Rechercher") }}">
+    <input type="search" name="q" value="{{ terme }}" placeholder="{{ _("Titre, matière...") }}" aria-label="{{ _("Rechercher") }}">
     <select name="type" aria-label="{{ _("Filtrer par type") }}">
       <option value="">{{ _("Tous les types") }}</option>
       {% for t in types %}<option value="{{ t }}" {% if t == type_filtre %}selected{% endif %}>{{ _(libelles_type[t]) }}</option>{% endfor %}

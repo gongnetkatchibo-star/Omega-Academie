@@ -27,7 +27,7 @@
         {% for cle, libelle in modes.items() %}<option value="{{ cle }}" {% if etab.mode_facturation == cle %}selected{% endif %}>{{ _(libelle) }}</option>{% endfor %}
       </select>
     </label>
-    <label>{{ _("Nom de la formule (facultatif)") }}<input type="text" name="nom_formule" maxlength="60" value="{{ etab.nom_formule or '' }}" placeholder="Essentiel, Standard, Premium…"></label>
+    <label>{{ _("Nom de la formule (facultatif)") }}<input type="text" name="nom_formule" maxlength="60" value="{{ etab.nom_formule or '' }}" placeholder="Essentiel, Standard, Premium..."></label>
     <label>{{ _("Montant en FCFA (par élève ou forfait, pour une période)") }}<input type="number" name="tarif" min="0" step="1" value="{{ etab.tarif or '' }}"></label>
     <label>{{ _("Rythme") }}
       <select name="periodicite">{% for cle, (libelle, mois) in periodicites.items() %}<option value="{{ cle }}" {% if (etab.periodicite or 'annuel') == cle %}selected{% endif %}>{{ _(libelle) }}</option>{% endfor %}</select>

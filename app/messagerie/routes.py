@@ -45,7 +45,7 @@ def _prevenir_l_ecole(parent, contenu):
                                                              User.role.in_(("fondateur", "administrateur_general"))).all()
                          if u.email and not u.email.endswith(".local")]
     if destinataires:
-        extrait = contenu if len(contenu) <= 500 else contenu[:500] + "…"
+        extrait = contenu if len(contenu) <= 500 else contenu[:500] + "..."
         notifier(destinataires, f"Nouveau message de {parent.nom_complet}",
                  f"{parent.nom_complet} a écrit à l'école :\n\n{extrait}\n\nRépondre : "
                  f"{url_for('messagerie.fil', parent_id=parent.id, _external=True)}")
@@ -55,7 +55,7 @@ def _prevenir_le_parent(parent, contenu):
     from app.services.notifications import notifier, signature
 
     if parent.email and not parent.email.endswith(".local"):
-        extrait = contenu if len(contenu) <= 500 else contenu[:500] + "…"
+        extrait = contenu if len(contenu) <= 500 else contenu[:500] + "..."
         notifier([parent.email], "Réponse de l'école",
                  f"Bonjour {parent.nom_complet},\n\nL'école vous a répondu :\n\n{extrait}\n\n"
                  f"Lire la conversation : {url_for('messagerie.mon_fil', _external=True)}\n\n{signature()}")

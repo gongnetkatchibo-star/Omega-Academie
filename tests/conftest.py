@@ -92,7 +92,7 @@ def app():
                               pays="Tchad", slogan="Devise test", prefixe_matricule="ET26"))
         _db.session.commit()
         if URL_POSTGRESQL:
-            # Les tests créent des écoles avec un numéro imposé (1, 2, 3…) :
+            # Les tests créent des écoles avec un numéro imposé (1, 2, 3...) :
             # le compteur de PostgreSQL repart plus loin pour ne pas les heurter.
             from sqlalchemy import text
             _db.session.execute(text("SELECT setval('ecoles_id_seq', 1000)"))

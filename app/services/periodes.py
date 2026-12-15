@@ -1,7 +1,7 @@
 """Découpage de l'année scolaire propre à chaque école (oct. 2026) :
 trimestres (par défaut, comme jusqu'ici), semestres ou six séquences.
 
-Chaque note garde le code de sa période (T1, S2, Q4…). La moyenne
+Chaque note garde le code de sa période (T1, S2, Q4...). La moyenne
 annuelle est la moyenne des périodes notées, quel que soit le découpage."""
 
 ANNUEL = "AN"

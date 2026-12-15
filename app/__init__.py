@@ -156,7 +156,7 @@ def create_app(config_name=None):
     @app.errorhandler(OverflowError)
     @app.errorhandler(DataError)
     def erreur_valeur(e):
-        # Nombre démesuré envoyé dans un formulaire (identifiant, montant…) :
+        # Nombre démesuré envoyé dans un formulaire (identifiant, montant...) :
         # la base le refuse ; on répond « requête invalide » plutôt que 500.
         return page_400("Une valeur envoyée est invalide.")
 
@@ -230,7 +230,7 @@ def create_app(config_name=None):
         # Une page peut fixer une politique plus stricte (fichier de la
         # bibliothèque ouvert dans le navigateur) : on ne l'écrase pas.
         if reponse.mimetype == "application/pdf":
-            # Un PDF (bulletin, reçu, liste…) est lu par le lecteur du
+            # Un PDF (bulletin, reçu, liste...) est lu par le lecteur du
             # navigateur : la politique des pages (« object-src 'none' »)
             # le laissait blanc. Politique des fichiers : aucun script.
             from app.utils import CSP_FICHIER_EN_LIGNE
@@ -280,7 +280,7 @@ def create_app(config_name=None):
         except OSError:
             return 0
 
-    # Clé de module → dessin du fichier templates/_icones.html. Des icônes
+    # Clé de module › dessin du fichier templates/_icones.html. Des icônes
     # dessinées plutôt que des emojis, qui changeaient d'aspect d'un
     # téléphone à l'autre (oct. 2026).
     ICONES_MODULES = {
@@ -324,7 +324,7 @@ def create_app(config_name=None):
 
     @app.template_filter("fcfa")
     def fcfa(montant, unite=True):
-        """145000 → « 145 000 FCFA ». Espaces insécables : le montant ne
+        """145000 › « 145 000 FCFA ». Espaces insécables : le montant ne
         se coupe jamais en fin de ligne."""
         try:
             entier = int(round(float(montant or 0)))
@@ -352,7 +352,7 @@ def create_app(config_name=None):
 
     @app.template_filter("date_longue")
     def date_longue(jour, avec_jour=True, langue=None):
-        """date(2026, 10, 8) → « jeudi 8 octobre 2026 » (ou en arabe si
+        """date(2026, 10, 8) › « jeudi 8 octobre 2026 » (ou en arabe si
         c'est la langue de la personne connectée)."""
         if not jour:
             return ""
@@ -373,7 +373,7 @@ def create_app(config_name=None):
     @app.template_filter("ltr")
     def isoler_ltr(valeur):
         """Valeur à garder de gauche à droite dans une phrase arabe
-        (année scolaire « 2026-2027 », numéro…). Sans effet en français."""
+        (année scolaire « 2026-2027 », numéro...). Sans effet en français."""
         if valeur is None:
             return ""
         return f"\u2066{valeur}\u2069" if langue_courante() == "ar" else str(valeur)
@@ -620,7 +620,7 @@ def create_app(config_name=None):
 
     @app.template_global()
     def ecole_accueil():
-        """École dont le visiteur non connecté a suivi le lien (/e/…)."""
+        """École dont le visiteur non connecté a suivi le lien (/e/...)."""
         from app.services.liens_ecole import ecole_d_accueil
         return ecole_d_accueil()
 
@@ -834,5 +834,7 @@ def create_app(config_name=None):
         attribuer_identifiants_manquants(app)
         from app.communication.routes import migrer_pieces_jointes_disque
         migrer_pieces_jointes_disque(app)
+        from app.services.numeros import corriger_numeros_existants
+        corriger_numeros_existants(app)
 
     return app

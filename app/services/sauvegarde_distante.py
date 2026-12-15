@@ -34,7 +34,7 @@ def controler_adresse(adresse):
     if parties.scheme != "https" or not parties.netloc or not parties.path.strip("/"):
         raise EchecCopie("SAUVEGARDE_DISTANTE_URL doit être l'adresse https d'un conteneur de stockage.")
     if "sig=" not in parties.query:
-        raise EchecCopie("SAUVEGARDE_DISTANTE_URL doit se terminer par la signature d'accès (« ?sv=…&sig=… »).")
+        raise EchecCopie("SAUVEGARDE_DISTANTE_URL doit se terminer par la signature d'accès (« ?sv=...&sig=... »).")
     return f"https://{parties.netloc}{parties.path.rstrip('/')}", parties.query
 
 

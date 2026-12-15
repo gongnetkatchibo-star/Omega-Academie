@@ -1,5 +1,5 @@
 """Suppression d'un compte : elle doit réussir même si la personne a un
-historique (journal, téléphones, messages, fichiers, élève lié…),
+historique (journal, téléphones, messages, fichiers, élève lié...),
 sans effacer l'historique des autres."""
 
 from tests.conftest import connecter

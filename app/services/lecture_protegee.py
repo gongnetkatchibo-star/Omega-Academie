@@ -3,10 +3,10 @@
 Un PDF ouvert dans le lecteur du navigateur peut toujours être
 enregistré ou imprimé. Pour une ressource « consultation sur place », le
 serveur ne remet donc jamais le fichier : il envoie chaque page en image
-JPEG, marquée au nom du lecteur et à la date, que la page de lecture
-affiche sans menu, sans sélection ni impression. Une page affichée peut
-toujours être photographiée : le filigrane au nom du lecteur dissuade de
-la diffuser."""
+JPEG, marquée au nom de l'école et à la date, que la page de lecture
+affiche sans menu, sans sélection ni impression. Aucun nom de personne
+n'apparaît dans le filigrane, ni celui du lecteur ni celui de qui a mis
+le document en ligne (demande de la direction, déc. 2026)."""
 
 import io
 
@@ -65,7 +65,7 @@ def page_en_jpeg(contenu, numero, lecteur):
             finally:
                 document.close()
 
-        texte = f"{lecteur} · {aujourd_hui().strftime('%d/%m/%Y')}"
+        texte = f"{lecteur} · Consultation sur place · {aujourd_hui().strftime('%d/%m/%Y')}"
         calque = Image.new("RGBA", image.size, (255, 255, 255, 0))
         dessin = ImageDraw.Draw(calque)
         try:

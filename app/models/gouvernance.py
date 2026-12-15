@@ -105,7 +105,7 @@ class MessageSupport(db.Model):
 
 class AnnoncePlateforme(db.Model):
     """Information de l'administration de la plateforme : maintenance,
-    nouveauté… pour une école ou toutes, affichée sur le tableau de bord."""
+    nouveauté... pour une école ou toutes, affichée sur le tableau de bord."""
     __tablename__ = "annonces_plateforme"
 
     id = db.Column(db.Integer, primary_key=True)

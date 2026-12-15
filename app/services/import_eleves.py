@@ -113,14 +113,22 @@ def lire_fichier(fichier, classes):
         sexe = GENRES.get(genre.lower()) if genre else None
         if genre and sexe is None:
             problemes.append(f"genre « {genre} » inconnu (M ou F)")
-        if len(telephone) > 30:
+        # Deux numéros dans la même case (« 66.. / 99.. ») : le premier va
+        # dans « Téléphone du parent », le second dans « Autre numéro ».
+        from app.services.numeros import separer_numeros
+        numeros = separer_numeros(telephone)
+        if len(numeros) > 2:
+            problemes.append("plus de deux numéros dans la case téléphone")
+        telephone, autre_numero = (numeros + ["", ""])[:2]
+        if len(telephone) > 30 or len(autre_numero) > 30:
             problemes.append("téléphone trop long")
 
         if problemes:
             erreurs.append(f"Ligne {numero} : " + " ; ".join(problemes) + ".")
         else:
             lignes.append({"nom": nom, "classe": classe, "date_naissance": date_naissance,
-                           "sexe": sexe, "telephone": telephone or None})
+                           "sexe": sexe, "telephone": telephone or None,
+                           "autre_numero": autre_numero or None})
     if not lignes and not erreurs:
         erreurs.append("Le fichier ne contient aucun élève.")
     return lignes, erreurs
@@ -147,6 +155,7 @@ def importer(lignes):
         eleve = Eleve(
             matricule=Eleve.generer_matricule(classe), nom_complet=ligne["nom"], classe_id=classe.id,
             date_naissance=ligne["date_naissance"], sexe=ligne["sexe"], telephone_parent=ligne["telephone"],
+            telephone_urgence=ligne.get("autre_numero"),
         )
         db.session.add(eleve)
         db.session.flush()

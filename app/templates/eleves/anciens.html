@@ -2,7 +2,7 @@
 {% block title %}{{ _("Anciens élèves") }}{% endblock %}
 {% block content %}
   {{ fil_ariane(("Élèves", url_for('eleves.liste')), ("Anciens élèves", None)) }}
-  {{ banniere("eleves", "Anciens élèves", "Élèves partis : transfert, abandon, fin de scolarité…") }}
+  {{ banniere("eleves", "Anciens élèves", "Élèves partis : transfert, abandon, fin de scolarité...") }}
   <form method="get" class="barre-recherche barre-recherche-large" role="search">
     <input type="search" name="q" value="{{ terme }}" placeholder="{{ _('Nom ou matricule') }}" aria-label="{{ _('Nom ou matricule') }}">
     <button type="submit">{{ _("Chercher") }}</button>

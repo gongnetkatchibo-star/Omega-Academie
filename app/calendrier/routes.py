@@ -23,7 +23,7 @@ def peut_modifier():
 
 
 def voit_tout():
-    """Le personnel voit aussi les dates internes (conseils de classe…)."""
+    """Le personnel voit aussi les dates internes (conseils de classe...)."""
     return current_user.role not in ("parent", "eleve")
 
 

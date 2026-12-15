@@ -15,7 +15,7 @@ LIBELLES_EVENEMENT = dict(TYPES_EVENEMENT)
 
 class EvenementCalendrier(AppartientEcole, db.Model):
     """Date du calendrier scolaire : vacances, jours fériés, compositions,
-    réunions de parents…"""
+    réunions de parents..."""
 
     __tablename__ = "evenements_calendrier"
 
@@ -25,7 +25,7 @@ class EvenementCalendrier(AppartientEcole, db.Model):
     date_debut = db.Column(db.Date, nullable=False, index=True)
     date_fin = db.Column(db.Date, nullable=False)
     description = db.Column(db.String(500))
-    # Faux : réservé au personnel (conseil de classe, réunion pédagogique…).
+    # Faux : réservé au personnel (conseil de classe, réunion pédagogique...).
     visible_familles = db.Column(db.Boolean, nullable=False, default=True)
     date_creation = db.Column(db.DateTime, default=maintenant)
 

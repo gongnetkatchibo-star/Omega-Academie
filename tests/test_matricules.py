@@ -159,11 +159,11 @@ def test_changer_le_prefixe_met_a_jour_toutes_les_classes(client, db, creer_util
 
     r = client.post("/developpeur/parametres", data={"nom": ecole.nom, "sigle": ecole.sigle, "prefixe_matricule": "OA27"},
                     follow_redirects=True)
-    # Rien n'est renuméroté en silence : la direction voit la proposition…
+    # Rien n'est renuméroté en silence : la direction voit la proposition...
     assert "Vérifiez les changements proposés" in r.data.decode()
     db.session.expire_all()
     assert Eleve.query.filter(Eleve.matricule.like("OA27-%")).count() == 0
-    # … puis confirme.
+    # ... puis confirme.
     r = client.post("/developpeur/matricules/tout", follow_redirects=True)
     assert "5 matricule(s) mis à jour dans toutes les classes" in r.data.decode()
     db.session.expire_all()

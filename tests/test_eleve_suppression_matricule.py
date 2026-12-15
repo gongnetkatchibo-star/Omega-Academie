@@ -23,7 +23,7 @@ def test_matricule_modifiable_dans_le_dossier(client, db, creer_utilisateur, cre
     assert "Dossier mis à jour" in r.data.decode()
     db.session.expire_all()
     assert db.session.get(Eleve, awa.id).matricule == "ET26-CP1-001"
-    assert JournalAction.query.filter_by(action="changement_matricule").one().details == "Awa Deby : ET-CP1-001 → ET26-CP1-001"
+    assert JournalAction.query.filter_by(action="changement_matricule").one().details == "Awa Deby : ET-CP1-001 › ET26-CP1-001"
 
     # Déjà porté par un camarade, ou mal écrit : refusé, rien ne change.
     for saisie, message in (("ET26-CP1-002", "déjà porté par Ali Moussa"), ("ET26 CP1", "ne doit contenir que"), ("", "est vide")):

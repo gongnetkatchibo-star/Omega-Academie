@@ -86,7 +86,7 @@ def _en_arabe(texte):
 
 # --- Documents PDF ------------------------------------------------------------
 
-# ⟦…⟧ entoure ce qui doit rester de gauche à droite dans une phrase arabe :
+# ⟦...⟧ entoure ce qui doit rester de gauche à droite dans une phrase arabe :
 # un nom en lettres latines, une date, un numéro.
 MOTIF_LTR = re.compile(r"⟦(.*?)⟧")
 
@@ -123,7 +123,7 @@ def ltr(valeur):
 
 def traduction_document(texte):
     """Équivalent arabe d'un libellé de document (matière, mention,
-    période, décision, titre du signataire…), ou None s'il n'y en a pas."""
+    période, décision, titre du signataire...), ou None s'il n'y en a pas."""
     from app.services.traductions_ar import DOCUMENTS
     return DOCUMENTS.get((texte or "").strip())
 

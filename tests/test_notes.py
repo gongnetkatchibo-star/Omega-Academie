@@ -52,7 +52,7 @@ def test_resaisir_une_note_la_corrige_sans_dupliquer(client, creer_utilisateur, 
 
 
 def test_plusieurs_evaluations_et_moyenne_ponderee(client, creer_utilisateur, creer_classe, creer_eleve, db):
-    """Devoir (coef. 1) = 4/10, composition (coef. 3) = 8/10 → moyenne 7/10."""
+    """Devoir (coef. 1) = 4/10, composition (coef. 3) = 8/10 › moyenne 7/10."""
     from app.models.note import Note
     from app.services.bulletins import bulletins_de_la_classe
 

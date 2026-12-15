@@ -274,7 +274,7 @@ def modifier_paiement(paiement_id):
 
         journaliser(
             "correction_paiement",
-            details=f"{eleve.nom_complet} - reçu {paiement.numero_recu} : {ancien} → {montant:.0f} ({mode})",
+            details=f"{eleve.nom_complet} - reçu {paiement.numero_recu} : {ancien} › {montant:.0f} ({mode})",
             cible_type="Paiement", cible_id=paiement.id,
         )
 

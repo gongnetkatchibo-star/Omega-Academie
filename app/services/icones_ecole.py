@@ -50,4 +50,4 @@ def nom_court(ecole):
     """Nom sous l'icône, sur l'écran du téléphone : une douzaine de lettres."""
     if ecole.sigle and len(ecole.sigle) <= 12:
         return ecole.sigle
-    return ecole.nom if len(ecole.nom) <= 12 else ecole.nom[:11].rstrip() + "…"
+    return ecole.nom if len(ecole.nom) <= 12 else ecole.nom[:11].rstrip() + "..."

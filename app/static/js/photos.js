@@ -60,7 +60,7 @@
     champ.addEventListener("change", function () {
       var fichier = champ.files && champ.files[0];
       if (!fichier) { return; }
-      etat.textContent = "Envoi…";
+      etat.textContent = "Envoi...";
       reduire(fichier).then(function (reduite) {
         var donnees = new FormData();
         donnees.append("photo", reduite, nomJpeg(fichier.name || "photo"));
@@ -102,7 +102,7 @@
       }
       var fichier = fichiers.shift();
       faites += 1;
-      etat.textContent = "Envoi " + faites + " / " + (faites + fichiers.length) + "…";
+      etat.textContent = "Envoi " + faites + " / " + (faites + fichiers.length) + "...";
       reduire(fichier).then(function (reduite) {
         var donnees = new FormData();
         donnees.append("photos", reduite, nomJpeg(fichier.name));

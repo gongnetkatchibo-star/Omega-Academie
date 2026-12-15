@@ -21,7 +21,10 @@ from app.models.classe import Classe
 from app.models.eleve import Eleve
 
 LONGUEUR_MAX = Eleve.matricule.type.length
-FORME = re.compile(r"^[A-Z0-9]+(-[A-Z0-9]+)*$")
+# Lettres (accents compris : « 6ÈME »), chiffres et tirets. L'ancienne
+# règle n'acceptait que les lettres sans accent et refusait donc tous les
+# matricules des classes 6ème et 5ème (incident du 15/12/2026).
+FORME = re.compile(r"^[^\W_]+(?:-[^\W_]+)*$")
 
 
 def cle_alphabetique(nom):
@@ -98,7 +101,7 @@ def normaliser(saisie):
 
 
 def controler(classe, nouveaux):
-    """Erreurs ([texte, …]) d'un lot {eleve_id: matricule} pour la classe."""
+    """Erreurs ([texte, ...]) d'un lot {eleve_id: matricule} pour la classe."""
     eleves = {e.id: e for e in Eleve.query.filter_by(classe_id=classe.id).all()}
     erreurs, vus = [], {}
     for eleve_id, matricule in nouveaux.items():
@@ -221,11 +224,24 @@ def appliquer_partout():
     return len(changes), []
 
 
-def changer(eleve, saisie):
+def changer(eleve, saisie, echanger=False):
     """Donne un autre matricule à un élève (dossier de l'élève). Retourne
-    l'erreur à afficher, ou None. Sans effet si le matricule est le même."""
+    l'erreur à afficher, ou None. Sans effet si le matricule est le même.
+    Avec `echanger`, si un camarade de la même classe porte déjà ce
+    matricule, il reçoit en retour celui de l'élève : les deux numéros
+    sont échangés."""
     nouveau = normaliser(saisie)
     if nouveau == eleve.matricule:
         return None
-    _, erreurs = appliquer(eleve.classe, {eleve.id: nouveau})
+    lot = {eleve.id: nouveau}
+    titulaire = Eleve.query.filter_by(matricule=nouveau).first()
+    if titulaire is not None and titulaire.id != eleve.id:
+        if titulaire.classe_id != eleve.classe_id:
+            return (f"Le matricule {nouveau} est déjà porté par {titulaire.nom_complet}, en {titulaire.classe.nom}. "
+                    "Change d'abord le sien, ou utilise la page Établissement › Matricules.")
+        if not echanger:
+            return (f"Le matricule {nouveau} est déjà porté par {titulaire.nom_complet}. "
+                    "Coche « Échanger » pour que les deux élèves échangent leurs numéros.")
+        lot[titulaire.id] = eleve.matricule
+    _, erreurs = appliquer(eleve.classe, lot)
     return erreurs[0] if erreurs else None

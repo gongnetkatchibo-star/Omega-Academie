@@ -1,7 +1,7 @@
 """Double vérification par application (déc. 2026).
 
 La personne installe sur son téléphone une application de codes (Google
-Authenticator, Microsoft Authenticator, Aegis…), y enregistre son compte
+Authenticator, Microsoft Authenticator, Aegis...), y enregistre son compte
 en scannant un code QR, puis saisit à chaque connexion le code à 6
 chiffres que l'application affiche. Le code change toutes les 30
 secondes et se calcule sans réseau : il marche sans email et sans

@@ -33,7 +33,7 @@ def generer_code():
 
 
 def normaliser_code(saisie):
-    """« k7qf 3m9x-pa2d » → « K7QF-3M9X-PA2D » (ou None si ce n'est pas un code)."""
+    """« k7qf 3m9x-pa2d » › « K7QF-3M9X-PA2D » (ou None si ce n'est pas un code)."""
     brut = "".join(c for c in (saisie or "").upper() if c.isalnum())
     if len(brut) != 12 or any(c not in ALPHABET_CODE for c in brut):
         return None
@@ -82,7 +82,7 @@ def qr_code_png(texte):
 
 
 def qr_code_data_uri(texte):
-    """Image PNG du QR code, prête pour un <img src=…> (PDF compris)."""
+    """Image PNG du QR code, prête pour un <img src=...> (PDF compris)."""
     return "data:image/png;base64," + base64.b64encode(qr_code_png(texte)).decode("ascii")
 
 

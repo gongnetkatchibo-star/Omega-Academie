@@ -88,7 +88,7 @@ def html_vers_pdf(html):
     """Convertit un fragment HTML (déjà rendu par un template) en PDF,
     avec le filigrane officiel placé exactement comme sur le document de
     référence de l'école : sur une page A4 (595 x 842 pt), l'image occupe
-    x 71 → 524 pt et y 260 → 631 pt depuis le haut (453 x 371 pt).
+    x 71 › 524 pt et y 260 › 631 pt depuis le haut (453 x 371 pt).
     Pour un autre format de page, la même proportion est conservée."""
     import re
     from io import BytesIO
@@ -170,7 +170,7 @@ def piece_jointe(nom_fichier):
 
 def en_ligne(nom_fichier):
     """En-tête Content-Disposition d'un document à lire dans le navigateur
-    (PDF produit par l'application : bulletin, reçu, certificat…). Le nom
+    (PDF produit par l'application : bulletin, reçu, certificat...). Le nom
     sert si la personne choisit ensuite de l'enregistrer (déc. 2026)."""
     return _disposition("inline", nom_fichier)
 
@@ -179,7 +179,7 @@ DEBUTS_FORMULE = ("=", "+", "-", "@", "\t", "\r")
 
 
 def _cellule_csv(valeur):
-    """Un texte saisi qui commence comme une formule (« =… ») resterait
+    """Un texte saisi qui commence comme une formule (« =... ») resterait
     une formule à l'ouverture dans Excel : on le neutralise."""
     if isinstance(valeur, str) and valeur.startswith(DEBUTS_FORMULE):
         return "'" + valeur
@@ -243,7 +243,7 @@ def export_xlsx(entetes, lignes, nom_fichier, titre_feuille="Export"):
 
 def export_pdf_liste(titre, sous_titre, entetes, lignes, nom_fichier):
     """Génère un PDF imprimable listant des lignes sous forme de tableau
-    simple - utilisé pour les exports de listes (enseignants, élèves…).
+    simple - utilisé pour les exports de listes (enseignants, élèves...).
     Porte l'en-tête officiel de l'école courante, comme tout document imprimé
     de l'établissement (sept. 2026)."""
     from flask import make_response, render_template
@@ -292,7 +292,7 @@ def type_mime_sur(nom_fichier):
 
 
 # Ce qu'un navigateur sait afficher lui-même, sans rien exécuter : PDF,
-# images, texte brut, vidéo. Tout le reste (Word, Excel…) est téléchargé.
+# images, texte brut, vidéo. Tout le reste (Word, Excel...) est téléchargé.
 # Jamais de HTML ni de SVG ici : ils s'exécuteraient dans le site.
 EXTENSIONS_LISIBLES_EN_LIGNE = {"pdf", "txt", "mp4", "webm"} | EXTENSIONS_IMAGES
 
@@ -381,7 +381,7 @@ def normaliser_numero_tchad(saisie):
 
 
 def montant_entier(valeur):
-    """Montant saisi → entier strictement positif, ou None. Le franc CFA
+    """Montant saisi › entier strictement positif, ou None. Le franc CFA
     n'a pas de centimes : on refuse les décimales plutôt que d'arrondir
     en silence."""
     try:

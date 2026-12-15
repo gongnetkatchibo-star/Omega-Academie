@@ -191,7 +191,7 @@ def test_les_autres_ecoles_gardent_le_bulletin_standard(client, db, creer_utilis
     connecter(client, "f@t.com")
 
     _, texte = _texte(client.get(f"/notes/bulletin/{awa.id}/pdf?trimestre=T1").data)
-    assert "RÉPUBLIQUE DU TCHAD" not in texte and "Min – Max" in texte
+    assert "RÉPUBLIQUE DU TCHAD" not in texte and "Min - Max" in texte
 
     # Le choix se fait dans les paramètres ; le récapitulatif annuel reste standard.
     assert "Modèle de bulletin" in client.get("/developpeur/parametres").data.decode()

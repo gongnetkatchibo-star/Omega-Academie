@@ -80,7 +80,7 @@ def test_url_directe_vers_donnee_d_une_autre_ecole_introuvable(client, db, deux_
     connecter(client, "b@t.com")
     db.session.remove()
     r = client.get(modele.format(**deux_ecoles))
-    assert r.status_code in (403, 404), f"{modele} → {r.status_code}"
+    assert r.status_code in (403, 404), f"{modele} › {r.status_code}"
     assert "Secret" not in _texte(r)
     assert "Alpha" not in _texte(r)
 
@@ -95,7 +95,7 @@ def test_listes_et_exports_ne_montrent_que_sa_propre_ecole(client, db, deux_ecol
     connecter(client, "b@t.com")
     db.session.remove()
     r = client.get(url, follow_redirects=True)
-    assert r.status_code in (200, 403), f"{url} → {r.status_code}"
+    assert r.status_code in (200, 403), f"{url} › {r.status_code}"
     texte = _texte(r)
     assert "Secret" not in texte and "Alpha" not in texte, url
 
@@ -125,7 +125,7 @@ def test_modification_et_suppression_croisees_refusees(client, db, deux_ecoles):
     ]:
         db.session.remove()
         r = client.post(url.format(**deux_ecoles), data=donnees)
-        assert r.status_code in (403, 404), f"{url} → {r.status_code}"
+        assert r.status_code in (403, 404), f"{url} › {r.status_code}"
 
     db.session.remove()
     g.ecole_id = None

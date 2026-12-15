@@ -68,14 +68,14 @@ def _moyenne(valeurs):
 
 
 def _moyenne_ponderee(notes):
-    """Moyenne de [(valeur, coefficient de l'évaluation, type), …]."""
+    """Moyenne de [(valeur, coefficient de l'évaluation, type), ...]."""
     poids = sum(n[1] for n in notes)
     return round(sum(n[0] * n[1] for n in notes) / poids, 2) if poids else None
 
 
 def _periode(notes_par_eleve, coefficients, bareme, primaire=None):
     """Bulletins d'une période à partir de
-    {eleve_id: {matiere: [(valeur, coefficient de l'évaluation, type), …]}}."""
+    {eleve_id: {matiere: [(valeur, coefficient de l'évaluation, type), ...]}}."""
     par_eleve, generales = {}, {}
     par_matiere = defaultdict(dict)  # {matiere: {eleve_id: moyenne}}
 
@@ -142,7 +142,7 @@ def _periode(notes_par_eleve, coefficients, bareme, primaire=None):
 def bulletins_de_la_classe(classe, periode, annee):
     """Tous les bulletins de la classe pour une période (ex. "T1", "S2",
     "Q4") ou pour l'année ("AN").
-    Retourne {"bareme", "seuil", "periode", "eleves": {eleve_id: bulletin}, …}."""
+    Retourne {"bareme", "seuil", "periode", "eleves": {eleve_id: bulletin}, ...}."""
     bareme = bareme_pour_classe(classe)
     seuil = seuil_reussite_pour_classe(classe)
     coefficients = coefficients_de_la_classe(classe.id)

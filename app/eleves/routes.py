@@ -221,7 +221,7 @@ def photo(eleve_id):
 
 
 def _cle_de_fichier(texte):
-    """« oa26-cm2-004.JPG », « Oa26 CM2 004 » → « OA26CM2004 » : de quoi
+    """« oa26-cm2-004.JPG », « Oa26 CM2 004 » › « OA26CM2004 » : de quoi
     reconnaître un matricule ou un nom quelle que soit la façon de l'écrire."""
     import unicodedata
 
@@ -393,7 +393,8 @@ def modifier(eleve_id):
         ancien_matricule = eleve.matricule
         if not erreur and "matricule" in request.form:
             from app.services import matricules
-            erreur = matricules.changer(eleve, request.form.get("matricule"))
+            erreur = matricules.changer(eleve, request.form.get("matricule"),
+                                        echanger=request.form.get("echanger_matricule") == "1")
         if not erreur:
             eleve.nom_complet = nom_complet[:120]
             eleve.sexe = sexe if sexe in ("M", "F") else None
@@ -421,13 +422,13 @@ def modifier(eleve_id):
                         eleve_id=eleve.id, classe_id=nouvelle_classe.id, annee_scolaire=annee, resultat="en_cours",
                     ))
                 eleve.classe_id = nouvelle_classe.id
-                journaliser("changement_classe_eleve", details=f"{eleve.nom_complet} : {ancienne} → {nouvelle_classe.nom}",
+                journaliser("changement_classe_eleve", details=f"{eleve.nom_complet} : {ancienne} › {nouvelle_classe.nom}",
                             cible_type="Eleve", cible_id=eleve.id)
             eleve.actualiser_statut_dossier()
             if eleve.compte:
                 eleve.compte.nom_complet = eleve.nom_complet
             if eleve.matricule != ancien_matricule:
-                journaliser("changement_matricule", details=f"{eleve.nom_complet} : {ancien_matricule} → {eleve.matricule}",
+                journaliser("changement_matricule", details=f"{eleve.nom_complet} : {ancien_matricule} › {eleve.matricule}",
                             cible_type="Eleve", cible_id=eleve.id)
             journaliser("modification_eleve", details=eleve.nom_complet, cible_type="Eleve", cible_id=eleve.id)
             db.session.commit()
@@ -588,7 +589,7 @@ def detail(eleve_id):
 @login_required
 @roles_required(*ROLES_GESTION, module="eleves")
 def anciens():
-    """Élèves partis : radiés (transfert, abandon…) ou sortants en fin
+    """Élèves partis : radiés (transfert, abandon...) ou sortants en fin
     d'année. Leur dossier reste consultable et réintégrable."""
     from app.services.pagination import paginer
 
@@ -744,7 +745,7 @@ def ajouter_parent(eleve_id):
             eleve.telephone_parent = parent.telephone
         eleve.actualiser_statut_dossier()
         from app.services.journal import journaliser
-        journaliser("liaison_parent", details=f"{parent.nom_complet} → {eleve.nom_complet}", cible_type="Eleve", cible_id=eleve.id)
+        journaliser("liaison_parent", details=f"{parent.nom_complet} › {eleve.nom_complet}", cible_type="Eleve", cible_id=eleve.id)
         db.session.commit()
         flash(f"{parent.nom_complet} est maintenant lié à {eleve.nom_complet}.", "info")
     return redirect(url_for("eleves.detail", eleve_id=eleve.id))
@@ -768,7 +769,7 @@ def retirer_parent(eleve_id, parent_id):
 
 
 def _suffixe(nom):
-    """« 6e A » → « A », « CM2 » → « » : ce qui distingue les classes d'un même niveau."""
+    """« 6e A » › « A », « CM2 » › « » : ce qui distingue les classes d'un même niveau."""
     morceaux = (nom or "").split(maxsplit=1)
     return morceaux[1].strip().upper() if len(morceaux) > 1 else ""
 
@@ -815,7 +816,7 @@ def passage_en_masse():
     annee_cible = request.values.get("annee_cible") or (annees_suivantes[0] if annees_suivantes else None)
     if annee_cible not in annees_suivantes:
         annee_cible = None
-    # Classes d'arrivée possibles ; la direction choisit (6e A → 5e A ou 5e B).
+    # Classes d'arrivée possibles ; la direction choisit (6e A › 5e A ou 5e B).
     candidates_sup = filtrer_par_cycle(
         Classe.query.filter_by(niveau=classe.niveau + 1, annee_scolaire=annee_cible).order_by(Classe.nom).all(), cycle,
     ) if annee_cible else []

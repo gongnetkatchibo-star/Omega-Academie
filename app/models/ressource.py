@@ -7,7 +7,7 @@ from app.services.temps import maintenant
 TYPES_RESSOURCE = ["livre", "cours", "exercice", "video"]
 LIBELLES_TYPE = {"livre": "Livre", "cours": "Cours", "exercice": "Exercice", "video": "Vidéo"}
 # Public d'une ressource : toute l'école, ou le personnel seulement
-# (corrigés, guides du maître… invisibles des parents et des élèves).
+# (corrigés, guides du maître... invisibles des parents et des élèves).
 PUBLICS_RESSOURCE = {"tous": "Toute l'école", "personnel": "Personnel seulement"}
 
 

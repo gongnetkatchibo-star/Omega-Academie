@@ -214,7 +214,7 @@ def contexte(classe, calcul, pages):
         tutelle_fr.append(f"{INSPECTION_FR} {parametre.inspection_departementale.upper()}")
         tutelle_ar.append(INSPECTION_AR[:-1] + [f"{INSPECTION_AR[-1]} {parametre.inspection_arabe or ''}".strip()])
 
-    lieu = " – ".join(v for v in ((ecole.ville if ecole else None), (ecole.pays if ecole else None)) if v)
+    lieu = " - ".join(v for v in ((ecole.ville if ecole else None), (ecole.pays if ecole else None)) if v)
     return {
         "primaire": primaire, "details": details, "case_uri": "" if primaire else _case_a_cocher(),
         "tutelle_fr": tutelle_fr, "tutelle_ar": tutelle_ar,

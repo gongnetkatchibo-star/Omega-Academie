@@ -161,7 +161,7 @@ def modifier(classe_id):
             ancien = f"{classe_obj.nom} (niveau {classe_obj.niveau})"
             classe_obj.nom, classe_obj.niveau = nom, niveau
             classe_obj.serie = (request.form.get("serie", "").strip().upper()[:10] or None) if est_lycee(niveau) else None
-            journaliser("modification_classe", details=f"{ancien} → {nom} (niveau {niveau})", cible_type="Classe", cible_id=classe_obj.id)
+            journaliser("modification_classe", details=f"{ancien} › {nom} (niveau {niveau})", cible_type="Classe", cible_id=classe_obj.id)
             db.session.commit()
             flash(f"Classe {nom} mise à jour. Les matricules déjà attribués ne changent pas.", "info")
             return redirect(url_for("classes.liste", annee=classe_obj.annee_scolaire))
@@ -181,7 +181,7 @@ def supprimer(classe_id):
     if not classe_dans_le_cycle(classe_obj, cycle_du_role(current_user.role)):
         abort(403)
     if references_vers("classes", classe_obj.id):
-        flash(f"La classe {classe_obj.nom} n'est pas vide (élèves, historique, notes, emploi du temps…) : elle ne peut pas être supprimée.", "error")
+        flash(f"La classe {classe_obj.nom} n'est pas vide (élèves, historique, notes, emploi du temps...) : elle ne peut pas être supprimée.", "error")
     else:
         journaliser("suppression_classe", details=f"{classe_obj.nom} {classe_obj.annee_scolaire}")
         annee = classe_obj.annee_scolaire
@@ -247,7 +247,7 @@ def demarrer_annee():
         from app.services.niveaux import niveaux_disponibles
         a_creer = list(niveaux_disponibles())
         # Toutes les classes de l'année source sont reprises telles quelles
-        # (« 6e A », « 6e B », « 1ère D »…), en plus des niveaux standard.
+        # (« 6e A », « 6e B », « 1ère D »...), en plus des niveaux standard.
         a_creer += [(c.niveau, c.nom) for c in classes_source.values()]
         # Un directeur de cycle ne crée que les classes de son cycle.
         from app.services.moyennes import NIVEAU_LIMITE_PRIMAIRE

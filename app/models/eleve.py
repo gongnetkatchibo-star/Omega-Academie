@@ -19,7 +19,7 @@ MOTIFS_DEPART = [
 ]
 LIBELLES_MOTIF_DEPART = dict(MOTIFS_DEPART)
 
-# 1 élève → 1 ou 2 parents maximum (règle de la direction, sept. 2026).
+# 1 élève › 1 ou 2 parents maximum (règle de la direction, sept. 2026).
 MAX_PARENTS_PAR_ELEVE = 2
 
 # Table d'association pure (pas de modèle dédié : aucune donnée propre à
@@ -50,7 +50,7 @@ class Eleve(AppartientEcole, db.Model):
     personne_urgence = db.Column(db.String(120))
     telephone_urgence = db.Column(db.String(30))
     ecole_origine = db.Column(db.String(150))
-    # Remise accordée sur la scolarité (bourse, fratrie, enfant du personnel…).
+    # Remise accordée sur la scolarité (bourse, fratrie, enfant du personnel...).
     remise_pourcent = db.Column(db.Float, default=0)
     remise_motif = db.Column(db.String(120))
     # Chargée seulement quand on l'affiche : sans cela, chaque liste
@@ -68,7 +68,7 @@ class Eleve(AppartientEcole, db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), unique=True)
 
     classe = db.relationship("Classe", back_populates="eleves")
-    # 1 élève → jusqu'à 2 parents ; 1 parent → plusieurs élèves (via
+    # 1 élève › jusqu'à 2 parents ; 1 parent › plusieurs élèves (via
     # `User.enfants`, le backref ci-dessous).
     parents = db.relationship("User", secondary=eleve_parents, backref="enfants")
     compte = db.relationship("User", foreign_keys=[user_id])

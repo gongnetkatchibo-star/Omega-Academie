@@ -266,7 +266,7 @@ def _taches(role, eleves, finances, absences=None):
 
 def donnees_tableau_de_bord(user):
     """Tout ce qu'affiche le tableau de bord pour ce compte, ou None si
-    le rôle n'a accès à aucun des blocs (parent, élève, enseignant…)."""
+    le rôle n'a accès à aucun des blocs (parent, élève, enseignant...)."""
     from app.services.tenant import ecole_courante
 
     if ecole_courante() is None:

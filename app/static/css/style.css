@@ -1902,7 +1902,7 @@ button:hover {
 .solde-du { color: var(--critique); }
 .solde-ok { color: var(--ok); }
 
-/* Pastilles d'état (Bon, À suivre, Critique…) */
+/* Pastilles d'état (Bon, À suivre, Critique...) */
 .badge {
   display: inline-block;
   font-size: 12.5px;
@@ -3309,7 +3309,7 @@ form.relances-email {
 /* Pré-inscription : champ piège invisible pour les robots */
 .champ-piege { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* ========== Lien propre à chaque école (/e/…) ========== */
+/* ========== Lien propre à chaque école (/e/...) ========== */
 
 a.navbar-marque {
   color: inherit;

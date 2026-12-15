@@ -35,7 +35,7 @@ class DocumentVerifiable(AppartientEcole, db.Model):
     nom_eleve = db.Column(db.String(120))
     classe = db.Column(db.String(40))
     reference = db.Column(db.String(40))
-    # Lignes « libellé : valeur » propres au document (moyenne, montant…),
+    # Lignes « libellé : valeur » propres au document (moyenne, montant...),
     # en texte JSON : la sauvegarde par école sait le restaurer tel quel.
     details_json = db.Column(db.Text, nullable=False, default="[]")
     date_emission = db.Column(db.DateTime, nullable=False, default=maintenant)

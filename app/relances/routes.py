@@ -15,7 +15,7 @@ from app.services.temps import aujourd_hui
 
 PAR_PAGE = 30
 
-# Type d'envoi → (module dont il faut l'accès, action du journal).
+# Type d'envoi › (module dont il faut l'accès, action du journal).
 TYPES_ENVOI = {
     "absence": ("absences", whatsapp.ACTION_ABSENCE),
     "relance": ("finances", whatsapp.ACTION_RELANCE),
@@ -106,14 +106,14 @@ def envoyer():
         except ValueError:
             abort(400)
         texte = whatsapp.message_absence(eleve, jour)
-        details = f"Absence du {jour.isoformat()} → {numero}"
+        details = f"Absence du {jour.isoformat()} › {numero}"
     elif type_envoi == "relance":
         from app.services.paiements import resume_paiements
         texte = whatsapp.message_relance(eleve, resume_paiements(eleve))
-        details = f"Relance de paiement → {numero}"
+        details = f"Relance de paiement › {numero}"
     else:
         texte = whatsapp.message_contact(eleve)
-        details = f"Message → {numero}"
+        details = f"Message › {numero}"
 
     journaliser(action, details=details, cible_type="Eleve", cible_id=eleve.id)
     db.session.commit()

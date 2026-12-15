@@ -190,7 +190,7 @@ def affecter(enseignant_id):
             flash("Cette affectation existe déjà.", "error")
         else:
             db.session.add(Affectation(enseignant_id=enseignant.id, classe_id=classe.id, matiere=matiere[:80]))
-            journaliser("affectation_enseignant", details=f"{enseignant.nom_complet} → {classe.nom} ({matiere})")
+            journaliser("affectation_enseignant", details=f"{enseignant.nom_complet} › {classe.nom} ({matiere})")
             db.session.commit()
             flash("Affectation ajoutée.", "info")
 

@@ -72,7 +72,7 @@
           <nav class="pagination" aria-label="{{ _("Pages") }}">
             {% if paiements.page > 1 %}<a href="{{ url_for('relances.index', date=jour.isoformat(), tous=1 if paiements.tous else None, page=paiements.page - 1) }}">{{ _("← Précédent") }}</a>{% endif %}
             <span class="pagination-resume">{{ _("page {page}/{total}", page=paiements.page, total=paiements.nb_pages) }}</span>
-            {% if paiements.page < paiements.nb_pages %}<a href="{{ url_for('relances.index', date=jour.isoformat(), tous=1 if paiements.tous else None, page=paiements.page + 1) }}">{{ _("Suivant →") }}</a>{% endif %}
+            {% if paiements.page < paiements.nb_pages %}<a href="{{ url_for('relances.index', date=jour.isoformat(), tous=1 if paiements.tous else None, page=paiements.page + 1) }}">{{ _("Suivant ›") }}</a>{% endif %}
           </nav>
         {% endif %}
       {% elif paiements.tous %}

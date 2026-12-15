@@ -29,7 +29,7 @@ def envoyer_email(destinataires, sujet, corps, nom_expediteur=None):
     from flask import current_app
 
     # Sans doublon : un même compte ne reçoit jamais deux fois le message.
-    # Les adresses techniques des comptes élèves (…@eleves.local) n'existent
+    # Les adresses techniques des comptes élèves (...@eleves.local) n'existent
     # pas : leur écrire ferait rebondir l'email et nuirait à la réputation
     # de l'expéditeur auprès du service d'envoi.
     destinataires = list(dict.fromkeys(
@@ -87,7 +87,7 @@ def envoyer_email(destinataires, sujet, corps, nom_expediteur=None):
                 liste = f"{len(destinataires)} destinataires : {liste}"[:497] + "..."
             # Point de sauvegarde : si la ligne du journal échoue, seule elle
             # est annulée, jamais le travail en cours de la page qui envoie
-            # l'email (décision d'un test de niveau, inscription…), audit oct. 2026.
+            # l'email (décision d'un test de niveau, inscription...), audit oct. 2026.
             with db.session.begin_nested():
                 db.session.add(JournalEmail(destinataires=liste, sujet=sujet[:200], reussi=reussi))
             db.session.commit()

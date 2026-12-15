@@ -190,7 +190,7 @@
         <span class="barre-devise-texte">{{ (ecole_active.devise or ecole_active.nom) if ecole_active else nom_plateforme() }}</span>
         {% if peut_classes or peut_enseignants or peut_roles %}
           <form method="get" action="{{ url_for('main.recherche') }}" class="recherche-globale" role="search">
-            <input type="search" name="q" placeholder="{{ _('Rechercher un nom…') }}" aria-label="{{ _('Rechercher un élève, un enseignant ou un compte') }}" minlength="2" required>
+            <input type="search" name="q" placeholder="{{ _('Rechercher un nom...') }}" aria-label="{{ _('Rechercher un élève, un enseignant ou un compte') }}" minlength="2" required>
           </form>
         {% endif %}
         {% include "_choix_langue.html" %}

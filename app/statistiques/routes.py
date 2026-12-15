@@ -80,7 +80,7 @@ def _graphiques_eleves(eleves, classes, classe_de, resultats, classe_selectionne
 
     bareme = contexte["bareme"] or 20
     return {
-        # Variable qualitative à deux ou trois modalités → secteurs.
+        # Variable qualitative à deux ou trois modalités › secteurs.
         "secteurs_sexe": graphiques.secteurs([
             ("Garçons", garcons, "garcons"), ("Filles", filles, "filles"),
             ("Non précisé", effectif - garcons - filles, "neutre"),
@@ -89,7 +89,7 @@ def _graphiques_eleves(eleves, classes, classe_de, resultats, classe_selectionne
             ("Admis", admis, "admis"), ("Non admis", non_admis, "non-admis"),
             ("Sans note", effectif - admis - non_admis, "neutre"),
         ]),
-        # Variable quantitative continue → histogramme.
+        # Variable quantitative continue › histogramme.
         "histogramme_moyennes": graphiques.histogramme(
             moyennes, bareme, bareme / 10, seuil=bareme / 2,
         ) if moyennes else None,
@@ -139,12 +139,12 @@ def tableau():
 
         totaux = stats_financieres(eleves_vue, annee, classe_de, resumes=resumes)
         contexte.update(
-            # Encaissé / reste : deux parts d'un même tout → secteurs.
+            # Encaissé / reste : deux parts d'un même tout › secteurs.
             secteurs_recouvrement=graphiques.secteurs([
                 ("Encaissé", totaux["total_a_recouvrer"] - totaux["solde_a_recouvrer"], "encaisse"),
                 ("Reste à encaisser", totaux["solde_a_recouvrer"], "reste"),
             ]),
-            # Deux montants par échéance, sur le même axe → barres groupées.
+            # Deux montants par échéance, sur le même axe › barres groupées.
             colonnes_echeances=graphiques.colonnes_groupees(
                 [(tr["libelle"], [tr["attendu"], tr["paye"]]) for tr in par_tranche.values()],
                 [("Attendu", "attendu"), ("Encaissé", "encaisse")],

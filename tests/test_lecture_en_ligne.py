@@ -172,3 +172,28 @@ def test_pdf_verrouille_lu_en_images_sans_fichier(client, db, creer_utilisateur)
     image = client.get(f"/bibliotheque/{rid}/page/1")
     assert image.mimetype == "image/jpeg" and image.data[:2] == b"\xff\xd8" and image.headers["Cache-Control"] == "no-store"
     assert client.get(f"/bibliotheque/{rid}/page/3").status_code == 404
+
+
+def test_filigrane_sans_nom_de_personne(client, db, creer_utilisateur, monkeypatch):
+    """Le filigrane porte le nom de l'école, jamais celui du lecteur ni de
+    qui a mis le document en ligne (demande de la direction, déc. 2026)."""
+    import io as _io
+    from PIL import Image
+    from app.models.ressource import Ressource
+    from app.services import lecture_protegee
+
+    vus = []
+    original = lecture_protegee.page_en_jpeg
+    monkeypatch.setattr(lecture_protegee, "page_en_jpeg", lambda c, n, etiquette: vus.append(etiquette) or original(c, n, etiquette))
+    auteur = creer_utilisateur("Christia Katchibo", "c@t.td", "fondateur")
+    tampon = _io.BytesIO()
+    Image.new("RGB", (60, 40), (200, 10, 10)).save(tampon, "PNG")
+    r = Ressource(titre="Carte", type="cours", nom_fichier="carte.png", contenu=tampon.getvalue(),
+                  consultation_sur_place=True, public="tous", ajoute_par_id=auteur.id)
+    db.session.add(r)
+    db.session.commit()
+    connecter(client, "c@t.td")
+    assert client.get(f"/bibliotheque/{r.id}/page/1").mimetype == "image/jpeg"
+    from app.models.ecole import Ecole
+    ecole = db.session.get(Ecole, 1)
+    assert vus == [ecole.sigle or ecole.nom]

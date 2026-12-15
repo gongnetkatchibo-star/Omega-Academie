@@ -27,7 +27,7 @@
       <tbody>
         {% for ligne in grille %}
           <tr>
-            <td><strong>{{ ligne.heure_debut }}–{{ ligne.heure_fin }}</strong></td>
+            <td><strong>{{ ligne.heure_debut }}-{{ ligne.heure_fin }}</strong></td>
             {% for jour in jours %}
               {% set c = ligne.jours[jour] %}
               <td class="{% if vue_enseignant and c and c.enseignant_id == vue_enseignant.id %}cellule-edt-moi{% endif %}">

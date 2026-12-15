@@ -1,4 +1,4 @@
-"""Lien propre à chaque école : https://…/e/<identifiant>.
+"""Lien propre à chaque école : https://.../e/<identifiant>.
 
 L'identifiant est un mot court tiré du nom de l'école (« lycee-toumai »).
 Arriver par ce lien montre le nom, le logo et les couleurs de l'école sur
@@ -22,7 +22,7 @@ CLE_SESSION = "ecole_accueil"
 
 
 def identifiant_depuis(texte):
-    """« Lycée Toumaï de Pala » → « lycee-toumai-de-pala »."""
+    """« Lycée Toumaï de Pala » › « lycee-toumai-de-pala »."""
     sans_accents = unicodedata.normalize("NFKD", texte or "").encode("ascii", "ignore").decode()
     mot = re.sub(r"[^a-z0-9]+", "-", sans_accents.lower()).strip("-")
     return mot[:LONGUEUR_MAX].strip("-")
@@ -40,7 +40,7 @@ def _pris(identifiant, sauf_id=None):
 
 
 def identifiant_libre(souhaite, sauf_id=None):
-    """L'identifiant souhaité, suivi de -2, -3… s'il est déjà pris."""
+    """L'identifiant souhaité, suivi de -2, -3... s'il est déjà pris."""
     base = identifiant_depuis(souhaite) or "ecole"
     if len(base) < 3:
         base = f"ecole-{base}"

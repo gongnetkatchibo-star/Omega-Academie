@@ -12,7 +12,7 @@
   if (!toile || !toile.getContext) return;
   var ctx = toile.getContext("2d");
 
-  /* Contours simplifiés des terres : [longitude, latitude, …]. */
+  /* Contours simplifiés des terres : [longitude, latitude, ...]. */
   var TERRES = [
     /* Afrique */
     [-17,21, -16,12, -13,8, -8,4.5, -4,5, 2,6, 6,4.5, 9,4, 9.5,1, 12,-5, 13.5,-12, 11.7,-17.5, 14.5,-22.5, 15,-27,

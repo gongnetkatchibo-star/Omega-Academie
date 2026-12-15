@@ -32,7 +32,7 @@
     <tbody>
       {% for ligne in grille %}
         <tr>
-          <td class="heure">{{ ligne.heure_debut }}–{{ ligne.heure_fin }}</td>
+          <td class="heure">{{ ligne.heure_debut }}-{{ ligne.heure_fin }}</td>
           {% for jour in jours %}
             {% set c = ligne.jours[jour] %}
             <td>

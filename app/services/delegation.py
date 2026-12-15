@@ -8,7 +8,7 @@ sous lui et les colonnes (modules) qu'il a le droit de confier :
 - fondateur : tous les rôles de l'école sauf le sien, pour les modules
   auxquels il a lui-même accès - jamais les zones techniques ;
 - secrétaire : les rôles sans responsabilité de direction ni d'argent
-  (enseignant, élève, parent…), pour les modules qu'elle a elle-même,
+  (enseignant, élève, parent...), pour les modules qu'elle a elle-même,
   hors finances et hors validation des comptes.
 
 Ce qui n'est pas dans la portée de quelqu'un n'est ni affiché, ni

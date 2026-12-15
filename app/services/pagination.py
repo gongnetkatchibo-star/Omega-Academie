@@ -67,7 +67,7 @@ def liens_pagination(page):
     return Markup(
         '<nav class="pagination" aria-label="Pages">'
         + lien(page.numero - 1, "← Précédent", page.numero > 1)
-        + f'<span class="pagination-resume">{page.premier}–{page.dernier} sur {page.total} · page {page.numero}/{page.nb_pages}</span>'
-        + lien(page.numero + 1, "Suivant →", page.numero < page.nb_pages)
+        + f'<span class="pagination-resume">{page.premier}-{page.dernier} sur {page.total} · page {page.numero}/{page.nb_pages}</span>'
+        + lien(page.numero + 1, "Suivant ›", page.numero < page.nb_pages)
         + "</nav>"
     )

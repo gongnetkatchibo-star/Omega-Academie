@@ -23,7 +23,7 @@ def _comptes():
 
 def _ecoles_ouvertes():
     """Écoles où l'on peut s'inscrire. Quand le visiteur est arrivé par le
-    lien de son établissement (/e/…), c'est la seule : pas de choix à faire."""
+    lien de son établissement (/e/...), c'est la seule : pas de choix à faire."""
     from app.models.ecole import Ecole
     from app.services.liens_ecole import ecole_d_accueil
 

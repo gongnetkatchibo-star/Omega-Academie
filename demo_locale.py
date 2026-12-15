@@ -1,6 +1,6 @@
 """Démonstration locale de Toumaï Edu School (déc. 2026).
 
-Lance l'application sur http://127.0.0.1:5050 avec une base SÉPARÉE
+Lance l'application sur http://127.0.0.1:5000 avec une base SÉPARÉE
 (instance/demo.db), remplie de données fictives au premier lancement.
 La base en ligne (DATABASE_URL du fichier .env) n'est jamais utilisée.
 
@@ -89,7 +89,7 @@ if __name__ == "__main__":
         db.create_all()
         from app.models.ecole import Ecole
         if db.session.query(Ecole).execution_options(tous_etablissements=True).filter_by(identifiant="csoa").first() is None:
-            print("Création des données de démonstration…")
+            print("Création des données de démonstration...")
             remplir()
-    print("\n=== Démonstration : http://127.0.0.1:5050  (fondateur@csoa.td / demo12345) ===\n")
-    app.run(host="127.0.0.1", port=5050, debug=False, use_reloader=False)
+    print("\n=== Démonstration : http://127.0.0.1:5000  (fondateur@csoa.td / demo12345) ===\n")
+    app.run(host="127.0.0.1", port=5000, debug=False, use_reloader=False)

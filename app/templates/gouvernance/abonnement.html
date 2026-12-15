@@ -25,7 +25,7 @@
         {% for f in factures %}
           <tr>
             <td>{{ f.numero }}</td>
-            <td>{{ f.periode_debut.strftime("%d/%m/%Y") }} → {{ f.periode_fin.strftime("%d/%m/%Y") }}</td>
+            <td>{{ f.periode_debut.strftime("%d/%m/%Y") }} › {{ f.periode_fin.strftime("%d/%m/%Y") }}</td>
             <td>{{ f.montant|fcfa }}</td>
             <td>{{ f.date_echeance.strftime("%d/%m/%Y") }}</td>
             <td class="{{ 'solde-ok' if f.statut == 'payee' else ('solde-du' if f.statut == 'emise' else '') }}">{{ _(f.libelle_statut) }}</td>

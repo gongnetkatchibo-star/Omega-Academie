@@ -3,7 +3,7 @@ from app.models.tenant import AppartientEcole
 
 
 class FraisAnnexe(AppartientEcole, db.Model):
-    """Frais en plus de la scolarité (tenue, examen, transport…), pour
+    """Frais en plus de la scolarité (tenue, examen, transport...), pour
     une classe ou pour toute l'école, avec une date limite éventuelle."""
     __tablename__ = "frais_annexes"
 

@@ -73,7 +73,7 @@ def basculer_verrouillage_utilisateur(user_id):
         message = f"{utilisateur.nom_complet} : compte verrouillé."
 
     journaliser(
-        "verrouillage_utilisateur", details=f"{utilisateur.nom_complet} → {utilisateur.statut}",
+        "verrouillage_utilisateur", details=f"{utilisateur.nom_complet} › {utilisateur.statut}",
         cible_type="User", cible_id=utilisateur.id,
     )
     db.session.commit()
@@ -126,7 +126,7 @@ def modifier_utilisateur(user_id):
         utilisateur.genre = genre
     journaliser(
         "modification_role_statut",
-        details=f"{utilisateur.nom_complet} : {ancien_role}/{ancien_statut} → {nouveau_role}/{nouveau_statut}",
+        details=f"{utilisateur.nom_complet} : {ancien_role}/{ancien_statut} › {nouveau_role}/{nouveau_statut}",
         cible_type="User", cible_id=utilisateur.id,
     )
     db.session.commit()
@@ -204,7 +204,7 @@ def supprimer_utilisateur(user_id):
 
     # Ses numéros et sa conversation avec l'école n'ont plus de sens sans
     # lui ; le journal, les fichiers, les paiements enregistrés, les
-    # incidents signalés… restent, simplement sans auteur. Le contrôle
+    # incidents signalés... restent, simplement sans auteur. Le contrôle
     # part de la structure réelle de la base : une table ajoutée plus tard
     # est prise en compte sans toucher à ce code.
     NumeroTelephone.query.filter_by(user_id=utilisateur.id).delete(synchronize_session=False)

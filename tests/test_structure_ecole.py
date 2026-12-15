@@ -87,11 +87,11 @@ def test_changement_de_decoupage_refuse_si_notes_deja_saisies(client, db, creer_
     from app.models.parametre import ParametreEtablissement
     creer_utilisateur("Fondateur", "f@t.td", "fondateur")
     connecter(client, "f@t.td")
-    # Les notes de l'année sont en S1/S2 : passer aux séquences est refusé…
+    # Les notes de l'année sont en S1/S2 : passer aux séquences est refusé...
     client.post("/classes/structure", data={"action": "periodes", "systeme_periodes": "sequences"})
     db.session.expire_all()
     assert ParametreEtablissement.get().systeme_periodes == "trimestres"
-    # … le passage aux semestres, qui les contient, est accepté.
+    # ... le passage aux semestres, qui les contient, est accepté.
     client.post("/classes/structure", data={"action": "periodes", "systeme_periodes": "semestres"})
     db.session.expire_all()
     assert ParametreEtablissement.get().systeme_periodes == "semestres"
@@ -145,7 +145,7 @@ def test_nouvelle_annee_reprend_les_classes_a_serie(client, db, creer_utilisateu
     client.post("/classes/demarrer-annee", data={"annee_scolaire": "2030-2031", "annee_source": "2025-2026"})
     copie = Classe.query.filter_by(nom="1ère A4", annee_scolaire="2030-2031").one()
     assert copie.serie == "A4" and copie.frais_inscription == 40000
-    assert Classe.query.filter_by(annee_scolaire="2030-2031").count() == 11  # CP1→3ème + 1ère A4
+    assert Classe.query.filter_by(annee_scolaire="2030-2031").count() == 11  # CP1›3ème + 1ère A4
 
 
 # ------------------------------------------------------------------ matières

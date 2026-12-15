@@ -100,7 +100,7 @@ def installer_isolement(app):
         if ecole_id is None:
             return
         # Un objet chargé avec ce filtre le transmet aux objets liés qu'on
-        # charge ensuite à partir de lui (élève → classe → élèves…). Le
+        # charge ensuite à partir de lui (élève › classe › élèves...). Le
         # rajouter à chaque étape l'empilait sans fin, jusqu'à dépasser la
         # limite de la base (constaté oct. 2026) : on ne l'ajoute que s'il
         # n'y est pas déjà.

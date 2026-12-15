@@ -28,7 +28,7 @@
       </label>
       {% if current_user.role == "enseignant" %}<p class="lien-secondaire">{{ _("Pour les parents et les élèves, choisis l'une de tes classes.") }}</p>{% endif %}
     {% endif %}
-    {# Les types d'image sont nommés (image/jpeg…) en plus des extensions :
+    {# Les types d'image sont nommés (image/jpeg...) en plus des extensions :
        sur téléphone, c'est ce qui fait proposer la galerie et l'appareil photo. #}
     <label>{{ _("Pièce jointe (document ou image)") }}
       <input type="file" name="fichier" accept="image/jpeg,image/png,image/gif,image/webp,.jpg,.jpeg,.png,.gif,.webp,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv">

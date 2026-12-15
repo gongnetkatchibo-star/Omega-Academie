@@ -35,12 +35,12 @@
       <input type="hidden" name="classe_id" value="{{ classe.id }}">
       <input type="hidden" name="annee_cible" value="{{ annee_cible }}">
       <span>{{ _("Année d'arrivée :") }} <strong>{{ annee_cible }}</strong></span>
-      <label>{{ _("Admis →") }}
+      <label>{{ _("Admis ›") }}
         {% if candidates_sup %}
           <select name="dest_admis">{% for c in candidates_sup %}<option value="{{ c.id }}" {% if superieure and c.id == superieure.id %}selected{% endif %}>{{ c.nom }}</option>{% endfor %}</select>
         {% else %}<strong>{{ _("aucune classe supérieure (fin de cycle)") }}</strong>{% endif %}
       </label>
-      <label>{{ _("Redoublants →") }}
+      <label>{{ _("Redoublants ›") }}
         {% if candidates_meme %}
           <select name="dest_redouble">{% for c in candidates_meme %}<option value="{{ c.id }}" {% if meme_niveau and c.id == meme_niveau.id %}selected{% endif %}>{{ c.nom }}</option>{% endfor %}</select>
         {% else %}<strong>{{ _("classe absente de l'année d'arrivée") }}</strong>{% endif %}

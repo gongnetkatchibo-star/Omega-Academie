@@ -1,4 +1,4 @@
-"""Lien propre à chaque école : https://…/e/<identifiant>."""
+"""Lien propre à chaque école : https://.../e/<identifiant>."""
 
 from tests.conftest import connecter
 

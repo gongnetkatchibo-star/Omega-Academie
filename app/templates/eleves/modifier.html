@@ -27,6 +27,10 @@
       <input type="text" name="matricule" value="{{ request.form.get('matricule', eleve.matricule) }}" maxlength="30" dir="ltr" required style="text-transform:uppercase;">
       <small>{{ _("À changer seulement pour corriger une erreur : l'élève se connecte avec ce matricule, et les documents déjà imprimés gardent l'ancien.") }}</small>
     </label>
+    <label class="ligne-case">
+      <input type="checkbox" name="echanger_matricule" value="1" {% if request.form.get('echanger_matricule') %}checked{% endif %}>
+      {{ _("Échanger : si un camarade de la classe porte déjà ce matricule, il reçoit celui de cet élève") }}
+    </label>
     {% if classes %}
       {% set classe_choisie = request.form.get('classe_id', eleve.classe_id)|int %}
       <label>{{ _("Classe") }}

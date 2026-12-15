@@ -223,7 +223,7 @@ GUIDES = [
             ("Enregistrer un paiement", "Depuis le détail : montant, mode, échéance. Un reçu numéroté est créé et la caisse est mise à jour."),
             ("Retards", "Passé la date limite, ce qui reste dû est compté en retard ; un filtre montre les élèves concernés."),
             ("Remise", "La direction accorde une remise en pourcentage sur la scolarité d'un élève."),
-            ("Frais annexes", "Tenue, examen, transport… : pour une classe ou pour toute l'école, payables comme une échéance."),
+            ("Frais annexes", "Tenue, examen, transport... : pour une classe ou pour toute l'école, payables comme une échéance."),
             ("Relancer", "Un bouton envoie un rappel aux parents d'un élève en retard."),
         ],
         ["Les frais viennent de la classe : on les règle dans « Classes ».",
@@ -393,7 +393,7 @@ GUIDES = [
         "Tes coordonnées, utilisées par l'école pour te joindre hors de l'application.",
         [
             ("Mot de passe", "Saisis l'actuel puis le nouveau (8 caractères au moins)."),
-            ("Ajouter un numéro", "Numéro Airtel ou Moov, avec un libellé (principal, bureau…)."),
+            ("Ajouter un numéro", "Numéro Airtel ou Moov, avec un libellé (principal, bureau...)."),
             ("Retirer un numéro", "Depuis sa ligne, à tout moment."),
             ("Mes fiches de paie", "Pour le personnel : chaque salaire enregistré à ton nom, en PDF."),
         ],

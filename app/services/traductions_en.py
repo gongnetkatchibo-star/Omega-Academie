@@ -6,6 +6,7 @@ Les écrans les plus utilisés sont traduits ; on complète au fil de l'eau
 en ajoutant des lignes « français => anglais » ci-dessous."""
 
 _TEXTE = """
+Échanger : si un camarade de la classe porte déjà ce matricule, il reçoit celui de cet élève => Swap: if a classmate already has this ID, they receive this student's ID
 Réseaux et site web => Social media and website
 Affichés en icônes sur la page d'accueil de l'école. Un champ laissé vide n'apparaît pas. => Shown as icons on the school's home page. An empty field is not shown.
 Page Facebook => Facebook page
@@ -234,7 +235,7 @@ Nom => Name
 Qualité => Title
 Un autre signataire selon le document => A different signatory per document
 Établissement => School
-Je suis… => I am…
+Je suis... => I am...
 Choisir un profil => Choose a profile
 Page => Page
 """

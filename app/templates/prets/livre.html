@@ -39,7 +39,7 @@
         </label>
         <label>{{ _("Date du prêt") }}<input type="date" name="date_pret" value="{{ aujourd_hui.isoformat() }}" required></label>
         <label>{{ _("À rendre le") }}<input type="date" name="date_retour_prevue" value="{{ retour_prevu.isoformat() }}" required></label>
-        <label>{{ _("Remarque (état du livre…)") }}<input type="text" name="remarque" maxlength="200"></label>
+        <label>{{ _("Remarque (état du livre...)") }}<input type="text" name="remarque" maxlength="200"></label>
         <button type="submit" class="bouton bouton-plein">{{ _("Enregistrer le prêt") }}</button>
       </form>
     </section>

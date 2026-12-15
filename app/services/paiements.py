@@ -233,7 +233,7 @@ def contrepasser(mouvement, motif, utilisateur):
 
 
 def analyser_echeance(valeur, eleve):
-    """Valeur du formulaire → (echeance, frais annexe ou None), ou None
+    """Valeur du formulaire › (echeance, frais annexe ou None), ou None
     si elle ne correspond à rien de payable par cet élève."""
     from app.models.frais_annexe import FraisAnnexe
 

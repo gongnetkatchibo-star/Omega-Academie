@@ -2,7 +2,7 @@
 qu'il apparaît dans les modèles ; valeur : sa traduction.
 
 Un texte absent de ces listes s'affiche simplement en français. Pour
-traduire un nouvel écran : entourer ses textes de _("…") dans le modèle,
+traduire un nouvel écran : entourer ses textes de _("...") dans le modèle,
 puis les ajouter ici. À faire relire par un arabophone de l'école."""
 
 # --- Interface ----------------------------------------------------------------
@@ -48,7 +48,7 @@ INTERFACE = {
     "Mon profil": "ملفي الشخصي",
     "Déconnexion": "تسجيل الخروج",
     "Propulsé par": "بدعم من",
-    "Rechercher un nom…": "البحث عن اسم…",
+    "Rechercher un nom...": "البحث عن اسم...",
     "Rechercher un élève, un enseignant ou un compte": "البحث عن تلميذ أو مدرس أو حساب",
     "Connexion": "تسجيل الدخول",
     "Accueil": "الرئيسية",
@@ -132,7 +132,7 @@ INTERFACE = {
     "Date": "التاريخ",
     "Aucun paiement enregistré pour le moment.": "لا توجد دفعات مسجلة حاليًا.",
     "Guides d'utilisation": "أدلة الاستخدام",
-    "Lire le guide →": "← قراءة الدليل",
+    "Lire le guide ›": "← قراءة الدليل",
     "Espèces": "نقدًا",
     "Mobile Money": "الدفع عبر الهاتف",
     "Virement": "تحويل بنكي",
@@ -200,8 +200,8 @@ INTERFACE = {
     "Téléphone du dossier": "هاتف الملف",
     "Contact d'urgence": "جهة الاتصال في الطوارئ",
     "urgence": "طوارئ",
-    "← Précédent": "السابق →",
-    "Suivant →": "← التالي",
+    "← Précédent": "السابق ›",
+    "Suivant ›": "← التالي",
     "page {page}/{total}": "الصفحة {page}/{total}",
 }
 
@@ -310,7 +310,7 @@ INTERFACE.update({
     "Cette classe ne fait pas partie de ton cycle de supervision.": "هذا القسم لا يدخل ضمن المرحلة التي تشرفون عليها.",
 
     # Éléments communs
-    "Autre montant…": "مبلغ آخر…",
+    "Autre montant...": "مبلغ آخر...",
     "Montant exact": "المبلغ بالضبط",
     "Supprimer": "حذف",
     "Modifier": "تعديل",
@@ -371,7 +371,7 @@ INTERFACE.update({
     "Niveau": "المستوى",
     "Choisir un niveau": "اختيار مستوى",
     "Choisir une classe": "اختيار قسم",
-    "Choisir…": "اختيار…",
+    "Choisir...": "اختيار...",
     "- Choisir -": "- اختيار -",
     "Ville": "المدينة",
     "Pays": "البلد",
@@ -453,7 +453,7 @@ INTERFACE.update({
     # Inscription, mot de passe
     "Demande envoyée.": "تم إرسال الطلب.",
     "Votre compte sera activé dès validation par le secrétariat.": "سيتم تفعيل حسابكم بمجرد موافقة الأمانة.",
-    "Je suis…": "أنا…",
+    "Je suis...": "أنا...",
     "Choisir un profil": "اختيار الصفة",
     "Personnel de l'école (précisé après validation)": "من موظفي المدرسة (يُحدَّد بعد الموافقة)",
     "Profession": "المهنة",
@@ -535,7 +535,7 @@ INTERFACE.update({
     "Créer la classe": "إنشاء القسم",
 
     # Communication et messagerie
-    "← Toutes les annonces": "→ كل الإعلانات",
+    "← Toutes les annonces": "› كل الإعلانات",
     "Nouvelle annonce": "إعلان جديد",
     "Date précise": "تاريخ محدد",
     "Télécharger la pièce jointe": "تنزيل المرفق",
@@ -546,7 +546,7 @@ INTERFACE.update({
     "Publier": "نشر",
     "Fil -": "المحادثة -",
     "Discussion avec": "محادثة مع",
-    "← Tous les fils": "→ كل المحادثات",
+    "← Tous les fils": "› كل المحادثات",
     "Réponse": "الرد",
     "Aucun message dans ce fil.": "لا توجد رسائل في هذه المحادثة.",
     "Mes messages avec l'école": "رسائلي مع المدرسة",
@@ -588,7 +588,7 @@ INTERFACE.update({
     "Paramètres de l'établissement (nom du directeur sur les documents)": "إعدادات المؤسسة (اسم المدير على الوثائق)",
     "Consulter le journal d'actions": "الاطلاع على سجل العمليات",
     "Consulter le journal des emails envoyés": "الاطلاع على سجل الرسائل الإلكترونية المرسلة",
-    "Rechercher un nom ou un email…": "البحث عن اسم أو بريد إلكتروني…",
+    "Rechercher un nom ou un email...": "البحث عن اسم أو بريد إلكتروني...",
     "Créé le": "أُنشئ في",
 
     # Dossier élève
@@ -641,7 +641,7 @@ INTERFACE.update({
     "Importer des élèves depuis Excel": "استيراد التلاميذ من Excel",
     "Rien n'a été importé.": "لم يتم استيراد أي شيء.",
     "Corrige le fichier puis renvoie-le :": "صحّحوا الملف ثم أعيدوا إرساله:",
-    "… et": "… و",
+    "... et": "... و",
     "autre(s) erreur(s).": "أخطاء أخرى.",
     "Télécharger le modèle Excel": "تنزيل نموذج Excel",
     "Fichier Excel (.xlsx)": "ملف Excel (.xlsx)",
@@ -669,8 +669,8 @@ INTERFACE.update({
     "Démarrer la nouvelle année scolaire": "بدء السنة الدراسية الجديدة",
     ", puis reviens ici.": "، ثم عودوا إلى هنا.",
     "Année d'arrivée :": "سنة الوصول:",
-    "· Admis →": "· الناجحون ←",
-    "· Redoublants →": "· المعيدون ←",
+    "· Admis ›": "· الناجحون ←",
+    "· Redoublants ›": "· المعيدون ←",
     "Moyenne annuelle /": "المعدل السنوي /",
     "Appliquer le passage": "تطبيق الانتقال",
     "Aucune classe ne contient d'élèves.": "لا يحتوي أي قسم على تلاميذ.",
@@ -742,7 +742,7 @@ INTERFACE.update({
     # Guides, accueil, profil, recherche
     "Guide -": "الدليل -",
     "À savoir": "معلومات مهمة",
-    "← Tous les guides": "→ كل الأدلة",
+    "← Tous les guides": "› كل الأدلة",
     "Guides": "الأدلة",
     "Aucun enfant n'est encore rattaché à ton compte. Contacte le secrétariat.": "لم يُربط أي طفل بحسابكم بعد. يرجى الاتصال بالأمانة.",
     "Aucun dossier élève n'est encore rattaché à ton compte. Contacte le secrétariat.": "لم يُربط أي ملف تلميذ بحسابكم بعد. يرجى الاتصال بالأمانة.",
@@ -770,7 +770,7 @@ INTERFACE.update({
     "Moyenne générale": "المعدل العام",
     "Moyenne de la classe": "معدل القسم",
     "Moyenne /": "المعدل /",
-    "Min – Max": "الأدنى – الأعلى",
+    "Min - Max": "الأدنى - الأعلى",
     "Absences :": "الغيابات:",
     "non justifiée(s),": "غير مبررة،",
     "justifiée(s).": "مبررة.",
@@ -962,7 +962,7 @@ DOCUMENTS = {
     "Points": "النقاط",
     "Rang": "الرتبة",
     "Moy. classe": "معدل القسم",
-    "Min – Max": "الأدنى – الأعلى",
+    "Min - Max": "الأدنى - الأعلى",
     "Appréciation": "التقدير",
     "Total": "المجموع",
     "Période": "الفترة",
@@ -1171,7 +1171,7 @@ INTERFACE.update({
     "Enregistrer le départ": "تسجيل المغادرة",
     "Enregistrer le départ de cet élève ?": "تسجيل مغادرة هذا التلميذ؟",
     "Anciens élèves": "التلاميذ القدامى",
-    "Élèves partis : transfert, abandon, fin de scolarité…": "التلاميذ المغادرون : انتقال، انقطاع، نهاية الدراسة…",
+    "Élèves partis : transfert, abandon, fin de scolarité...": "التلاميذ المغادرون : انتقال، انقطاع، نهاية الدراسة...",
     "Dernière classe": "آخر قسم",
     "Départ": "المغادرة",
     "Aucun ancien élève.": "لا يوجد تلاميذ قدامى.",
@@ -1240,7 +1240,7 @@ INTERFACE.update({
     "Primes et retenues (facultatif)": "العلاوات والاقتطاعات (اختياري)",
     "Primes et indemnités": "العلاوات والتعويضات",
     "Motif des primes": "سبب العلاوات",
-    "Retenues (avance, absences…)": "الاقتطاعات (تسبيق، غيابات…)",
+    "Retenues (avance, absences...)": "الاقتطاعات (تسبيق، غيابات...)",
     "Motif des retenues": "سبب الاقتطاعات",
     "Net à payer = somme ci-dessus + primes − retenues. La fiche de paie détaille chaque ligne.":
         "صافي الأجر = المبلغ أعلاه + العلاوات − الاقتطاعات. يفصّل كشف الراتب كل سطر.",
@@ -1336,7 +1336,7 @@ INTERFACE.update({
     "cote": "الرمز",
     "Cote (numéro sur le livre)": "الرمز (الرقم المكتوب على الكتاب)",
     "Catégorie": "الصنف",
-    "Roman, manuel de CM2…": "رواية، كتاب مدرسي للسنة الخامسة…",
+    "Roman, manuel de CM2...": "رواية، كتاب مدرسي للسنة الخامسة...",
     "Nombre d'exemplaires": "عدد النسخ",
     "Disponibles": "المتوفرة",
     "disponible(s)": "متوفرة",
@@ -1347,7 +1347,7 @@ INTERFACE.update({
     "Date du prêt": "تاريخ الإعارة",
     "À rendre le": "يُعاد يوم",
     "à rendre le": "يُعاد يوم",
-    "Remarque (état du livre…)": "ملاحظة (حالة الكتاب…)",
+    "Remarque (état du livre...)": "ملاحظة (حالة الكتاب...)",
     "Enregistrer le prêt": "تسجيل الإعارة",
     "Prêts": "الإعارات",
     "Prêté le": "أُعير يوم",
@@ -1763,4 +1763,8 @@ INTERFACE.update({
     "Page LinkedIn": "صفحة لينكدإن",
     "Site web": "الموقع الإلكتروني",
     "Globe terrestre en rotation, la ville de l'école mise en valeur": "كرة أرضية دوارة تبرز مدينة المدرسة",
+})
+INTERFACE.update({
+    "Échanger : si un camarade de la classe porte déjà ce matricule, il reçoit celui de cet élève":
+        "تبادل: إذا كان زميل في القسم يحمل هذا الرقم، يأخذ رقم هذا التلميذ",
 })

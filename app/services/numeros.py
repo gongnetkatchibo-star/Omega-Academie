@@ -12,7 +12,7 @@ vérifie la longueur du numéro national quand elle est fixe."""
 import re
 import unicodedata
 
-# Pays (minuscules, sans accents) → (indicatif, chiffres du numéro
+# Pays (minuscules, sans accents) › (indicatif, chiffres du numéro
 # national ou None si variable, préfixe national à retirer devant).
 PAYS = {
     "tchad": ("235", 8, ""),
@@ -52,7 +52,7 @@ def indicatif(pays):
 
 
 def normaliser_numero(saisie, pays=None):
-    """Numéro saisi → « +<indicatif><numéro> », ou None s'il n'est pas
+    """Numéro saisi › « +<indicatif><numéro> », ou None s'il n'est pas
     valable. `pays` : celui de l'école (Tchad si vide ou inconnu)."""
     from app.utils import normaliser_numero_tchad
 
@@ -88,7 +88,7 @@ def normaliser_numero(saisie, pays=None):
 
 
 def numero_lisible(numero):
-    """« +23566123456 » → « +235 66 12 34 56 » ; « +237690112233 » →
+    """« +23566123456 » › « +235 66 12 34 56 » ; « +237690112233 » ›
     « +237 690 11 22 33 ». Les chiffres sont groupés par deux, avec un
     groupe de trois en tête quand leur nombre est impair."""
     if not numero or not numero.startswith("+"):
@@ -143,3 +143,51 @@ def verifier_numero(saisie):
     if numero is None:
         return saisie, f"Le numéro « {saisie} » n'est pas valide pour le pays de l'école : vérifie le nombre de chiffres."
     return numero, None
+
+
+def separer_numeros(texte):
+    """« 66123456 / 99123456 » -> ["66123456", "99123456"] (vide : [])."""
+    return [morceau.strip() for morceau in _SEPARATEURS.split(texte or "") if morceau and morceau.strip()]
+
+
+def corriger_numeros_existants(app):
+    """Au démarrage : les dossiers enregistrés avant le contrôle « un seul
+    numéro par champ » peuvent porter deux numéros séparés par « / ». Le
+    premier reste dans « Téléphone du parent », le second passe dans
+    « Autre numéro » si ce champ est vide (demande de la direction,
+    déc. 2026). Si « Autre numéro » est déjà rempli, rien n'est perdu :
+    le dossier est laissé tel quel et signalé dans le journal du serveur."""
+    from app.extensions import db
+    from app.models.ecole import Ecole
+    from app.models.eleve import Eleve
+
+    try:
+        tous = {"tous_etablissements": True}
+        pays = {e.id: e.pays for e in db.session.query(Ecole).execution_options(**tous).all()}
+        corriges, a_voir = 0, []
+        for eleve in db.session.query(Eleve).execution_options(**tous).all():
+            for champ, autre in (("telephone_parent", "telephone_urgence"), ("telephone_urgence", "telephone_parent")):
+                valeur = getattr(eleve, champ)
+                if not valeur or not _SEPARATEURS.search(valeur):
+                    continue
+                morceaux = separer_numeros(valeur)
+                libre = not getattr(eleve, autre)
+                if len(morceaux) == 2 and libre:
+                    p = pays.get(eleve.ecole_id)
+                    premier, second = (normaliser_numero(m, p) or m for m in morceaux)
+                    setattr(eleve, champ, premier[:30])
+                    setattr(eleve, autre, second[:30])
+                    corriges += 1
+                elif len(morceaux) == 1:
+                    setattr(eleve, champ, (normaliser_numero(morceaux[0], pays.get(eleve.ecole_id)) or morceaux[0])[:30])
+                    corriges += 1
+                else:
+                    a_voir.append(f"{eleve.nom_complet} ({eleve.matricule})")
+        if corriges:
+            db.session.commit()
+            app.logger.info("Numéros de parents : %s dossier(s) corrigé(s) (deux numéros séparés)", corriges)
+        if a_voir:
+            app.logger.warning("Numéros de parents à séparer à la main : %s", ", ".join(a_voir))
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("Correction des numéros de parents impossible")

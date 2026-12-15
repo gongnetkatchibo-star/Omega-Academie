@@ -6,7 +6,7 @@
         <tr>
           <td>{{ f.numero }}</td>
           {% if avec_ecole %}<td><a href="{{ url_for('plateforme.abonnement', ecole_id=f.ecole_id) }}">{{ f.ecole.nom }}</a></td>{% endif %}
-          <td>{{ f.periode_debut.strftime("%d/%m/%Y") }} → {{ f.periode_fin.strftime("%d/%m/%Y") }}</td>
+          <td>{{ f.periode_debut.strftime("%d/%m/%Y") }} › {{ f.periode_fin.strftime("%d/%m/%Y") }}</td>
           <td>{{ f.montant|fcfa }}</td>
           <td>{{ f.date_echeance.strftime("%d/%m/%Y") }}{% if f.jours_de_retard %} <span class="solde-du">({{ f.jours_de_retard }} {{ _("j de retard") }})</span>{% endif %}</td>
           <td class="{{ 'solde-ok' if f.statut == 'payee' else ('solde-du' if f.statut == 'emise' else '') }}">{{ _(f.libelle_statut) }}{% if f.date_paiement %} - {{ f.date_paiement.strftime("%d/%m/%Y") }}{% endif %}</td>

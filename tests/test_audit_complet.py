@@ -30,9 +30,9 @@ def test_attribution_des_roles_limitee_au_rang(client, db, creer_utilisateur):
     ids = {"f": fondateur.id, "ag": ag.id, "p": prof.id}
 
     connecter(client, "ag@t.td")
-    # L'administrateur général ne rétrograde ni ne verrouille le fondateur…
+    # L'administrateur général ne rétrograde ni ne verrouille le fondateur...
     client.post(f"/developpeur/utilisateur/{ids['f']}", data={"role": "eleve", "statut": "verrouille"})
-    # … et ne fabrique pas un fondateur.
+    # ... et ne fabrique pas un fondateur.
     client.post(f"/developpeur/utilisateur/{ids['p']}", data={"role": "fondateur", "statut": "actif"})
     assert db.session.get(User, ids["f"]).role == "fondateur" and db.session.get(User, ids["f"]).statut == "actif"
     assert db.session.get(User, ids["p"]).role == "enseignant"

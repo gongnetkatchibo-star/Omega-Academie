@@ -85,7 +85,7 @@ def exporter(format_fichier):
         if nom:
             sous_titre += f" - {nom}"
         if date_debut or date_fin:
-            sous_titre += f" - du {date_debut or '…'} au {date_fin or '…'}"
+            sous_titre += f" - du {date_debut or '...'} au {date_fin or '...'}"
         return export_pdf_liste("Salaires du personnel", sous_titre, entetes, lignes, "journal_salaires")
 
     flash("Format d'export inconnu.", "error")

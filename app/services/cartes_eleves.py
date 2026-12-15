@@ -42,9 +42,9 @@ def _ajuster(texte, police, taille, largeur, taille_min=None):
     while taille > taille_min and stringWidth(texte, police, taille) > largeur:
         taille -= 0.25
     if stringWidth(texte, police, taille) > largeur:
-        while len(texte) > 1 and stringWidth(texte + "…", police, taille) > largeur:
+        while len(texte) > 1 and stringWidth(texte + "...", police, taille) > largeur:
             texte = texte[:-1]
-        texte = texte.rstrip() + "…"
+        texte = texte.rstrip() + "..."
     return texte, taille
 
 
@@ -62,7 +62,7 @@ def _lignes(texte, police, taille, largeur, maximum):
         lignes.append(courante)
     if len(lignes) > maximum:
         lignes = lignes[:maximum]
-        lignes[-1] = _ajuster(lignes[-1] + " …", police, taille, largeur)[0]
+        lignes[-1] = _ajuster(lignes[-1] + " ...", police, taille, largeur)[0]
     return lignes
 
 
@@ -321,7 +321,7 @@ def planche_cartes(eleves, ecole, signataire, annee, verifications=None, signatu
         "accent": HexColor(ecole.couleur_accent or "#00A99D"),
         "logo": _image(ecole.logo),
         "nom_ecole": ecole.nom_officiel,
-        "sous_titre": " – ".join(v for v in (ecole.ville, ecole.pays) if v),
+        "sous_titre": " - ".join(v for v in (ecole.ville, ecole.pays) if v),
         "ville": ecole.ville or "",
         "devise": ecole.slogan or ecole.sigle or "",
         "annee": annee,

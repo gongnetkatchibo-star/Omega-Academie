@@ -147,7 +147,7 @@ def modifier(mouvement_id):
             setattr(mouvement, champ, valeur)
         from app.services.paiements import annuler_recus
         annuler_recus(mouvement.id)
-        journaliser("correction_mouvement_caisse", details=f"{ancien} → {mouvement.libelle} ({mouvement.recette or 0:.0f}/{mouvement.depense or 0:.0f})",
+        journaliser("correction_mouvement_caisse", details=f"{ancien} › {mouvement.libelle} ({mouvement.recette or 0:.0f}/{mouvement.depense or 0:.0f})",
                     cible_type="MouvementCaisse", cible_id=mouvement.id)
         db.session.commit()
         flash("Mouvement de caisse corrigé.", "info")

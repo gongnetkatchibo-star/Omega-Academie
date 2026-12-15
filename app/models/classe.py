@@ -16,7 +16,7 @@ class Classe(AppartientEcole, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     nom = db.Column(db.String(20), nullable=False)
     niveau = db.Column(db.Integer, nullable=False)  # ordre pour le passage de classe
-    # Série au lycée (A4, C, D…) ; vide pour les autres classes.
+    # Série au lycée (A4, C, D...) ; vide pour les autres classes.
     serie = db.Column(db.String(10))
     annee_scolaire = db.Column(db.String(9), nullable=False)
 

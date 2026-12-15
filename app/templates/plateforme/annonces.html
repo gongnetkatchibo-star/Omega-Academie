@@ -26,7 +26,7 @@
       {% for a in annonces %}
         <li class="carte-demande">
           <div class="infos"><strong>{{ a.titre }}</strong>
-            <span>{{ a.ecole.nom if a.ecole else _("Toutes les écoles") }} · {{ _("direction") if a.public == "direction" else _("tous les utilisateurs") }} · {{ a.date_publication.strftime("%d/%m/%Y") }}{% if a.date_fin %} → {{ a.date_fin.strftime("%d/%m/%Y") }}{% endif %}{% if not a.active %} · {{ _("retirée") }}{% endif %}</span>
+            <span>{{ a.ecole.nom if a.ecole else _("Toutes les écoles") }} · {{ _("direction") if a.public == "direction" else _("tous les utilisateurs") }} · {{ a.date_publication.strftime("%d/%m/%Y") }}{% if a.date_fin %} › {{ a.date_fin.strftime("%d/%m/%Y") }}{% endif %}{% if not a.active %} · {{ _("retirée") }}{% endif %}</span>
             <span>{{ a.contenu }}</span></div>
           {% if a.active %}
             <div class="actions"><form method="post" action="{{ url_for('plateforme.retirer_annonce', annonce_id=a.id) }}">

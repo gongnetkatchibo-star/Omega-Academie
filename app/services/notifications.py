@@ -9,7 +9,7 @@ from app.extensions import envoyer_email
 
 
 def montant_fcfa(montant):
-    """85000 → « 85 000 FCFA », comme à l'écran."""
+    """85000 › « 85 000 FCFA », comme à l'écran."""
     from flask import current_app
     return current_app.jinja_env.filters["fcfa"](montant)
 
@@ -54,7 +54,7 @@ def notifier_annonce(annonce):
         comptes = User.query.filter_by(statut="actif", role=annonce.destinataire).all()
         if annonce.destinataire == "parent":
             # Tout compte auquel un enfant est rattaché est aussi un
-            # parent d'élève (un enseignant, un comptable…).
+            # parent d'élève (un enseignant, un comptable...).
             from app.models.eleve import Eleve
             deja = {u.id for u in comptes}
             for eleve in Eleve.query.filter_by(actif=True).all():

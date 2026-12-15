@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const champ = document.createElement("input");
     champ.type = "text";
-    champ.placeholder = optionVide ? optionVide.textContent : "Rechercher un nom…";
+    champ.placeholder = optionVide ? optionVide.textContent : "Rechercher un nom...";
     champ.autocomplete = "off";
     champ.value = select.value && select.selectedIndex >= 0 ? select.options[select.selectedIndex].textContent : "";
 
