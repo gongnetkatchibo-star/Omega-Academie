@@ -3,31 +3,40 @@
 <head>
 <meta charset="utf-8">
 <style>
-  @page { size: 1000pt 595pt; margin: 1.2cm; }
-  body { font-family: Helvetica, Arial, sans-serif; color: #0F5FA6; font-size: 11px; }
-  h1 { color: #0F5FA6; font-size: 18px; margin-bottom: 2px; }
-  h2 { color: #555555; font-size: 13px; font-weight: normal; margin-top: 0; }
-  table { width: 100%; margin-top: 14px; }
-  th { background-color: #0F5FA6; color: #FFFFFF; padding: 6px; font-size: 10px; text-align: left; white-space: normal; word-wrap: break-word; }
-  td { border-bottom: 1px solid #dddddd; padding: 6px; font-size: 10px; word-wrap: break-word; }
-  tr:nth-child(even) td { background-color: #F4F1E8; }
-  .entete { border-bottom: 2px solid #00A99D; padding-bottom: 8px; margin-bottom: 4px; }
+  @page { size: {{ page }}; margin: 1.6cm 1.8cm 1.6cm 1.8cm; }
+  body { font-family: Times-Roman, "Times New Roman", serif; color: #000; font-size: 11pt; }
+  .titre { text-align: center; font-size: 15pt; font-weight: bold; letter-spacing: 1pt; margin: 14pt 0 4pt 0; text-decoration: underline; }
+  .sous-titre { text-align: center; font-size: 11.5pt; margin: 0 0 2pt 0; }
+  .effectif { text-align: center; font-size: 10.5pt; margin: 4pt 0 12pt 0; }
+  table.liste { border-collapse: collapse; }
+  table.liste th { border: 0.8pt solid #000; padding: 4pt 5pt; font-size: 10pt; font-weight: bold; text-align: center; background: none; }
+  table.liste td { border: 0.6pt solid #000; padding: 3.5pt 5pt; font-size: 10.5pt; }
+  .c { text-align: center; }
+  .arrete { margin-top: 12pt; font-size: 10.5pt; }
 </style>
 </head>
 <body>
   {% include "documents_officiels/_entete.html" %}
-  <div class="entete">
-    <h1>{{ titre }}</h1>
-    {% if sous_titre %}<h2>{{ sous_titre }}</h2>{% endif %}
-  </div>
-  <table>
-    <thead><tr>{% for e in entetes %}<th style="width:{{ (100 / entetes|length)|round(1) }}%;">{{ e }}</th>{% endfor %}</tr></thead>
+  <p class="titre">{{ titre|upper }}</p>
+  {% if sous_titre %}<p class="sous-titre">{{ sous_titre }}</p>{% endif %}
+  <p class="effectif">Nombre de lignes : <strong>{{ lignes|length }}</strong></p>
+  <table class="liste" style="width:{{ largeur_totale }}cm;" repeat="1">
+    <thead>
+      <tr>
+        <th style="width:{{ largeurs[0] }}cm;">N°</th>
+        {% for e in entetes %}<th style="width:{{ largeurs[loop.index] }}cm;">{{ e }}</th>{% endfor %}
+      </tr>
+    </thead>
     <tbody>
       {% for ligne in lignes %}
-        <tr>{% for val in ligne %}<td>{{ val }}</td>{% endfor %}</tr>
+        <tr>
+          <td class="c">{{ loop.index }}</td>
+          {% for val in ligne %}<td{% if centrees[loop.index0] %} class="c"{% endif %}>{{ val if val is not none else "" }}</td>{% endfor %}
+        </tr>
       {% endfor %}
     </tbody>
   </table>
+  <p class="arrete">Arrêtée la présente liste au nombre de <strong>{{ lignes|length }}</strong> ligne{{ "s" if lignes|length > 1 else "" }}.</p>
   {% include "documents_officiels/_signature.html" %}
 </body>
 </html>

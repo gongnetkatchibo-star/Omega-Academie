@@ -88,7 +88,7 @@ def demande(ecole_id):
         classe = next((c for c in classes if c.id == request.form.get("classe_demandee_id", type=int)), None)
         erreur = None
         if not nom or not nom_parent:
-            erreur = "Indique le nom de l'enfant et celui du parent."
+            erreur = "Indiquez le nom de l'enfant et celui du parent."
         elif not telephone:
             erreur = "Numéro de téléphone invalide."
         elif email and ("@" not in email or len(email) > 150):
@@ -220,7 +220,7 @@ def convoquer(demande_id):
     )
     classe = next((c for c in classes if c.id == request.form.get("classe_id", type=int)), None)
     if demande_obj.statut != "nouvelle" or classe is None:
-        flash("Choisis la classe du test.", "error")
+        flash("Choisissez la classe du test.", "error")
         return redirect(url_for("preinscriptions.detail", demande_id=demande_obj.id))
     date_test = date_du_formulaire("date_test")
     test = TestNiveau(

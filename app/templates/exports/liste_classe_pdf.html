@@ -22,8 +22,8 @@
   {% if not noms_seuls %}<p class="effectif">Effectif : <strong>{{ eleves|length }}</strong> &nbsp;(Garçons : {{ garcons }} &nbsp;-&nbsp; Filles : {{ filles }})</p>{% else %}<p class="effectif">Effectif : <strong>{{ eleves|length }}</strong></p>{% endif %}
   {% if noms_seuls %}
   {# Noms seuls (protection des données) : ni matricule, ni sexe, ni naissance. #}
-  <table class="liste" repeat="1">
-    <thead><tr><th style="width:10%;">N°</th><th style="width:{{ '90%' if not toutes else '68%' }};">Noms et prénoms</th>{% if toutes %}<th style="width:22%;">Classe</th>{% endif %}</tr></thead>
+  <table class="liste" style="width:17.2cm;" repeat="1">
+    <thead><tr><th style="width:1.4cm;">N°</th><th style="width:{{ '16cm' if not toutes else '12.2cm' }};">Noms et prénoms</th>{% if toutes %}<th style="width:3.8cm;">Classe</th>{% endif %}</tr></thead>
     <tbody>
       {% for e in eleves %}
         <tr><td class="c">{{ loop.index }}</td><td>{{ e.nom_complet|upper }}</td>{% if toutes %}<td class="c">{{ e.classe.nom }}</td>{% endif %}</tr>
@@ -31,25 +31,25 @@
     </tbody>
   </table>
   {% else %}
-  <table class="liste" repeat="1">
+  <table class="liste" style="width:17.2cm;" repeat="1">
     <thead>
       <tr>
-        <th style="width:7%;">N°</th>
-        <th style="width:16%;">Matricule</th>
-        <th style="width:{{ '37%' if not toutes else '29%' }};">Noms et prénoms</th>
-        <th style="width:7%;">Sexe</th>
-        <th style="width:{{ '33%' if not toutes else '27%' }};">Date et lieu de naissance</th>
-        {% if toutes %}<th style="width:14%;">Classe</th>{% endif %}
+        <th style="width:1.1cm;">N°</th>
+        <th style="width:3.6cm;">Matricule</th>
+        <th style="width:{{ '6.2cm' if not toutes else '5cm' }};">Noms et prénoms</th>
+        <th style="width:1.3cm;">Sexe</th>
+        <th style="width:{{ '5.2cm' if not toutes else '4.6cm' }};">Date et lieu de naissance</th>
+        {% if toutes %}<th style="width:2cm;">Classe</th>{% endif %}
       </tr>
     </thead>
     <tbody>
       {% for e in eleves %}
         <tr>
           <td class="c">{{ loop.index }}</td>
-          <td class="c">{{ e.matricule or "" }}</td>
+          <td class="c">{{ e.matricule or " " }}</td>
           <td>{{ e.nom_complet|upper }}</td>
-          <td class="c">{{ e.sexe or "" }}</td>
-          <td>{% if e.date_naissance %}{{ e.date_naissance.strftime('%d/%m/%Y') }}{% endif %}{% if e.lieu_naissance %} à {{ e.lieu_naissance }}{% endif %}</td>
+          <td class="c">{{ e.sexe or " " }}</td>
+          <td>{% if e.date_naissance %}{{ e.date_naissance.strftime('%d/%m/%Y') }}{% endif %}{% if e.lieu_naissance %}{% if e.date_naissance %} à {% endif %}{{ e.lieu_naissance }}{% endif %}{% if not e.date_naissance and not e.lieu_naissance %}&nbsp;{% endif %}</td>
           {% if toutes %}<td class="c">{{ e.classe.nom }}</td>{% endif %}
         </tr>
       {% endfor %}

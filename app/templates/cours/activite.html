@@ -180,7 +180,7 @@
               {% if essais_restants is not none %}<span class="tdb-discret">{{ essais_restants }} {{ _("essai(s) restant(s)") }}</span>{% endif %}
             </form>
           {% elif not ouvert %}<p class="tdb-vide">{{ _("Ce quiz n'est pas ouvert.") }}</p>
-          {% elif essais_restants == 0 %}<p class="tdb-vide">{{ _("Tu as utilisé tous tes essais.") }}</p>{% endif %}
+          {% elif essais_restants == 0 %}<p class="tdb-vide">{{ _("Vous avez utilisé tous vos essais.") }}</p>{% endif %}
         {% endif %}
       </section>
     {% endif %}
@@ -196,7 +196,7 @@
               <small class="tdb-discret">{{ q.points|chiffre }} {{ _("point(s)") }}{% if q.plusieurs_reponses %} · {{ _("plusieurs bonnes réponses") }}{% endif %}</small>
               <form method="post" action="{{ url_for('cours.supprimer_question', question_id=q.id) }}" onsubmit="return confirm({{ _('Supprimer cette question ?')|tojson|forceescape }});" class="cours-actions"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">× {{ _("Supprimer") }}</button></form>
             </li>
-          {% else %}<li class="tdb-vide">{{ _("Aucune question pour l'instant : ajoute la première ci-dessous.") }}</li>{% endfor %}
+          {% else %}<li class="tdb-vide">{{ _("Aucune question pour l'instant : ajoutez la première ci-dessous.") }}</li>{% endfor %}
         </ol>
         <details class="cours-ajouter" {% if not activite.questions %}open{% endif %}><summary class="bouton">{{ icone("plus") }} {{ _("Ajouter une question") }}</summary>
           <form method="post" action="{{ url_for('cours.ajouter_question', activite_id=activite.id) }}" class="formulaire-etroit cours-question-form" data-type="qcm">
@@ -205,7 +205,7 @@
               <select name="type" onchange="this.form.dataset.type = this.value"><option value="qcm">{{ _("Choix multiples") }}</option><option value="vrai_faux">{{ _("Vrai ou faux") }}</option></select></label>
             <label>{{ _("Énoncé") }}<textarea name="enonce" rows="3" required></textarea></label>
             <div class="cours-qcm">
-              <p class="tdb-discret">{{ _("Écris les réponses proposées et coche la ou les bonnes.") }}</p>
+              <p class="tdb-discret">{{ _("Écrivez les réponses proposées et cochez la ou les bonnes.") }}</p>
               {% for i in range(6) %}
                 <label class="cours-choix"><input type="checkbox" name="correct" value="{{ i }}" aria-label="{{ _('Bonne réponse') }}"><input type="text" name="choix_{{ i }}" maxlength="500" placeholder="{{ _('Réponse') }} {{ i + 1 }}{% if i > 1 %} ({{ _('facultatif') }}){% endif %}"></label>
               {% endfor %}

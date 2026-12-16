@@ -27,10 +27,10 @@
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
         <label>{{ _("Email ou matricule") }}
-          <input type="text" name="email" autocomplete="username" required>
+          <input type="text" name="email" autocomplete="off" autocapitalize="off" spellcheck="false" required>
         </label>
         <label>{{ _("Mot de passe") }}
-          {{ champ_mot_de_passe("mot_de_passe") }}
+          {{ champ_mot_de_passe("mot_de_passe", autocomplete="off") }}
         </label>
         <button type="submit">{{ _("Se connecter") }}</button>
       </form>

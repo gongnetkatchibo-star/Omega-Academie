@@ -34,11 +34,11 @@
           </label>
           <label>{{ _("Date du test") }}<input type="date" name="date_test" value="{{ aujourd_hui.isoformat() }}" required></label>
           <label>{{ _("Heure (facultatif)") }}<input type="time" name="heure"></label>
-          <p class="lien-secondaire">{{ _("Le test est créé dans « Tests de niveau ». La famille reçoit la convocation par email si elle en a donné un ; sinon, préviens-la sur WhatsApp.") }}</p>
+          <p class="lien-secondaire">{{ _("Le test est créé dans « Tests de niveau ». La famille reçoit la convocation par email si elle en a donné un ; sinon, prévenez-la sur WhatsApp.") }}</p>
           <button type="submit" class="bouton bouton-plein">{{ _("Convoquer") }}</button>
         </form>
       {% else %}
-        <p class="lien-secondaire">{{ _("Crée d'abord les classes de l'année en cours.") }}</p>
+        <p class="lien-secondaire">{{ _("Créez d'abord les classes de l'année en cours.") }}</p>
       {% endif %}
     </section>
     <details class="panneau">

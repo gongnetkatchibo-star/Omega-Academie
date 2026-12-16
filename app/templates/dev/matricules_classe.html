@@ -7,8 +7,8 @@
     {% if messages %}<ul class="flashes">{% for category, message in messages %}<li class="flash-{{ category }}">{{ _(message) }}</li>{% endfor %}</ul>{% endif %}
   {% endwith %}
   <p class="lien-secondaire">{{ _("Proposition : le numéro d'inscription de chaque élève est conservé, avec le début") }} <strong dir="ltr">{{ debut }}</strong>.
-    {{ _("Corrige une ligne si le registre papier porte un autre numéro, puis enregistre : rien ne change avant.") }}</p>
-  <p class="lien-secondaire">{{ _("Les élèves continuent de se connecter avec leur matricule : préviens ceux dont il change. Les cartes d'élève et documents déjà imprimés gardent l'ancien.") }}</p>
+    {{ _("Corrigez une ligne si le registre papier porte un autre numéro, puis enregistrez : rien ne change avant.") }}</p>
+  <p class="lien-secondaire">{{ _("Les élèves continuent de se connecter avec leur matricule : prévenez ceux dont il change. Les cartes d'élève et documents déjà imprimés gardent l'ancien.") }}</p>
   <form method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <table class="table">

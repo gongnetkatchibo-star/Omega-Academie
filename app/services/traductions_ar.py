@@ -211,23 +211,23 @@ INTERFACE = {
 
 INTERFACE.update({
     # Messages de confirmation et d'erreur
-    "L'accès de cet établissement est suspendu. Contacte l'administrateur de la plateforme.": "تم تعليق وصول هذه المؤسسة. يرجى الاتصال بمسؤول المنصة.",
-    "Ce compte n'est plus actif. Contacte l'école si besoin.": "هذا الحساب لم يعد نشطًا. يرجى الاتصال بالمدرسة عند الحاجة.",
-    "Compte créé. Il sera activé après vérification de ton dossier par le secrétariat.": "تم إنشاء الحساب. سيتم تفعيله بعد أن تتحقق الأمانة من ملفكم.",
+    "L'accès de cet établissement est suspendu. Contactez l'administrateur de la plateforme.": "تم تعليق وصول هذه المؤسسة. يرجى الاتصال بمسؤول المنصة.",
+    "Ce compte n'est plus actif. Contactez l'école si besoin.": "هذا الحساب لم يعد نشطًا. يرجى الاتصال بالمدرسة عند الحاجة.",
+    "Compte créé. Il sera activé après vérification de votre dossier par le secrétariat.": "تم إنشاء الحساب. سيتم تفعيله بعد أن تتحقق الأمانة من ملفكم.",
     "Identifiant ou mot de passe incorrect.": "اسم المستخدم أو كلمة المرور غير صحيحة.",
     "Votre compte est en attente de validation par le secrétariat.": "حسابكم في انتظار موافقة الأمانة.",
     "Votre demande de compte a été refusée. Contactez l'école.": "تم رفض طلب حسابكم. يرجى الاتصال بالمدرسة.",
-    "Ce compte a été verrouillé. Contacte le développeur ou la direction pour le débloquer.": "تم قفل هذا الحساب. يرجى الاتصال بالمطوّر أو الإدارة لفتحه.",
-    "Code invalide ou expiré. Demande-en un nouveau si besoin.": "الرمز غير صالح أو منتهي الصلاحية. اطلبوا رمزًا جديدًا عند الحاجة.",
-    "Email vérifié. Ta demande de compte est transmise au secrétariat pour validation.": "تم التحقق من البريد الإلكتروني. أُرسل طلب حسابكم إلى الأمانة للموافقة.",
-    "Un email de réinitialisation vient de t'être envoyé.": "أُرسل إليكم بريد إلكتروني لإعادة تعيين كلمة المرور.",
+    "Ce compte a été verrouillé. Contactez le développeur ou la direction pour le débloquer.": "تم قفل هذا الحساب. يرجى الاتصال بالمطوّر أو الإدارة لفتحه.",
+    "Code invalide ou expiré. Demandez-en un nouveau si besoin.": "الرمز غير صالح أو منتهي الصلاحية. اطلبوا رمزًا جديدًا عند الحاجة.",
+    "Email vérifié. Votre demande de compte est transmise au secrétariat pour validation.": "تم التحقق من البريد الإلكتروني. أُرسل طلب حسابكم إلى الأمانة للموافقة.",
+    "Un email de réinitialisation vient de vous être envoyé.": "أُرسل إليكم بريد إلكتروني لإعادة تعيين كلمة المرور.",
     "Si un compte existe, un lien de réinitialisation vient d'être généré.": "إذا كان الحساب موجودًا، فقد تم إنشاء رابط لإعادة التعيين.",
     "Ce lien de réinitialisation est invalide ou a expiré.": "رابط إعادة التعيين هذا غير صالح أو منتهي الصلاحية.",
     "Les mots de passe ne correspondent pas.": "كلمتا المرور غير متطابقتين.",
     "Le mot de passe doit faire au moins 8 caractères.": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
-    "Mot de passe réinitialisé. Tu peux te connecter.": "تمت إعادة تعيين كلمة المرور. يمكنكم تسجيل الدخول.",
-    "La configuration initiale a déjà été faite - connecte-toi normalement.": "تم الإعداد الأولي مسبقًا، سجّلوا الدخول بشكل عادي.",
-    "Compte développeur créé. Tu peux te connecter.": "تم إنشاء حساب المطوّر. يمكنكم تسجيل الدخول.",
+    "Mot de passe réinitialisé. Vous pouvez vous connecter.": "تمت إعادة تعيين كلمة المرور. يمكنكم تسجيل الدخول.",
+    "La configuration initiale a déjà été faite - connectez-vous normalement.": "تم الإعداد الأولي مسبقًا، سجّلوا الدخول بشكل عادي.",
+    "Compte développeur créé. Vous pouvez vous connecter.": "تم إنشاء حساب المطوّر. يمكنكم تسجيل الدخول.",
     "Merci de remplir le titre, le type et de choisir un fichier.": "يرجى ملء العنوان والنوع واختيار ملف.",
     "Type de fichier non autorisé (document, image ou vidéo uniquement).": "نوع الملف غير مسموح به (وثيقة أو صورة أو فيديو فقط).",
     "Ressource ajoutée.": "تمت إضافة المورد.",
@@ -235,24 +235,24 @@ INTERFACE.update({
     "Merci de choisir un type et au moins un fichier.": "يرجى اختيار نوع وملف واحد على الأقل.",
     "Aucune ressource téléchargeable à exporter (les ressources verrouillées ou sans fichier ne sont jamais incluses).": "لا توجد موارد قابلة للتنزيل للتصدير (الموارد المقفلة أو التي بلا ملف لا تُدرج أبدًا).",
     "Mouvement de caisse enregistré.": "تم تسجيل حركة الصندوق.",
-    "Cette ligne vient d'un paiement de scolarité : corrige-la depuis la fiche Finances de l'élève.": "هذا السطر ناتج عن دفع رسوم دراسية: يُصحَّح من البطاقة المالية للتلميذ.",
+    "Cette ligne vient d'un paiement de scolarité : corrigez-la depuis la fiche Finances de l'élève.": "هذا السطر ناتج عن دفع رسوم دراسية: يُصحَّح من البطاقة المالية للتلميذ.",
     "Mouvement de caisse corrigé.": "تم تصحيح حركة الصندوق.",
     "Cette ligne vient d'un paiement de scolarité : supprime le paiement depuis Finances plutôt que la ligne de Caisse.": "هذا السطر ناتج عن دفع رسوم دراسية: احذفوا الدفعة من المالية بدلًا من سطر الصندوق.",
     "Mouvement de caisse supprimé.": "تم حذف حركة الصندوق.",
     "Merci de choisir un élève, un montant valide, un mode et une échéance.": "يرجى اختيار تلميذ ومبلغ صحيح وطريقة دفع وقسط.",
-    "Ce niveau ne fait pas partie de ton cycle de supervision.": "هذا المستوى لا يدخل ضمن المرحلة التي تشرفون عليها.",
+    "Ce niveau ne fait pas partie de votre cycle de supervision.": "هذا المستوى لا يدخل ضمن المرحلة التي تشرفون عليها.",
     "Montants invalides.": "مبالغ غير صحيحة.",
     "Merci d'indiquer l'année scolaire à créer (ex : 2027-2028).": "يرجى تحديد السنة الدراسية المراد إنشاؤها (مثال: 2027-2028).",
     "Merci de remplir tous les champs (et de choisir un destinataire autorisé).": "يرجى ملء جميع الحقول (واختيار مرسَل إليه مسموح به).",
     "Type de pièce jointe non autorisé (document ou image uniquement).": "نوع المرفق غير مسموح به (وثيقة أو صورة فقط).",
     "Annonce publiée.": "تم نشر الإعلان.",
     "Annonce supprimée.": "تم حذف الإعلان.",
-    "Tu ne peux pas verrouiller ton propre compte.": "لا يمكنكم قفل حسابكم الخاص.",
+    "Vous ne pouvez pas verrouiller votre propre compte.": "لا يمكنكم قفل حسابكم الخاص.",
     "Rôle invalide.": "دور غير صالح.",
     "Statut invalide.": "حالة غير صالحة.",
     "Seul un administrateur de la plateforme peut attribuer ce rôle.": "لا يمكن إسناد هذا الدور إلا من طرف مسؤول المنصة.",
-    "Tu ne peux pas changer ton propre rôle depuis cet écran - demande à un autre développeur ou fondateur de le faire.": "لا يمكنكم تغيير دوركم من هذه الشاشة، اطلبوا ذلك من مطوّر أو مؤسس آخر.",
-    "Tu ne peux pas supprimer ton propre compte depuis cet écran.": "لا يمكنكم حذف حسابكم الخاص من هذه الشاشة.",
+    "Vous ne pouvez pas changer votre propre rôle depuis cet écran - demandez à un autre développeur ou fondateur de le faire.": "لا يمكنكم تغيير دوركم من هذه الشاشة، اطلبوا ذلك من مطوّر أو مؤسس آخر.",
+    "Vous ne pouvez pas supprimer votre propre compte depuis cet écran.": "لا يمكنكم حذف حسابكم الخاص من هذه الشاشة.",
     "Permissions mises à jour.": "تم تحديث الصلاحيات.",
     "Paramètres enregistrés.": "تم حفظ الإعدادات.",
     "Dossier mis à jour.": "تم تحديث الملف.",
@@ -299,15 +299,15 @@ INTERFACE.update({
     "Coefficients enregistrés.": "تم حفظ المعاملات.",
     "Établissement mis à jour.": "تم تحديث المؤسسة.",
     "Confirmation incorrecte : rien n'a été modifié.": "تأكيد غير صحيح: لم يتم تعديل أي شيء.",
-    "Choisis le fichier de sauvegarde (.zip).": "اختاروا ملف النسخة الاحتياطية (.zip).",
+    "Choisissez le fichier de sauvegarde (.zip).": "اختاروا ملف النسخة الاحتياطية (.zip).",
     "Ce fichier n'est pas une archive .zip valide.": "هذا الملف ليس أرشيف .zip صالحًا.",
     "Ce salaire est déjà marqué comme payé.": "هذا الراتب مسجّل كمدفوع مسبقًا.",
     "Ligne de salaire supprimée (et sa dépense de Caisse associée si elle existait).": "تم حذف سطر الراتب (ومصروف الصندوق المرتبط به إن وُجد).",
-    "Cette classe ne relève pas de ton cycle.": "هذا القسم لا يدخل ضمن مرحلتكم.",
+    "Cette classe ne relève pas de votre cycle.": "هذا القسم لا يدخل ضمن مرحلتكم.",
     "Merci de choisir une matière que vous enseignez et de préciser le chapitre.": "يرجى اختيار مادة تدرّسونها وتحديد الفصل.",
     "Progression enregistrée.": "تم حفظ التقدّم.",
     "Merci de renseigner au moins le nom du candidat et la classe demandée.": "يرجى إدخال اسم المترشح والقسم المطلوب على الأقل.",
-    "Cette classe ne fait pas partie de ton cycle de supervision.": "هذا القسم لا يدخل ضمن المرحلة التي تشرفون عليها.",
+    "Cette classe ne fait pas partie de votre cycle de supervision.": "هذا القسم لا يدخل ضمن المرحلة التي تشرفون عليها.",
 
     # Éléments communs
     "Autre montant...": "مبلغ آخر...",
@@ -421,16 +421,16 @@ INTERFACE.update({
 
     # Erreurs
     "Accès refusé": "الوصول مرفوض",
-    "Tu n'as pas les droits nécessaires pour accéder à cette page.": "ليست لديكم الصلاحيات اللازمة للوصول إلى هذه الصفحة.",
+    "Vous n'avez pas les droits nécessaires pour accéder à cette page.": "ليست لديكم الصلاحيات اللازمة للوصول إلى هذه الصفحة.",
     "Page introuvable": "الصفحة غير موجودة",
     "Cette page n'existe pas, ou a été déplacée.": "هذه الصفحة غير موجودة أو تم نقلها.",
     "Fichier trop volumineux": "الملف كبير جدًا",
-    "Le fichier envoyé dépasse la taille maximale autorisée (20 Mo). Réduis sa taille et réessaie.": "يتجاوز الملف المرسل الحجم الأقصى المسموح به (20 ميغابايت). قلّصوا حجمه وأعيدوا المحاولة.",
+    "Le fichier envoyé dépasse la taille maximale autorisée (20 Mo). Réduisez sa taille et réessayez.": "يتجاوز الملف المرسل الحجم الأقصى المسموح به (20 ميغابايت). قلّصوا حجمه وأعيدوا المحاولة.",
     "Trop de tentatives": "محاولات كثيرة جدًا",
-    "Trop d'essais en peu de temps. Attends quelques minutes avant de réessayer - c'est une protection contre les tentatives de connexion répétées.": "محاولات كثيرة في وقت قصير. انتظروا بضع دقائق قبل إعادة المحاولة، فهذه حماية من محاولات الدخول المتكررة.",
+    "Trop d'essais en peu de temps. Attendez quelques minutes avant de réessayer - c'est une protection contre les tentatives de connexion répétées.": "محاولات كثيرة في وقت قصير. انتظروا بضع دقائق قبل إعادة المحاولة، فهذه حماية من محاولات الدخول المتكررة.",
     "Erreur": "خطأ",
     "Une erreur est survenue": "حدث خطأ",
-    "Le problème a été enregistré. Réessaie dans quelques instants, ou contacte le développeur si ça persiste.": "تم تسجيل المشكلة. أعيدوا المحاولة بعد لحظات، أو اتصلوا بالمطوّر إذا استمرت.",
+    "Le problème a été enregistré. Réessayez dans quelques instants, ou contactez le développeur si ça persiste.": "تم تسجيل المشكلة. أعيدوا المحاولة بعد لحظات، أو اتصلوا بالمطوّر إذا استمرت.",
 
     # Absences et alertes
     "Absences non justifiées :": "الغيابات غير المبررة:",
@@ -445,10 +445,10 @@ INTERFACE.update({
     "Aucun élève sous le seuil pour l'instant.": "لا يوجد تلميذ دون العتبة حاليًا.",
 
     # Assistant
-    "Ta question": "سؤالكم",
+    "Votre question": "سؤالكم",
     "Demander": "اسأل",
     "Réponse :": "الجواب:",
-    "Exemples de questions que tu peux poser": "أمثلة على أسئلة يمكنكم طرحها",
+    "Exemples de questions que vous pouvez poser": "أمثلة على أسئلة يمكنكم طرحها",
 
     # Inscription, mot de passe
     "Demande envoyée.": "تم إرسال الطلب.",
@@ -463,7 +463,7 @@ INTERFACE.update({
     "Mot de passe oublié": "نسيت كلمة المرور",
     "Lien de réinitialisation (valable 15 minutes) :": "رابط إعادة التعيين (صالح لمدة 15 دقيقة):",
     "Aucun service d'envoi d'email n'est encore configuré sur cette installation, le lien est donc affiché ici directement. Une fois un service d'email réel branché, ce lien sera envoyé automatiquement à l'adresse indiquée.": "لم تُضبط بعد أي خدمة لإرسال البريد الإلكتروني في هذا التثبيت، لذلك يظهر الرابط هنا مباشرة. بعد ربط خدمة بريد فعلية، سيُرسل الرابط تلقائيًا إلى العنوان المحدد.",
-    "Indique ton email, ou ton matricule si tu es élève (l'email généré à l'inscription n'est pas consultable - le lien partira alors chez ton/tes parent(s) lié(s)).": "أدخلوا بريدكم الإلكتروني، أو رقم التسجيل إن كنتم تلاميذ (يُرسل الرابط حينئذ إلى أولياء الأمور المرتبطين).",
+    "Indiquez votre email, ou votre matricule si vous êtes élève (l'email généré à l'inscription n'est pas consultable - le lien partira alors chez votre/vos parent(s) lié(s)).": "أدخلوا بريدكم الإلكتروني، أو رقم التسجيل إن كنتم تلاميذ (يُرسل الرابط حينئذ إلى أولياء الأمور المرتبطين).",
     "Envoyer le lien": "إرسال الرابط",
     "Retour à la connexion": "العودة إلى تسجيل الدخول",
     "Première configuration": "الإعداد الأولي",
@@ -472,9 +472,9 @@ INTERFACE.update({
     "Confirmer le mot de passe": "تأكيد كلمة المرور",
     "Réinitialiser": "إعادة التعيين",
     "Vérification de l'email": "التحقق من البريد الإلكتروني",
-    "Vérifie ton email": "تحققوا من بريدكم الإلكتروني",
+    "Vérifiez votre email": "تحققوا من بريدكم الإلكتروني",
     "Un code à 6 chiffres a été envoyé à": "أُرسل رمز من 6 أرقام إلى",
-    "pour confirmer ton adresse.": "لتأكيد عنوانكم.",
+    "pour confirmer votre adresse.": "لتأكيد عنوانكم.",
     "Code de vérification": "رمز التحقق",
     "Renvoyer le code": "إعادة إرسال الرمز",
 
@@ -550,7 +550,7 @@ INTERFACE.update({
     "Réponse": "الرد",
     "Aucun message dans ce fil.": "لا توجد رسائل في هذه المحادثة.",
     "Mes messages avec l'école": "رسائلي مع المدرسة",
-    "Ton message": "رسالتكم",
+    "Votre message": "رسالتكم",
     "Envoyer à l'école": "إرسال إلى المدرسة",
     "Aucun message pour l'instant - écris ci-dessous pour contacter l'école.": "لا توجد رسائل حاليًا، اكتبوا أدناه للتواصل مع المدرسة.",
     "Messagerie": "المراسلات",
@@ -640,12 +640,12 @@ INTERFACE.update({
     "Importer des élèves": "استيراد التلاميذ",
     "Importer des élèves depuis Excel": "استيراد التلاميذ من Excel",
     "Rien n'a été importé.": "لم يتم استيراد أي شيء.",
-    "Corrige le fichier puis renvoie-le :": "صحّحوا الملف ثم أعيدوا إرساله:",
+    "Corrigez le fichier puis renvoyez-le :": "صحّحوا الملف ثم أعيدوا إرساله:",
     "... et": "... و",
     "autre(s) erreur(s).": "أخطاء أخرى.",
     "Télécharger le modèle Excel": "تنزيل نموذج Excel",
     "Fichier Excel (.xlsx)": "ملف Excel (.xlsx)",
-    "Crée d'abord les classes de l'année : l'import range chaque élève dans sa classe.": "أنشئوا أولًا أقسام السنة: الاستيراد يضع كل تلميذ في قسمه.",
+    "Créez d'abord les classes de l'année : l'import range chaque élève dans sa classe.": "أنشئوا أولًا أقسام السنة: الاستيراد يضع كل تلميذ في قسمه.",
     "Importer depuis Excel": "استيراد من Excel",
     "Passage de classe": "الانتقال إلى القسم الأعلى",
     "élèves": "تلاميذ",
@@ -667,7 +667,7 @@ INTERFACE.update({
     "Aucune année scolaire postérieure à": "لا توجد سنة دراسية بعد",
     "n'existe encore.": "حتى الآن.",
     "Démarrer la nouvelle année scolaire": "بدء السنة الدراسية الجديدة",
-    ", puis reviens ici.": "، ثم عودوا إلى هنا.",
+    ", puis revenez ici.": "، ثم عودوا إلى هنا.",
     "Année d'arrivée :": "سنة الوصول:",
     "· Admis ›": "· الناجحون ←",
     "· Redoublants ›": "· المعيدون ←",
@@ -688,7 +688,7 @@ INTERFACE.update({
     "Aucun créneau enregistré pour cette classe.": "لا توجد حصص مسجلة لهذا القسم.",
     "Voir mon emploi du temps dans cette classe": "عرض جدول حصصي في هذا القسم",
     "Aucun profil enseignant associé à votre compte pour l'instant - contactez la direction.": "لا يوجد ملف مدرّس مرتبط بحسابكم حاليًا، يرجى الاتصال بالإدارة.",
-    "Aucune classe ne t'est encore attribuée.": "لم يُسنَد إليكم أي قسم بعد.",
+    "Aucune classe ne vous est encore attribuée.": "لم يُسنَد إليكم أي قسم بعد.",
     "Spécialité :": "التخصص:",
     "Classes affectées": "الأقسام المسندة",
     "Suivi": "المتابعة",
@@ -744,8 +744,8 @@ INTERFACE.update({
     "À savoir": "معلومات مهمة",
     "← Tous les guides": "› كل الأدلة",
     "Guides": "الأدلة",
-    "Aucun enfant n'est encore rattaché à ton compte. Contacte le secrétariat.": "لم يُربط أي طفل بحسابكم بعد. يرجى الاتصال بالأمانة.",
-    "Aucun dossier élève n'est encore rattaché à ton compte. Contacte le secrétariat.": "لم يُربط أي ملف تلميذ بحسابكم بعد. يرجى الاتصال بالأمانة.",
+    "Aucun enfant n'est encore rattaché à votre compte. Contactez le secrétariat.": "لم يُربط أي طفل بحسابكم بعد. يرجى الاتصال بالأمانة.",
+    "Aucun dossier élève n'est encore rattaché à votre compte. Contactez le secrétariat.": "لم يُربط أي ملف تلميذ بحسابكم بعد. يرجى الاتصال بالأمانة.",
     "Mot de passe actuel": "كلمة المرور الحالية",
     "Nouveau mot de passe": "كلمة المرور الجديدة",
     "Confirmer le nouveau mot de passe": "تأكيد كلمة المرور الجديدة",
@@ -1061,14 +1061,14 @@ DOCUMENTS = {
 INTERFACE.update({
     "Requête invalide": "طلب غير صالح",
     "La demande envoyée n'a pas pu être traitée.": "تعذّرت معالجة الطلب المرسَل.",
-    "La page a expiré. Recharge-la, puis recommence.": "انتهت صلاحية الصفحة. أعد تحميلها ثم أعد المحاولة.",
+    "La page a expiré. Rechargez-la, puis recommencez.": "انتهت صلاحية الصفحة. أعد تحميلها ثم أعد المحاولة.",
     "Une valeur envoyée est invalide.": "إحدى القيم المرسلة غير صالحة.",
-    "L'email de vérification n'a pas pu partir. Utilise « Renvoyer le code » dans quelques minutes.":
+    "L'email de vérification n'a pas pu partir. Utilisez « Renvoyer le code » dans quelques minutes.":
         "تعذّر إرسال بريد التحقق. استخدم « إعادة إرسال الرمز » بعد بضع دقائق.",
-    "L'email n'a pas pu partir. Réessaie dans quelques minutes ou contacte l'école.":
+    "L'email n'a pas pu partir. Réessayez dans quelques minutes ou contactez l'école.":
         "تعذّر إرسال البريد. أعد المحاولة بعد بضع دقائق أو اتصل بالمدرسة.",
     "Si un compte existe avec cet identifiant, un lien de réinitialisation a été envoyé "
-    "(au parent pour un compte élève). Sans email, adresse-toi au secrétariat.":
+    "(au parent pour un compte élève). Sans email, adressez-vous au secrétariat.":
         "إذا كان هناك حساب بهذا المعرّف، فقد أُرسل رابط لإعادة تعيين كلمة المرور "
         "(إلى وليّ الأمر بالنسبة لحساب التلميذ). في حال عدم وجود بريد إلكتروني، توجّه إلى الأمانة.",
     "Le mot de passe doit faire au moins 8 caractères.": "يجب أن تتكوّن كلمة المرور من 8 أحرف على الأقل.",
@@ -1098,7 +1098,7 @@ INTERFACE.update({
     "Devoirs et cahier de textes": "الواجبات ودفتر النصوص",
     "Dernières séances": "آخر الحصص",
     "Aucun devoir à rendre pour l'instant.": "لا توجد واجبات مطلوبة حاليًا.",
-    "Choisis une de tes matières et décris la séance.": "اختر إحدى موادك وصِف الحصة.",
+    "Choisissez une de vos matières et décrivez la séance.": "اختر إحدى موادك وصِف الحصة.",
     "La date de remise du devoir ne peut pas précéder la séance.": "لا يمكن أن يسبق تاريخ تسليم الواجب تاريخ الحصة.",
     "Séance ajoutée au cahier de textes.": "أُضيفت الحصة إلى دفتر النصوص.",
     "Séance retirée du cahier de textes.": "حُذفت الحصة من دفتر النصوص.",
@@ -1110,12 +1110,12 @@ INTERFACE.update({
     "Durée de l'exclusion (jours)": "مدة الإقصاء (بالأيام)",
     "Les parents sont prévenus par email de toute mesure de discipline, et au troisième retard du mois.":
         "يُبلَّغ أولياء الأمور بالبريد الإلكتروني بكل إجراء تأديبي، وعند التأخر الثالث في الشهر.",
-    "Aucun élève dans tes classes.": "لا يوجد تلاميذ في أقسامك.",
+    "Aucun élève dans vos classes.": "لا يوجد تلاميذ في أقسامك.",
     "j": "ي",
     "Retirer cette ligne du registre ?": "حذف هذا السطر من السجل؟",
     "Aucun retard ni incident enregistré.": "لم يُسجَّل أي تأخر أو مخالفة.",
-    "Choisis l'élève et le type.": "اختر التلميذ والنوع.",
-    "Précise le motif.": "حدّد السبب.",
+    "Choisissez l'élève et le type.": "اختر التلميذ والنوع.",
+    "Précisez le motif.": "حدّد السبب.",
     "Enregistré dans le registre de discipline.": "سُجّل في سجل الانضباط.",
     "Ligne retirée du registre.": "حُذف السطر من السجل.",
     "Absences et discipline": "الغيابات والانضباط",
@@ -1146,7 +1146,7 @@ INTERFACE.update({
     "Date ajoutée au calendrier.": "أُضيف الموعد إلى الرزنامة.",
     "Calendrier mis à jour.": "حُدّثت الرزنامة.",
     "Date retirée du calendrier.": "حُذف الموعد من الرزنامة.",
-    "Indique le titre, le type et la date de début.": "أدخل العنوان والنوع وتاريخ البداية.",
+    "Indiquez le titre, le type et la date de début.": "أدخل العنوان والنوع وتاريخ البداية.",
     "La date de fin ne peut pas précéder la date de début.": "لا يمكن أن يسبق تاريخ النهاية تاريخ البداية.",
     "Rentrée": "الدخول المدرسي",
     "Vacances": "عطلة",
@@ -1162,7 +1162,7 @@ INTERFACE.update({
     "Certificat de radiation": "شهادة شطب",
     "Réintégrer en": "إعادة الإدماج في",
     "Réintégrer l'élève": "إعادة إدماج التلميذ",
-    "Pour le réintégrer, crée d'abord les classes de l'année en cours.": "لإعادة إدماجه، أنشئ أولًا أقسام السنة الجارية.",
+    "Pour le réintégrer, créez d'abord les classes de l'année en cours.": "لإعادة إدماجه، أنشئ أولًا أقسام السنة الجارية.",
     "Départ de l'élève (radiation)": "مغادرة التلميذ (الشطب)",
     "L'élève quitte les listes de classe ; son dossier, ses notes et ses paiements sont conservés. Il peut être réintégré.":
         "يُحذف التلميذ من قوائم القسم، مع الاحتفاظ بملفه ونقاطه ومدفوعاته. ويمكن إعادة إدماجه.",
@@ -1175,9 +1175,9 @@ INTERFACE.update({
     "Dernière classe": "آخر قسم",
     "Départ": "المغادرة",
     "Aucun ancien élève.": "لا يوجد تلاميذ قدامى.",
-    "Choisis le motif du départ.": "اختر سبب المغادرة.",
+    "Choisissez le motif du départ.": "اختر سبب المغادرة.",
     "Départ enregistré. Le dossier reste dans « Anciens élèves ».": "سُجّلت المغادرة. يبقى الملف ضمن « التلاميذ القدامى ».",
-    "Choisis une classe de l'année en cours.": "اختر قسمًا من السنة الجارية.",
+    "Choisissez une classe de l'année en cours.": "اختر قسمًا من السنة الجارية.",
     "Élève réintégré.": "أُعيد إدماج التلميذ.",
     "Transfert vers une autre école": "انتقال إلى مدرسة أخرى",
     "Abandon": "انقطاع عن الدراسة",
@@ -1218,25 +1218,25 @@ INTERFACE.update({
         "لون التمييز فاتح جدًا : سيصبح النص الأبيض غير مقروء. اختر درجة أغمق.",
     "Sécurité des connexions": "أمان تسجيل الدخول",
     "Code par email à chaque connexion de la direction et de la comptabilité": "رمز عبر البريد الإلكتروني عند كل دخول للإدارة والمحاسبة",
-    "Avant d'activer : vérifie que les emails partent bien (journal des emails) et que chaque membre de la direction a une adresse email qu'il consulte. Un appareil peut être marqué « de confiance » pendant 30 jours.":
+    "Avant d'activer : vérifiez que les emails partent bien (journal des emails) et que chaque membre de la direction a une adresse email qu'il consulte. Un appareil peut être marqué « de confiance » pendant 30 jours.":
         "قبل التفعيل : تأكد من أن الرسائل تُرسل فعلًا (سجل البريد) وأن لكل عضو في الإدارة بريدًا يطّلع عليه. يمكن اعتبار جهاز « موثوقًا » لمدة 30 يومًا.",
     "Code de connexion": "رمز الدخول",
     "Pour protéger les comptes de la direction, un code à 6 chiffres vient d'être envoyé à":
         "لحماية حسابات الإدارة، أُرسل للتو رمز من 6 أرقام إلى",
     "Code reçu par email": "الرمز المستلم عبر البريد",
     "Faire confiance à cet appareil pendant 30 jours": "الوثوق بهذا الجهاز لمدة 30 يومًا",
-    "À ne cocher que sur ton propre téléphone ou ordinateur, jamais sur un appareil partagé.":
+    "À ne cocher que sur votre propre téléphone ou ordinateur, jamais sur un appareil partagé.":
         "لا تحدد هذا الخيار إلا على هاتفك أو حاسوبك الخاص، وليس على جهاز مشترك أبدًا.",
-    "Le code de connexion n'a pas pu partir par email. Réessaie dans quelques minutes.":
+    "Le code de connexion n'a pas pu partir par email. Réessayez dans quelques minutes.":
         "تعذّر إرسال رمز الدخول عبر البريد. أعد المحاولة بعد بضع دقائق.",
-    "Trop de codes faux. Reconnecte-toi pour recevoir un nouveau code.": "رموز خاطئة كثيرة. سجّل الدخول من جديد لتلقي رمز جديد.",
+    "Trop de codes faux. Reconnectez-vous pour recevoir un nouveau code.": "رموز خاطئة كثيرة. سجّل الدخول من جديد لتلقي رمز جديد.",
     "Code invalide ou expiré.": "الرمز غير صالح أو منتهي الصلاحية.",
     "Nouveau code envoyé.": "أُرسل رمز جديد.",
     "Retour à la connexion": "العودة إلى تسجيل الدخول",
     "Fiche de paie (PDF)": "كشف الراتب (PDF)",
     "Mes fiches de paie": "كشوف رواتبي",
     "Net à payer": "صافي الأجر",
-    "Aucun salaire enregistré à ton nom.": "لا يوجد راتب مسجل باسمك.",
+    "Aucun salaire enregistré à votre nom.": "لا يوجد راتب مسجل باسمك.",
     "Primes et retenues (facultatif)": "العلاوات والاقتطاعات (اختياري)",
     "Primes et indemnités": "العلاوات والتعويضات",
     "Motif des primes": "سبب العلاوات",
@@ -1279,7 +1279,7 @@ INTERFACE.update({
     "Pré-inscription en ligne": "التسجيل المسبق عبر الإنترنت",
     "Choisis l'école où tu souhaites inscrire ton enfant.": "اختر المدرسة التي ترغب في تسجيل طفلك فيها.",
     "Aucune école n'accepte de pré-inscription pour l'instant.": "لا توجد مدرسة تقبل التسجيل المسبق حاليًا.",
-    "Remplis ce formulaire : le secrétariat te contactera pour fixer la date du test de niveau. La pré-inscription ne vaut pas inscription.":
+    "Remplissez ce formulaire : le secrétariat vous contactera pour fixer la date du test de niveau. La pré-inscription ne vaut pas inscription.":
         "املأ هذه الاستمارة : ستتصل بك الأمانة لتحديد موعد اختبار المستوى. التسجيل المسبق لا يعني التسجيل النهائي.",
     "L'enfant": "الطفل",
     "Le parent": "وليّ الأمر",
@@ -1293,7 +1293,7 @@ INTERFACE.update({
     "Pré-inscription": "التسجيل المسبق",
     "Pré-inscriptions": "التسجيلات المسبقة",
     "Pré-inscription envoyée": "تم إرسال التسجيل المسبق",
-    "Merci. Le secrétariat de l'école va étudier la demande et te contactera pour le test de niveau.":
+    "Merci. Le secrétariat de l'école va étudier la demande et vous contactera pour le test de niveau.":
         "شكرًا. ستدرس أمانة المدرسة الطلب وتتصل بك من أجل اختبار المستوى.",
     "Référence à garder :": "المرجع الواجب الاحتفاظ به :",
     "Retour à l'accueil": "العودة إلى الصفحة الرئيسية",
@@ -1304,22 +1304,22 @@ INTERFACE.update({
     "Convoquer au test de niveau": "استدعاء لاختبار المستوى",
     "Classe du test": "قسم الاختبار",
     "Heure (facultatif)": "الساعة (اختياري)",
-    "Le test est créé dans « Tests de niveau ». La famille reçoit la convocation par email si elle en a donné un ; sinon, préviens-la sur WhatsApp.":
+    "Le test est créé dans « Tests de niveau ». La famille reçoit la convocation par email si elle en a donné un ; sinon, prévenez-la sur WhatsApp.":
         "يُنشأ الاختبار في « اختبارات المستوى ». تتلقى الأسرة الاستدعاء بالبريد إن قدمت عنوانًا، وإلا فأبلغها عبر واتساب.",
     "Convoquer": "استدعاء",
-    "Crée d'abord les classes de l'année en cours.": "أنشئ أولًا أقسام السنة الجارية.",
+    "Créez d'abord les classes de l'année en cours.": "أنشئ أولًا أقسام السنة الجارية.",
     "Refuser la demande": "رفض الطلب",
     "Motif (envoyé à la famille)": "السبب (يُرسل إلى الأسرة)",
     "Adresse à partager avec les familles :": "العنوان الذي يُشارك مع الأسر :",
     "Aucune pré-inscription ici.": "لا توجد تسجيلات مسبقة هنا.",
     "Demandes déposées en ligne par les familles.": "طلبات أودعتها الأسر عبر الإنترنت.",
-    "Choisis la classe du test.": "اختر قسم الاختبار.",
+    "Choisissez la classe du test.": "اختر قسم الاختبار.",
     "Candidat convoqué : le test de niveau est créé.": "تم استدعاء المترشح : أُنشئ اختبار المستوى.",
     "Demande refusée.": "رُفض الطلب.",
     "Nouvelle": "جديدة",
     "Convoqué au test": "مستدعى للاختبار",
     "Refusée": "مرفوضة",
-    "Indique le nom de l'enfant et celui du parent.": "أدخل اسم الطفل واسم وليّ الأمر.",
+    "Indiquez le nom de l'enfant et celui du parent.": "أدخل اسم الطفل واسم وليّ الأمر.",
     "Numéro de téléphone invalide.": "رقم الهاتف غير صالح.",
     "Adresse email invalide.": "عنوان البريد الإلكتروني غير صالح.",
     "Pré-inscriptions à traiter": "تسجيلات مسبقة في الانتظار",
@@ -1366,7 +1366,7 @@ INTERFACE.update({
     "Livre mis à jour.": "حُدّث الكتاب.",
     "Ce livre a encore des exemplaires prêtés.": "ما زالت لهذا الكتاب نسخ مُعارة.",
     "Livre retiré du catalogue.": "حُذف الكتاب من الفهرس.",
-    "Choisis la personne qui emprunte le livre.": "اختر الشخص الذي يستعير الكتاب.",
+    "Choisissez la personne qui emprunte le livre.": "اختر الشخص الذي يستعير الكتاب.",
     "Aucun exemplaire disponible.": "لا توجد نسخة متوفرة.",
     "La date de retour ne peut pas précéder la date du prêt.": "لا يمكن أن يسبق تاريخ الإرجاع تاريخ الإعارة.",
     "Prêt enregistré.": "سُجّلت الإعارة.",
@@ -1438,7 +1438,7 @@ INTERFACE.update({
 
 # Diagnostic avant déploiement (oct. 2026) - à faire relire comme le reste.
 INTERFACE.update({
-    "Le texte saisi dans « {champ} » est trop long : {maximum} caractères au maximum. Reviens à la page précédente pour le raccourcir.":
+    "Le texte saisi dans « {champ} » est trop long : {maximum} caractères au maximum. Revenez à la page précédente pour le raccourcir.":
         "النص المُدخل في «{champ}» طويل جدًا: {maximum} حرفًا كحد أقصى. ارجع إلى الصفحة السابقة لاختصاره.",
     "Adresse du site non reconnue.": "عنوان الموقع غير معروف.",
     "Clé d'installation": "مفتاح التثبيت",
@@ -1475,16 +1475,16 @@ INTERFACE.update({
     "Tant que la campagne est fermée, le formulaire n'est pas accessible aux familles, même avec le lien.":
         "ما دامت الحملة مغلقة، لا يمكن للأسر الوصول إلى الاستمارة حتى بالرابط.",
     "Les pré-inscriptions sont fermées": "التسجيلات المسبقة مغلقة",
-    "L'école n'accepte pas de pré-inscription en ligne pour le moment. Contacte le secrétariat pour connaître la date de la prochaine campagne.":
+    "L'école n'accepte pas de pré-inscription en ligne pour le moment. Contactez le secrétariat pour connaître la date de la prochaine campagne.":
         "المدرسة لا تقبل التسجيل المسبق عبر الإنترنت حاليًا. اتصلوا بالأمانة لمعرفة موعد الحملة القادمة.",
     "Campagne de pré-inscription ouverte : le lien peut être partagé aux familles.": "تم فتح حملة التسجيل المسبق: يمكن إرسال الرابط إلى الأسر.",
     "Campagne de pré-inscription fermée : le formulaire n'est plus accessible.": "تم إغلاق حملة التسجيل المسبق: لم تعد الاستمارة متاحة.",
 })
 
 INTERFACE.update({
-    "Tu règles les rôles placés sous le tien, pour les modules auxquels tu as toi-même accès. Ton propre rôle et les zones techniques se règlent avec l'administrateur de la plateforme.":
+    "Vous réglez les rôles placés sous le vôtre, pour les modules auxquels vous avez vous-même accès. Votre propre rôle et les zones techniques se règlent avec l'administrateur de la plateforme.":
         "تضبط الأدوار التي تقع تحت دورك، في الوحدات التي لك حق الوصول إليها. أما دورك أنت والمناطق التقنية فيضبطها مدير المنصة.",
-    "Tu règles les rôles des enseignants, des élèves, des parents et du personnel, pour les modules qui ne touchent pas aux finances. Le reste se règle avec la direction.":
+    "Vous réglez les rôles des enseignants, des élèves, des parents et du personnel, pour les modules qui ne touchent pas aux finances. Le reste se règle avec la direction.":
         "تضبط أدوار المعلمين والتلاميذ والأولياء والموظفين، في الوحدات التي لا تتعلق بالمالية. والباقي تضبطه الإدارة.",
     "Chacun ne règle que les rôles placés sous le sien : le fondateur, pour les modules qu'il a lui-même ; le secrétariat, pour les enseignants, élèves, parents et personnel, hors finances.":
         "كل واحد يضبط الأدوار التي تقع تحت دوره فقط: المؤسس في الوحدات التي يملكها، والسكرتارية للمعلمين والتلاميذ والأولياء والموظفين، خارج المالية.",
@@ -1531,7 +1531,7 @@ for _cle, _valeur in {
     "Supprimer le dossier": "حذف الملف",
     "Supprimer définitivement": "حذف نهائي",
     "Supprimer définitivement cet élève ?": "هل تريدون حذف هذا التلميذ نهائيًا؟",
-    "Pour un élève inscrit par erreur ou en double : le dossier est effacé pour de bon. Impossible dès que l'élève a des paiements ou des notes ; dans ce cas, enregistre son départ.": "لتلميذ سُجّل خطأً أو مرتين: يُحذف الملف نهائيًا. غير ممكن إذا كان للتلميذ مدفوعات أو درجات؛ في هذه الحالة سجّلوا مغادرته.",
+    "Pour un élève inscrit par erreur ou en double : le dossier est effacé pour de bon. Impossible dès que l'élève a des paiements ou des notes ; dans ce cas, enregistrez son départ.": "لتلميذ سُجّل خطأً أو مرتين: يُحذف الملف نهائيًا. غير ممكن إذا كان للتلميذ مدفوعات أو درجات؛ في هذه الحالة سجّلوا مغادرته.",
     "À changer seulement pour corriger une erreur : l'élève se connecte avec ce matricule, et les documents déjà imprimés gardent l'ancien.": "يُغيَّر فقط لتصحيح خطأ: يدخل التلميذ بهذا الرقم، والوثائق المطبوعة سابقًا تحتفظ بالقديم.",
     "Remettre les matricules en ordre": "إعادة ترتيب أرقام التسجيل",
     "remettre les matricules en ordre": "إعادة ترتيب أرقام التسجيل",
@@ -1546,8 +1546,8 @@ for _cle, _valeur in {
     "Sert aux prochaines inscriptions. Pour les élèves déjà inscrits :": "تُستعمل للتسجيلات القادمة. للتلاميذ المسجلين سابقًا:",
     "Dans chaque classe, seul le préfixe change : chaque élève garde son numéro d'inscription. Seuls les élèves sans numéro ou en doublon reçoivent le numéro suivant. Chaque matricule reste modifiable avant d'enregistrer.": "في كل قسم تتغير البادئة فقط: يحتفظ كل تلميذ برقم تسجيله، ولا يُعطى رقم جديد إلا لمن لا رقم له أو رقمه مكرر. يبقى كل رقم قابلاً للتعديل قبل الحفظ.",
     "Proposition : le numéro d'inscription de chaque élève est conservé, avec le début": "الاقتراح: يُحتفظ برقم تسجيل كل تلميذ، مع البداية",
-    "Corrige une ligne si le registre papier porte un autre numéro, puis enregistre : rien ne change avant.": "صحّحوا السطر إذا كان السجل الورقي يحمل رقمًا آخر ثم احفظوا: لا يتغير شيء قبل ذلك.",
-    "Les élèves continuent de se connecter avec leur matricule : préviens ceux dont il change. Les cartes d'élève et documents déjà imprimés gardent l'ancien.": "يواصل التلاميذ الدخول برقم تسجيلهم: أخبروا من تغيّر رقمه. البطاقات والوثائق المطبوعة سابقًا تحتفظ بالرقم القديم.",
+    "Corrigez une ligne si le registre papier porte un autre numéro, puis enregistrez : rien ne change avant.": "صحّحوا السطر إذا كان السجل الورقي يحمل رقمًا آخر ثم احفظوا: لا يتغير شيء قبل ذلك.",
+    "Les élèves continuent de se connecter avec leur matricule : prévenez ceux dont il change. Les cartes d'élève et documents déjà imprimés gardent l'ancien.": "يواصل التلاميذ الدخول برقم تسجيلهم: أخبروا من تغيّر رقمه. البطاقات والوثائق المطبوعة سابقًا تحتفظ بالرقم القديم.",
     "Modèle de bulletin": "نموذج كشف الدرجات",
     "Bulletin imprimé": "الكشف المطبوع",
     "Bulletin standard": "الكشف العادي",
@@ -1650,7 +1650,7 @@ for _cle, _valeur in {
     "Tous les types": "كل الأنواع",
     "Aller au contenu":
         "انتقل إلى المحتوى",
-    "Ce mot de passe est trop courant : choisis-en un plus difficile à deviner.":
+    "Ce mot de passe est trop courant : choisissez-en un plus difficile à deviner.":
         "كلمة المرور هذه شائعة جدًا: اختر كلمة مرور يصعب تخمينها.",
     "Précédent": "السابق",
     "Suivant": "التالي",
@@ -1664,14 +1664,14 @@ for _cle, _valeur in {
     "Email (sert d'identifiant)": "البريد الإلكتروني (يُستعمل معرّفًا)",
     "Téléphone (un seul numéro, facultatif)": "الهاتف (رقم واحد فقط، اختياري)",
     "Créer le compte": "إنشاء الحساب",
-    "Choisis ton mot de passe": "اختر كلمة مرورك",
+    "Choisissez votre mot de passe": "اختر كلمة مرورك",
     "Enregistrer et continuer": "حفظ ومتابعة",
-    "Choisis un mot de passe différent du mot de passe provisoire.": "اختر كلمة مرور مختلفة عن كلمة المرور المؤقتة.",
+    "Choisissez un mot de passe différent du mot de passe provisoire.": "اختر كلمة مرور مختلفة عن كلمة المرور المؤقتة.",
     "Mot de passe enregistré. Bienvenue !": "تم حفظ كلمة المرور. مرحبًا بك!",
     "Un autre signataire selon le document": "موقّع مختلف حسب الوثيقة",
     "Autre numéro (urgence ou second parent)": "رقم آخر (للطوارئ أو الولي الثاني)",
     "Téléphone du parent ou tuteur (un seul numéro)": "هاتف الولي أو الوصي (رقم واحد فقط)",
-    "Un seul numéro par champ : mets le second dans « Autre numéro » (pas de « / » entre deux numéros).": "رقم واحد في كل حقل: ضع الرقم الثاني في «رقم آخر» (دون « / » بين رقمين).",
+    "Un seul numéro par champ : mettez le second dans « Autre numéro » (pas de « / » entre deux numéros).": "رقم واحد في كل حقل: ضع الرقم الثاني في «رقم آخر» (دون « / » بين رقمين).",
     "Consultation sur place : ce document se lit ici, il ne peut pas être téléchargé ni imprimé.": "الاطلاع في المكان فقط: تُقرأ هذه الوثيقة هنا ولا يمكن تنزيلها أو طباعتها.",
     "Ce document ne peut pas être affiché.": "تعذّر عرض هذه الوثيقة.",
 }.items():
@@ -1681,11 +1681,11 @@ for _cle, _valeur in {
 for _cle, _valeur in {
     "Les frais de la classe reprennent ceux des classes du même groupe ; la comptabilité les ajuste si besoin.":
         "تأخذ رسوم القسم رسوم أقسام المجموعة نفسها، وتعدّلها المحاسبة عند الحاجة.",
-    "Tu ne peux pas modifier ce compte : son rôle est égal ou supérieur au tien.":
+    "Vous ne pouvez pas modifier ce compte : son rôle est égal ou supérieur au vôtre.":
         "لا يمكنك تعديل هذا الحساب: دوره مساوٍ لدورك أو أعلى منه.",
-    "Tu ne peux attribuer qu'un rôle placé sous le tien.": "لا يمكنك منح إلا دور أدنى من دورك.",
-    "Ton propre salaire est enregistré par la direction, pas par toi-même.": "تسجّل الإدارة راتبك، لا أنت.",
-    "Ton propre salaire est marqué payé par la direction, pas par toi-même.": "تؤشّر الإدارة على دفع راتبك، لا أنت.",
+    "Vous ne pouvez attribuer qu'un rôle placé sous le vôtre.": "لا يمكنك منح إلا دور أدنى من دورك.",
+    "Votre propre salaire est enregistré par la direction, pas par vous-même.": "تسجّل الإدارة راتبك، لا أنت.",
+    "Votre propre salaire est marqué payé par la direction, pas par vous-même.": "تؤشّر الإدارة على دفع راتبك، لا أنت.",
     "Ce paiement date d'un jour précédent : seule la direction peut le corriger ou l'annuler.":
         "هذا الدفع من يوم سابق: الإدارة وحدها يمكنها تصحيحه أو إلغاؤه.",
     "Des notes de cette année sont déjà clôturées : les coefficients ne peuvent plus changer. Rouvre d'abord la période (direction).":
@@ -1694,41 +1694,41 @@ for _cle, _valeur in {
         "لا يُعدَّل غياب سنة دراسية سابقة: أُعيد التاريخ إلى اليوم.",
     "Double vérification":
         "التحقق المزدوج",
-    "Activée : un code de l'application de ton téléphone est demandé à chaque connexion.":
+    "Activée : un code de l'application de votre téléphone est demandé à chaque connexion.":
         "مفعَّل: يُطلب رمز من تطبيق هاتفك عند كل دخول.",
-    "Protège ton compte même si ton mot de passe est découvert : à la connexion, un code affiché par une application de ton téléphone est demandé.":
+    "Protégez votre compte même si votre mot de passe est découvert : à la connexion, un code affiché par une application de votre téléphone est demandé.":
         "احمِ حسابك حتى لو كُشفت كلمة مرورك: عند الدخول يُطلب رمز يعرضه تطبيق على هاتفك.",
     "Gérer la double vérification":
         "إدارة التحقق المزدوج",
     "Activer la double vérification":
         "تفعيل التحقق المزدوج",
-    "Téléphone changé ou perdu : retire-la ici, puis active-la de nouveau avec le nouveau téléphone.":
+    "Téléphone changé ou perdu : retirez-la ici, puis activez-la de nouveau avec le nouveau téléphone.":
         "تغيّر الهاتف أو ضاع: أزِله هنا ثم فعِّله من جديد بالهاتف الجديد.",
     "Retirer la double vérification de ce compte ?":
         "إزالة التحقق المزدوج من هذا الحساب؟",
     "Retirer la double vérification":
         "إزالة التحقق المزدوج",
-    "Installe sur ton téléphone une application de codes : Google Authenticator ou Microsoft Authenticator (gratuites).":
+    "Installez sur votre téléphone une application de codes : Google Authenticator ou Microsoft Authenticator (gratuites).":
         "ثبّت على هاتفك تطبيق رموز: Google Authenticator أو Microsoft Authenticator (مجانيان).",
-    "Dans l'application, choisis « Ajouter un compte » puis scanne ce code QR.":
+    "Dans l'application, choisissez « Ajouter un compte » puis scanne ce code QR.":
         "في التطبيق اختر «إضافة حساب» ثم امسح رمز QR هذا.",
-    "Saisis ci-dessous le code à 6 chiffres que l'application affiche.":
+    "Saisissez ci-dessous le code à 6 chiffres que l'application affiche.":
         "أدخل أدناه الرمز المكوَّن من 6 أرقام الذي يعرضه التطبيق.",
     "Code QR à scanner avec l'application de codes":
         "رمز QR للمسح بتطبيق الرموز",
-    "Impossible de scanner ? Saisis cette clé dans l'application :":
+    "Impossible de scanner ? Saisissez cette clé dans l'application :":
         "تعذّر المسح؟ أدخل هذا المفتاح في التطبيق:",
     "Code de l'application":
         "رمز التطبيق",
     "Activer":
         "تفعيل",
-    "Ne montre ce code QR à personne : il permet de fabriquer tes codes de connexion.":
+    "Ne montrez ce code QR à personne : il permet de fabriquer vos codes de connexion.":
         "لا تُرِ رمز QR هذا لأحد: به تُصنع رموز دخولك.",
-    "Le code se calcule sur le téléphone, sans réseau ni email. Sans ton téléphone, un code par email reste possible.":
+    "Le code se calcule sur le téléphone, sans réseau ni email. Sans votre téléphone, un code par email reste possible.":
         "يُحسب الرمز على الهاتف دون شبكة ولا بريد. ودون هاتفك يبقى الرمز عبر البريد ممكناً.",
     "Commencer":
         "ابدأ",
-    "Ouvre l'application de codes de ton téléphone et saisis le code à 6 chiffres affiché pour Toumaï Edu School.":
+    "Ouvrez l'application de codes de votre téléphone et saisissez le code à 6 chiffres affiché pour Toumaï Edu School.":
         "افتح تطبيق الرموز على هاتفك وأدخل الرمز المكوَّن من 6 أرقام المعروض لـ Toumaï Edu School.",
     "Je n'ai pas mon téléphone : recevoir un code par email":
         "ليس معي هاتفي: استلام رمز عبر البريد",
@@ -1845,15 +1845,15 @@ INTERFACE.update({
     'Facultatif. Photographie la signature et le cachet sur une feuille blanche : le fond blanc est retiré automatiquement.': 'اختياري. صوّر التوقيع والختم على ورقة بيضاء: تُزال الخلفية البيضاء تلقائيًا.',
     'Gérer': 'إدارة',
     'Ignorer la signature (archive produite par un autre serveur)': 'تجاهل التوقيع (أرشيف من خادم آخر)',
-    'Imprime à 100 % (sans « ajuster à la page »), sur une seule face, de préférence sur papier épais.': 'اطبع بنسبة 100% (دون «ملاءمة الصفحة»)، على وجه واحد، ويُفضَّل على ورق سميك.',
+    'Imprimez à 100 % (sans « ajuster à la page »), sur une seule face, de préférence sur papier épais.': 'اطبع بنسبة 100% (دون «ملاءمة الصفحة»)، على وجه واحد، ويُفضَّل على ورق سميك.',
     'Inscription par le lien de votre établissement': 'التسجيل عبر رابط مؤسستكم',
     'Journal de toutes les écoles': 'سجل جميع المدارس',
     'Journal des écoles': 'سجل المدارس',
     'La direction (fondateur, administrateur général)': 'الإدارة (المؤسس، المدير العام)',
-    "La photo du dossier sert à la carte d'élève. Depuis un téléphone, « Photo » ouvre l'appareil photo : passe dans la classe et photographie chaque élève.": 'تُستعمل صورة الملف في بطاقة التلميذ. من الهاتف، «صورة» تفتح الكاميرا: مرّ على القسم وصوّر كل تلميذ.',
-    "Laisse vide pour garder le signataire ci-dessus. Renseigne une ligne seulement quand un document doit être signé par quelqu'un d'autre (ex. bulletins du primaire signés par le directeur du primaire).": 'اتركه فارغًا للإبقاء على الموقِّع أعلاه. املأ سطرًا فقط عندما يجب أن يوقع وثيقة شخص آخر (مثل كشوف الابتدائي يوقعها مدير الابتدائي).',
+    "La photo du dossier sert à la carte d'élève. Depuis un téléphone, « Photo » ouvre l'appareil photo : passez dans la classe et photographiez chaque élève.": 'تُستعمل صورة الملف في بطاقة التلميذ. من الهاتف، «صورة» تفتح الكاميرا: مرّ على القسم وصوّر كل تلميذ.',
+    "Laissez vide pour garder le signataire ci-dessus. Renseignez une ligne seulement quand un document doit être signé par quelqu'un d'autre (ex. bulletins du primaire signés par le directeur du primaire).": 'اتركه فارغًا للإبقاء على الموقِّع أعلاه. املأ سطرًا فقط عندما يجب أن يوقع وثيقة شخص آخر (مثل كشوف الابتدائي يوقعها مدير الابتدائي).',
     'Le document sera signé et tamponné à la main. Pour les faire imprimer, la direction enregistre la signature et le cachet dans « Établissement ».': 'ستوقَّع الوثيقة وتُختم باليد. لطباعتهما، تسجل الإدارة التوقيع والختم في «المؤسسة».',
-    'Le fichier lui-même ne change pas. Pour le remplacer, supprime la ressource puis ajoute-la de nouveau.': 'لا يتغير الملف نفسه. لاستبداله، احذف المورد ثم أضفه من جديد.',
+    'Le fichier lui-même ne change pas. Pour le remplacer, supprimez la ressource puis ajoutez-la de nouveau.': 'لا يتغير الملف نفسه. لاستبداله، احذف المورد ثم أضفه من جديد.',
     'Les cartes se remplissent toutes seules avec le dossier de chaque élève : nom, date et lieu de naissance, nationalité, classe, matricule et photo. Le PDF est une planche A4 à découper.': 'تُملأ البطاقات تلقائيًا من ملف كل تلميذ: الاسم، تاريخ ومكان الميلاد، الجنسية، القسم، رقم التسجيل والصورة. ملف PDF ورقة A4 للقص.',
     'Les moyennes du primaire (sur 10) sont ramenées sur 20.': 'تُحوَّل معدلات الابتدائي (من 10) إلى 20.',
     'Marquer payée': 'وضع علامة مدفوعة',
@@ -1878,10 +1878,10 @@ INTERFACE.update({
     "Nombre d'élèves facturés": 'عدد التلاميذ المفوترين',
     "Nombre d'élèves par tranche de moyenne annuelle.": 'عدد التلاميذ حسب فئة المعدل السنوي.',
     "Nombre d'élèves à chaque étape. Chaque liste se télécharge avec les parents et leur téléphone.": 'عدد التلاميذ في كل مرحلة. تُنزَّل كل قائمة مع الأولياء وأرقام هواتفهم.',
-    "Nomme chaque fichier avec le matricule de l'élève (par exemple OA26-CM2-004.jpg) ou avec son nom complet, puis sélectionne-les tous. Chaque photo est rangée dans le bon dossier ; les photos sont réduites avant l'envoi.": 'سمِّ كل ملف برقم تسجيل التلميذ (مثلًا OA26-CM2-004.jpg) أو باسمه الكامل، ثم اخترها كلها. تُرتَّب كل صورة في الملف الصحيح؛ وتُصغَّر الصور قبل الإرسال.',
+    "Nommez chaque fichier avec le matricule de l'élève (par exemple OA26-CM2-004.jpg) ou avec son nom complet, puis sélectionnez-les tous. Chaque photo est rangée dans le bon dossier ; les photos sont réduites avant l'envoi.": 'سمِّ كل ملف برقم تسجيل التلميذ (مثلًا OA26-CM2-004.jpg) أو باسمه الكامل، ثم اخترها كلها. تُرتَّب كل صورة في الملف الصحيح؛ وتُصغَّر الصور قبل الإرسال.',
     'Non facturée': 'غير مفوترة',
     'Note sur la facture (facultatif)': 'ملاحظة على الفاتورة (اختياري)',
-    "Note-le maintenant et transmets-le à l'enseignant : il ne sera plus affiché. À sa première connexion, l'enseignant devra choisir son propre mot de passe.": 'دوِّنه الآن وسلِّمه للمعلم: لن يُعرض مجددًا. عند أول اتصال، سيختار المعلم كلمة مروره الخاصة.',
+    "Notez-le maintenant et transmettez-le à l'enseignant : il ne sera plus affiché. À sa première connexion, l'enseignant devra choisir son propre mot de passe.": 'دوِّنه الآن وسلِّمه للمعلم: لن يُعرض مجددًا. عند أول اتصال، سيختار المعلم كلمة مروره الخاصة.',
     'Notes internes': 'ملاحظات داخلية',
     'Notés': 'المقيَّمون',
     'Page': 'صفحة',
@@ -1898,9 +1898,9 @@ INTERFACE.update({
     'Photo de la couverture (facultatif)': 'صورة الغلاف (اختياري)',
     'Photos (PNG, JPEG ou WEBP)': 'صور (PNG أو JPEG أو WEBP)',
     'Photos manquantes :': 'الصور الناقصة:',
-    "Plus de 15 jours de retard : tu peux suspendre l'école depuis la liste des établissements. Rien n'est suspendu automatiquement.": 'تأخر أكثر من 15 يومًا: يمكنك تعليق المدرسة من قائمة المؤسسات. لا يُعلَّق شيء تلقائيًا.',
+    "Plus de 15 jours de retard : vous pouvez suspendre l'école depuis la liste des établissements. Rien n'est suspendu automatiquement.": 'تأخر أكثر من 15 يومًا: يمكنك تعليق المدرسة من قائمة المؤسسات. لا يُعلَّق شيء تلقائيًا.',
     "Pour créer un compte, ouvrez le lien d'inscription que votre école vous a communiqué.": 'لإنشاء حساب، افتحوا رابط التسجيل الذي أرسلته إليكم مدرستكم.',
-    "Pour les parents et les élèves, choisis l'une de tes classes.": 'بالنسبة للأولياء والتلاميذ، اختر أحد أقسامك.',
+    "Pour les parents et les élèves, choisissez l'une de vos classes.": 'بالنسبة للأولياء والتلاميذ، اختر أحد أقسامك.',
     "Pour une question sur une facture ou pour obtenir plus d'espace :": 'لسؤال عن فاتورة أو للحصول على مساحة أكبر:',
     'Prochaine facture :': 'الفاتورة القادمة:',
     'Prochaine période :': 'الفترة القادمة:',
@@ -1919,7 +1919,7 @@ INTERFACE.update({
     'Retirer la photo de couverture': 'إزالة صورة الغلاف',
     'Rien à représenter pour cette sélection.': 'لا شيء للعرض في هذا الاختيار.',
     'Rythme': 'الوتيرة',
-    'Règle le mode de facturation et le montant pour pouvoir émettre une facture.': 'حدِّد طريقة الفوترة والمبلغ لتتمكن من إصدار فاتورة.',
+    'Réglez le mode de facturation et le montant pour pouvoir émettre une facture.': 'حدِّد طريقة الفوترة والمبلغ لتتمكن من إصدار فاتورة.',
     'Réglage': 'الإعداد',
     'Répartition par sexe': 'التوزيع حسب الجنس',
     'Résultats des élèves': 'نتائج التلاميذ',
@@ -1933,8 +1933,8 @@ INTERFACE.update({
     'Taux de réussite par classe': 'نسبة النجاح حسب القسم',
     'Taux de réussite selon le sexe': 'نسبة النجاح حسب الجنس',
     'Titre, matière...': 'العنوان، المادة...',
-    "Ton compte a été créé par l'administration avec un mot de passe provisoire. Pour continuer, choisis ton propre mot de passe (8 caractères au moins).": 'أنشأت الإدارة حسابك بكلمة مرور مؤقتة. للمتابعة، اختر كلمة مرورك الخاصة (8 أحرف على الأقل).',
-    "Ton dernier message a été lu par l'école.": 'قرأت المدرسة رسالتك الأخيرة.',
+    "Votre compte a été créé par l'administration avec un mot de passe provisoire. Pour continuer, choisissez votre propre mot de passe (8 caractères au moins).": 'أنشأت الإدارة حسابك بكلمة مرور مؤقتة. للمتابعة، اختر كلمة مرورك الخاصة (8 أحرف على الأقل).',
+    "Votre dernier message a été lu par l'école.": 'قرأت المدرسة رسالتك الأخيرة.',
     'Total attendu': 'المجموع المتوقع',
     'Total dû': 'مجموع المستحق',
     'Tous les utilisateurs': 'جميع المستخدمين',
@@ -1943,8 +1943,8 @@ INTERFACE.update({
     "Un mot de passe provisoire est généré. L'enseignant devra le changer à sa première connexion.": 'تُنشأ كلمة مرور مؤقتة. على المعلم تغييرها عند أول اتصال.',
     'Un élève sans photo sort avec un cadre où la coller.': 'التلميذ بدون صورة تخرج بطاقته بإطار للصقها.',
     'Une barre par classe, de la plus petite à la plus grande section. Clique sur une classe pour voir son détail.': 'عمود لكل قسم، من أصغر قسم إلى أعلاه. انقر على قسم لرؤية تفاصيله.',
-    "Une facture est en retard de paiement. Après 15 jours de retard, l'accès de l'école peut être suspendu. Règle-la ou écris à l'administration de la plateforme.": 'فاتورة متأخرة الدفع. بعد 15 يومًا من التأخير، قد يُعلَّق دخول المدرسة. سدِّدها أو اكتب إلى إدارة المنصة.',
-    "Une question, un problème, une facture, plus d'espace de stockage : écris ici. La réponse arrive dans cette page et par email.": 'سؤال، مشكلة، فاتورة، مساحة تخزين أكبر: اكتب هنا. يصل الرد في هذه الصفحة وعبر البريد الإلكتروني.',
+    "Une facture est en retard de paiement. Après 15 jours de retard, l'accès de l'école peut être suspendu. Réglez-la ou écrivez à l'administration de la plateforme.": 'فاتورة متأخرة الدفع. بعد 15 يومًا من التأخير، قد يُعلَّق دخول المدرسة. سدِّدها أو اكتب إلى إدارة المنصة.',
+    "Une question, un problème, une facture, plus d'espace de stockage : écrivez ici. La réponse arrive dans cette page et par email.": 'سؤال، مشكلة، فاتورة، مساحة تخزين أكبر: اكتب هنا. يصل الرد في هذه الصفحة وعبر البريد الإلكتروني.',
     'Vue': 'عرض',
     "ajouter les photos d'une classe": 'إضافة صور قسم',
     'aucune classe supérieure (fin de cycle)': 'لا يوجد قسم أعلى (نهاية الطور)',
@@ -1983,7 +1983,7 @@ INTERFACE.update({
     "élèves inscrits aujourd'hui": 'تلاميذ مسجلون اليوم',
 })
 INTERFACE.update({
-    "La direction t'affecte tes classes et tes matières.": 'تُسند إليك الإدارة أقسامك وموادك.',
+    "La direction vous affecte vos classes et vos matières.": 'تُسند إليك الإدارة أقسامك وموادك.',
     'frais non fixés': 'الرسوم غير محددة',
     'Effectif de chaque classe et nombre de notes saisies cette année.': 'عدد تلاميذ كل قسم وعدد العلامات المسجلة هذه السنة.',
     'Notes saisies': 'العلامات المسجلة',
@@ -2052,17 +2052,17 @@ INTERFACE.update({
     'Faire un nouvel essai': 'محاولة جديدة',
     'essai(s) restant(s)': 'محاولة (محاولات) متبقية',
     "Ce quiz n'est pas ouvert.": 'هذا الاختبار غير مفتوح.',
-    'Tu as utilisé tous tes essais.': 'استعملت كل محاولاتك.',
+    'Vous avez utilisé tous vos essais.': 'استعملت كل محاولاتك.',
     'Questions': 'الأسئلة',
     'points': 'نقاط',
     'point(s)': 'نقطة (نقاط)',
     'plusieurs bonnes réponses': 'عدة إجابات صحيحة',
-    "Aucune question pour l'instant : ajoute la première ci-dessous.": 'لا سؤال بعد: أضف السؤال الأول أدناه.',
+    "Aucune question pour l'instant : ajoutez la première ci-dessous.": 'لا سؤال بعد: أضف السؤال الأول أدناه.',
     'Ajouter une question': 'إضافة سؤال',
     'Choix multiples': 'اختيار من متعدد',
     'Vrai ou faux': 'صحيح أو خطأ',
     'Énoncé': 'نص السؤال',
-    'Écris les réponses proposées et coche la ou les bonnes.': 'اكتب الإجابات المقترحة وحدِّد الصحيحة منها.',
+    'Écrivez les réponses proposées et cochez la ou les bonnes.': 'اكتب الإجابات المقترحة وحدِّد الصحيحة منها.',
     'Bonne réponse': 'الإجابة الصحيحة',
     'Vrai': 'صحيح',
     'Faux': 'خطأ',
@@ -2098,7 +2098,7 @@ INTERFACE.update({
     'Envoyer tes réponses ? Tu ne pourras plus les modifier.': 'إرسال إجاباتك؟ لن تتمكن من تعديلها.',
     'Cours en ligne': 'الدروس عبر الإنترنت',
     "Créer l'espace de cours d'une classe": 'إنشاء فضاء دروس لقسم',
-    'Un espace par classe et par matière que tu enseignes. Les élèves de la classe et leurs parents y ont accès.': 'فضاء لكل قسم ولكل مادة تدرّسها. يصل إليه تلاميذ القسم وأولياؤهم.',
+    'Un espace par classe et par matière que vous enseignez. Les élèves de la classe et leurs parents y ont accès.': 'فضاء لكل قسم ولكل مادة تدرّسها. يصل إليه تلاميذ القسم وأولياؤهم.',
     'Par': 'حسب',
     'Créer le cours': 'إنشاء الدرس',
     'Échéances à venir': 'الآجال القادمة',
@@ -2109,9 +2109,9 @@ INTERFACE.update({
     'Modifier :': 'تعديل:',
     'Adresse du lien': 'عنوان الرابط',
     "Une vidéo YouTube, un site d'exercices, un document en ligne...": 'فيديو يوتيوب، موقع تمارين، وثيقة على الإنترنت...',
-    'Laisse une ligne vide entre deux paragraphes. Les liens https:// deviennent cliquables.': 'اترك سطرًا فارغًا بين فقرتين. تصبح روابط https:// قابلة للنقر.',
+    'Laissez une ligne vide entre deux paragraphes. Les liens https:// deviennent cliquables.': 'اترك سطرًا فارغًا بين فقرتين. تصبح روابط https:// قابلة للنقر.',
     '20 Mo au maximum par envoi.': '20 ميغابايت كحد أقصى لكل إرسال.',
-    "Tu peux en choisir plusieurs d'un coup.": 'يمكنك اختيار عدة ملفات دفعة واحدة.',
+    "Vous pouvez en choisir plusieurs d'un coup.": 'يمكنك اختيار عدة ملفات دفعة واحدة.',
     'Choisir un autre fichier le remplace.': 'اختيار ملف آخر يعوضه.',
     'Dates': 'التواريخ',
     'Ouvert à partir du (facultatif)': 'مفتوح ابتداءً من (اختياري)',
@@ -2204,22 +2204,49 @@ INTERFACE.update({
     'Une étiquette doit contenir un texte ou une image.': 'يجب أن يحتوي الملصق على نص أو صورة.',
     'Le texte de la page est vide.': 'نص الصفحة فارغ.',
     "La date limite doit venir après la date d'ouverture.": 'يجب أن يأتي الأجل بعد تاريخ الفتح.',
-    'Choisis la période du bulletin où compte cette note.': 'اختر فترة الكشف التي تُحتسب فيها هذه العلامة.',
-    'Choisis au moins une façon de rendre le devoir (texte ou fichier).': 'اختر طريقة واحدة على الأقل لتسليم الواجب (نص أو ملف).',
-    'Quiz créé : ajoute maintenant ses questions.': 'تم إنشاء الاختبار: أضف الآن أسئلته.',
+    'Choisissez la période du bulletin où compte cette note.': 'اختر فترة الكشف التي تُحتسب فيها هذه العلامة.',
+    'Choisissez au moins une façon de rendre le devoir (texte ou fichier).': 'اختر طريقة واحدة على الأقل لتسليم الواجب (نص أو ملف).',
+    'Quiz créé : ajoutez maintenant ses questions.': 'تم إنشاء الاختبار: أضف الآن أسئلته.',
     'Élément enregistré.': 'تم حفظ العنصر.',
     'Élément supprimé.': 'تم حذف العنصر.',
     'Le titre du chapitre est obligatoire.': 'عنوان الفصل إجباري.',
     "Ce devoir n'est pas encore ouvert.": 'هذا الواجب غير مفتوح بعد.',
     'La date limite est passée : le devoir ne peut plus être rendu.': 'انتهى الأجل: لم يعد ممكنًا تسليم الواجب.',
     'Ce devoir est déjà corrigé : il ne peut plus être modifié.': 'تم تصحيح هذا الواجب: لم يعد ممكنًا تعديله.',
-    'Écris une réponse ou joins un fichier.': 'اكتب إجابة أو أرفق ملفًا.',
-    "Devoir rendu. Tu peux le modifier jusqu'à la correction.": 'تم تسليم الواجب. يمكنك تعديله حتى التصحيح.',
+    'Écrivez une réponse ou joignez un fichier.': 'اكتب إجابة أو أرفق ملفًا.',
+    "Devoir rendu. Vous pouvez le modifier jusqu'à la correction.": 'تم تسليم الواجب. يمكنك تعديله حتى التصحيح.',
     'Corrections enregistrées.': 'تم حفظ التصحيحات.',
     "L'énoncé de la question est obligatoire.": 'نص السؤال إجباري.',
     'Une question à choix multiples demande au moins deux réponses.': 'يحتاج سؤال الاختيار من متعدد إلى إجابتين على الأقل.',
-    'Coche au moins une bonne réponse.': 'حدِّد إجابة صحيحة واحدة على الأقل.',
+    'Cochez au moins une bonne réponse.': 'حدِّد إجابة صحيحة واحدة على الأقل.',
     'Question ajoutée.': 'تمت إضافة السؤال.',
     'Le titre et le message sont obligatoires.': 'العنوان والرسالة إجباريان.',
     "La période choisie est clôturée : la note n'a pas été reportée au bulletin.": 'الفترة المختارة مقفلة: لم تُضف العلامة إلى الكشف.',
+})
+INTERFACE.update({
+    'Effectif et réussite par classe': 'العدد ونسبة النجاح حسب القسم',
+    'Pas de notes': 'لا علامات',
+    'G': 'ذ',
+})
+INTERFACE.update({
+    "Réussite": "النجاح",
+})
+INTERFACE.update({
+    'Posez votre question': 'اطرحوا سؤالكم',
+    "Quel est l'effectif actuel de l'école ?": 'ما هو العدد الحالي لتلاميذ المدرسة؟',
+    'Quel est le taux de réussite cette année ?': 'ما هي نسبة النجاح هذا العام؟',
+    'Quel est le solde à recouvrer ?': 'ما هو الرصيد المتبقي للتحصيل؟',
+    'Quel est le total encaissé ?': 'ما هو المبلغ الإجمالي المحصل؟',
+    'Combien y a-t-il de demandes en attente ?': 'كم عدد الطلبات قيد الانتظار؟',
+    "Dans quelles classes est-ce que j'enseigne ?": 'في أي أقسام أدرّس؟',
+    'Quelle est la moyenne de mon enfant ?': 'ما هو معدل طفلي؟',
+    'Combien reste-t-il à payer pour mon enfant ?': 'كم يتبقى للدفع عن طفلي؟',
+})
+INTERFACE.update({
+    'enseignant(s)': 'مدرّس(ون)',
+    'Voir la fiche': 'عرض الملف',
+    'Non précisée': 'غير محددة',
+    'Total annuel': 'المجموع السنوي',
+    'Frais de': 'رسوم',
+    'Aucune': 'لا شيء',
 })

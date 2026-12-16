@@ -83,7 +83,7 @@ def test_suppression_refusee_avec_des_paiements_ou_des_notes(client, db, creer_u
     client.post(f"/finances/{paye.id}", data={"echeance": "inscription", "montant": "15000", "mode": "especes"})
 
     r = client.post(f"/eleves/{paye.id}/supprimer", follow_redirects=True)
-    assert "a des paiements" in r.data.decode() and "Enregistre plutôt son départ" in r.data.decode()
+    assert "a des paiements" in r.data.decode() and "Enregistrez plutôt son départ" in r.data.decode()
     r = client.post(f"/eleves/{note.id}/supprimer", follow_redirects=True)
     assert "a des notes" in r.data.decode()
     db.session.expire_all()

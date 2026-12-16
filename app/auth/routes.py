@@ -70,7 +70,7 @@ def _empreinte(user):
 
 
 def generer_token_reset(user):
-    return _serializer().dumps({"e": user.email, "v": _empreinte(user)}, salt="reset-mot-de-passe")
+    return _serializer().dumps({"e": user.email, "i": user.id, "v": _empreinte(user)}, salt="reset-mot-de-passe")
 
 
 def compte_depuis_token(token, max_age=DUREE_VALIDITE_TOKEN):
@@ -81,7 +81,10 @@ def compte_depuis_token(token, max_age=DUREE_VALIDITE_TOKEN):
         return None
     if not isinstance(donnees, dict):
         return None
-    user = _comptes().filter_by(email=donnees.get("e")).first()
+    if donnees.get("i"):
+        user = _comptes().filter_by(id=donnees.get("i"), email=donnees.get("e")).first()
+    else:  # lien émis avant le multi-écoles
+        user = _comptes().filter_by(email=donnees.get("e")).first()
     if user is None or _empreinte(user) != donnees.get("v"):
         return None
     return user
@@ -174,13 +177,13 @@ def _inscription_eleve():
         return render_template("auth/inscription.html", roles=ROLES_INSCRIPTION, ecoles=ecoles)
 
     if ecole_id not in {e.id for e in ecoles}:
-        return refuser("Utilise le lien d'inscription de ton établissement.")
+        return refuser("Utilisez le lien d'inscription de votre établissement.")
     if not matricule or not date_saisie or not mot_de_passe:
         return refuser("Le matricule, la date de naissance et le mot de passe sont obligatoires.")
     if len(mot_de_passe) < 8:
         return refuser("Le mot de passe doit faire au moins 8 caractères.")
     if mot_de_passe_courant(mot_de_passe):
-        return refuser("Ce mot de passe est trop courant : choisis-en un plus difficile à deviner.")
+        return refuser("Ce mot de passe est trop courant : choisissez-en un plus difficile à deviner.")
     if mot_de_passe != confirmation:
         return refuser("Les mots de passe ne correspondent pas.")
     try:
@@ -192,10 +195,10 @@ def _inscription_eleve():
     if eleve is None or not eleve.actif or (eleve.date_naissance and eleve.date_naissance != date_naissance):
         return refuser("Matricule ou date de naissance incorrect.")
     if eleve.user_id:
-        return refuser("Un compte existe déjà pour ce matricule. Utilise « Mot de passe oublié » si besoin.")
-    if email and _comptes().filter_by(email=email).first():
-        return refuser("Un compte existe déjà avec cet email.")
-    if telephone and _comptes().filter_by(telephone=telephone).first():
+        return refuser("Un compte existe déjà pour ce matricule. Utilisez « Mot de passe oublié » si besoin.")
+    if email and _comptes().filter_by(email=email, ecole_id=eleve.ecole_id).first():
+        return refuser("Un compte existe déjà avec cet email dans cet établissement.")
+    if telephone and _comptes().filter_by(telephone=telephone, ecole_id=eleve.ecole_id).first():
         return refuser("Un compte existe déjà avec ce numéro de téléphone.")
 
     # Toujours validé par le secrétariat : un camarade qui connaît le
@@ -222,9 +225,9 @@ def _inscription_eleve():
     db.session.commit()
 
     if statut == "actif":
-        flash(f"Compte créé. Connecte-toi avec ton matricule {matricule}.", "info")
+        flash(f"Compte créé. Connectez-vous avec votre matricule {matricule}.", "info")
     else:
-        flash("Compte créé. Il sera activé après vérification de ton dossier par le secrétariat.", "info")
+        flash("Compte créé. Il sera activé après vérification de votre dossier par le secrétariat.", "info")
     return redirect(url_for("auth.connexion"))
 
 
@@ -268,18 +271,18 @@ def inscription():
         if mot_de_passe and len(mot_de_passe) < 8:
             erreurs.append("Le mot de passe doit faire au moins 8 caractères.")
         elif mot_de_passe and mot_de_passe_courant(mot_de_passe):
-            erreurs.append("Ce mot de passe est trop courant : choisis-en un plus difficile à deviner.")
+            erreurs.append("Ce mot de passe est trop courant : choisissez-en un plus difficile à deviner.")
         if role not in ROLES_INSCRIPTION:
             erreurs.append("Profil invalide.")
-        if email and _comptes().filter_by(email=email).first():
-            erreurs.append("Un compte existe déjà avec cet email.")
-        if telephone and _comptes().filter_by(telephone=telephone).first():
+        if email and _comptes().filter_by(email=email, ecole_id=ecole_id).first():
+            erreurs.append("Un compte existe déjà avec cet email dans cet établissement.")
+        if telephone and _comptes().filter_by(telephone=telephone, ecole_id=ecole_id).first():
             erreurs.append("Un compte existe déjà avec ce numéro de téléphone.")
 
         if genre not in ("M", "F"):
             erreurs.append("Merci d'indiquer le genre.")
         if ecole_id not in {e.id for e in _ecoles_ouvertes()}:
-            erreurs.append("Merci de choisir ton établissement.")
+            erreurs.append("Merci de choisir votre établissement.")
 
         if erreurs:
             for e in erreurs:
@@ -313,7 +316,7 @@ def inscription():
                 flash(f"Aucun service d'email configuré - code de vérification : {code}", "info")
             else:
                 current_app.logger.warning("Code de vérification non envoyé à %s", user.email)
-                flash("L'email de vérification n'a pas pu partir. Utilise « Renvoyer le code » dans quelques minutes.", "error")
+                flash("L'email de vérification n'a pas pu partir. Utilisez « Renvoyer le code » dans quelques minutes.", "error")
         return redirect(url_for("auth.verification_email"))
 
     return render_template("auth/inscription.html", roles=ROLES_INSCRIPTION, ecoles=_ecoles_ouvertes())
@@ -329,24 +332,38 @@ def connexion():
         identifiant = request.form.get("email", "").strip()
         mot_de_passe = request.form.get("mot_de_passe", "")
         if "@" in identifiant:
-            user = _comptes().filter_by(email=identifiant.lower()).first()
+            # Une même adresse peut avoir un compte dans plusieurs écoles.
+            candidats = _comptes_par_email(identifiant.lower())
         else:
             eleve = _eleve_par_matricule(identifiant) if identifiant else None
-            user = eleve.compte if eleve else None
+            candidats = [eleve.compte] if eleve and eleve.compte else []
+
+        # Arrivé par le lien d'une école (/e/...) : on entre directement dans
+        # cette école si l'adresse y a un compte (même adresse possible dans
+        # plusieurs écoles, un compte et un mot de passe par école).
+        from app.services.liens_ecole import ecole_d_accueil
+        accueil = ecole_d_accueil()
+        if accueil is not None and len(candidats) > 1:
+            dans_accueil = [c for c in candidats if c.ecole_id == accueil.id]
+            if dans_accueil:
+                candidats = dans_accueil
 
         from datetime import timedelta
         instant = maintenant()
-        if user is not None and user.bloque_jusqua and user.bloque_jusqua > instant:
-            minutes = int((user.bloque_jusqua - instant).total_seconds() // 60) + 1
+        libres = [c for c in candidats if not (c.bloque_jusqua and c.bloque_jusqua > instant)]
+        if candidats and not libres:
+            bloque = max(c.bloque_jusqua for c in candidats)
+            minutes = int((bloque - instant).total_seconds() // 60) + 1
             flash(f"Trop de tentatives : ce compte est bloqué encore {minutes} minute(s).", "error")
             return render_template("auth/connexion.html")
 
         from app.services.journal import adresse_ip, journaliser_securite, surveiller_echecs_de_connexion
 
-        if user is None:
+        if not libres:
             _verification_factice(mot_de_passe)
-        if user is None or not user.verifier_mot_de_passe(mot_de_passe):
-            if user is not None:
+        valides = [c for c in libres if c.verifier_mot_de_passe(mot_de_passe)]
+        if not valides:
+            for user in libres:
                 user.echecs_connexion = (user.echecs_connexion or 0) + 1
                 if user.echecs_connexion >= current_app.config["ECHECS_CONNEXION_MAX"]:
                     user.bloque_jusqua = instant + timedelta(minutes=current_app.config["BLOCAGE_MINUTES"])
@@ -356,37 +373,23 @@ def connexion():
                         ecole_id=user.ecole_id, action="compte_bloque", cible_type="User", cible_id=user.id,
                         details=f"{user.email} - mots de passe faux répétés", adresse_ip=adresse_ip(),
                     ))
-                db.session.commit()
+            db.session.commit()
+            premier = libres[0] if libres else None
             # L'identifiant saisi est gardé (jamais le mot de passe) : on
             # retrouve ainsi quel compte était visé, et d'où.
             journaliser_securite(
-                "connexion_echouee", f"identifiant : {identifiant[:120]}", utilisateur=user,
-                cible_type="User" if user is not None else None, cible_id=user.id if user is not None else None,
+                "connexion_echouee", f"identifiant : {identifiant[:120]}", utilisateur=premier,
+                cible_type="User" if premier is not None else None, cible_id=premier.id if premier is not None else None,
             )
             surveiller_echecs_de_connexion()
             flash("Identifiant ou mot de passe incorrect.", "error")
             return render_template("auth/connexion.html")
 
-        if user.echecs_connexion or user.bloque_jusqua:
-            user.echecs_connexion, user.bloque_jusqua = 0, None
-            db.session.commit()
+        for user in valides:
+            if user.echecs_connexion or user.bloque_jusqua:
+                user.echecs_connexion, user.bloque_jusqua = 0, None
+        db.session.commit()
 
-        if user.statut == "en_attente":
-            flash("Votre compte est en attente de validation par le secrétariat.", "warning")
-            return render_template("auth/connexion.html")
-
-        if user.statut == "refuse":
-            flash("Votre demande de compte a été refusée. Contactez l'école.", "error")
-            return render_template("auth/connexion.html")
-
-        if user.statut == "verrouille":
-            flash("Ce compte a été verrouillé. Contacte le développeur ou la direction pour le débloquer.", "error")
-            return render_template("auth/connexion.html")
-
-        # Retour direct à la page demandée avant la connexion (ex. le
-        # lien « Voir plus » d'un email d'annonce). On n'accepte qu'un
-        # chemin interne, jamais une adresse externe, pour ne pas servir
-        # de rebond vers un autre site (sept. 2026).
         destination = request.args.get("next") or request.form.get("next")
         if not (
             destination and destination.startswith("/") and not destination.startswith("//")
@@ -394,19 +397,47 @@ def connexion():
         ):
             destination = None
 
-        if exige_double_authentification(user) and not appareil_de_confiance(user):
-            from app.services import totp
-
-            if totp.active(user):
-                # Code de l'application du téléphone : rien à envoyer.
-                user.essais_code = 0
-                db.session.commit()
-                session["double_auth"] = {"id": user.id, "next": destination, "mode": "application"}
-                return redirect(url_for("auth.code_connexion"))
-            return _demander_code_connexion(user, destination)
-        return _ouvrir_session(user, destination)
+        # Même adresse et même mot de passe dans plusieurs écoles, sans être
+        # passé par le lien d'une école : on ne devine pas où entrer.
+        if len(valides) > 1:
+            flash("Votre adresse est inscrite dans plusieurs établissements : connectez-vous depuis le lien de votre établissement.", "warning")
+            return render_template("auth/connexion.html")
+        return _suite_connexion(valides[0], destination)
 
     return render_template("auth/connexion.html")
+
+
+def _comptes_par_email(email):
+    """Tous les comptes ayant cette adresse (une par école au plus)."""
+    return _comptes().filter_by(email=email).order_by(User.id).all()
+
+
+def _suite_connexion(user, destination):
+    """Après un mot de passe correct : statut du compte, double
+    authentification, ouverture de session."""
+    if user.statut == "en_attente":
+        flash("Votre compte est en attente de validation par le secrétariat.", "warning")
+        return render_template("auth/connexion.html")
+
+    if user.statut == "refuse":
+        flash("Votre demande de compte a été refusée. Contactez l'école.", "error")
+        return render_template("auth/connexion.html")
+
+    if user.statut == "verrouille":
+        flash("Ce compte a été verrouillé. Contactez le développeur ou la direction pour le débloquer.", "error")
+        return render_template("auth/connexion.html")
+
+    if exige_double_authentification(user) and not appareil_de_confiance(user):
+        from app.services import totp
+
+        if totp.active(user):
+            # Code de l'application du téléphone : rien à envoyer.
+            user.essais_code = 0
+            db.session.commit()
+            session["double_auth"] = {"id": user.id, "next": destination, "mode": "application"}
+            return redirect(url_for("auth.code_connexion"))
+        return _demander_code_connexion(user, destination)
+    return _ouvrir_session(user, destination)
 
 
 # ---------------------------------------------------- double authentification
@@ -488,7 +519,7 @@ def _envoyer_code_connexion(user):
 def _demander_code_connexion(user, destination):
     if not _envoyer_code_connexion(user):
         current_app.logger.warning("Code de connexion non envoyé à %s", user.email)
-        flash("Le code de connexion n'a pas pu partir par email. Réessaie dans quelques minutes.", "error")
+        flash("Le code de connexion n'a pas pu partir par email. Réessayez dans quelques minutes.", "error")
         return render_template("auth/connexion.html")
     session["double_auth"] = {"id": user.id, "next": destination, "essais": 0}
     return redirect(url_for("auth.code_connexion"))
@@ -550,7 +581,7 @@ def code_connexion():
         db.session.commit()
         if annule:
             session.pop("double_auth", None)
-            flash("Trop de codes faux. Reconnecte-toi pour recevoir un nouveau code.", "error")
+            flash("Trop de codes faux. Reconnectez-vous pour recevoir un nouveau code.", "error")
             return redirect(url_for("auth.connexion"))
         flash("Code invalide ou expiré.", "error")
     return render_template("auth/code_connexion.html", email=user.email, par_application=par_application)
@@ -568,7 +599,7 @@ def code_connexion_par_email():
         from app.services.journal import journaliser_securite
         journaliser_securite("code_par_email_au_lieu_de_l_application", user.email, utilisateur=user, cible_type="User", cible_id=user.id)
     else:
-        flash("Le code de connexion n'a pas pu partir par email. Réessaie dans quelques minutes.", "error")
+        flash("Le code de connexion n'a pas pu partir par email. Réessayez dans quelques minutes.", "error")
     return redirect(url_for("auth.code_connexion"))
 
 
@@ -583,7 +614,7 @@ def renvoyer_code_connexion():
     if _envoyer_code_connexion(user):
         flash("Nouveau code envoyé.", "info")
     else:
-        flash("Le code de connexion n'a pas pu partir par email. Réessaie dans quelques minutes.", "error")
+        flash("Le code de connexion n'a pas pu partir par email. Réessayez dans quelques minutes.", "error")
     return redirect(url_for("auth.code_connexion"))
 
 
@@ -604,9 +635,9 @@ def verification_email():
 
         if not user.verifier_code_2fa(code):
             if user.noter_code_faux(ESSAIS_CODE_MAX):
-                flash("Trop de codes faux : ce code est annulé. Demande un nouveau code.", "error")
+                flash("Trop de codes faux : ce code est annulé. Demandez un nouveau code.", "error")
             else:
-                flash("Code invalide ou expiré. Demande-en un nouveau si besoin.", "error")
+                flash("Code invalide ou expiré. Demandez-en un nouveau si besoin.", "error")
             db.session.commit()
             return render_template("auth/verification_email.html", email=user.email)
 
@@ -614,7 +645,7 @@ def verification_email():
         user.email_verifie = True
         db.session.commit()
         session.pop("id_en_attente_verification", None)
-        flash("Email vérifié. Ta demande de compte est transmise au secrétariat pour validation.", "info")
+        flash("Email vérifié. Votre demande de compte est transmise au secrétariat pour validation.", "info")
         return redirect(url_for("auth.connexion"))
 
     return render_template("auth/verification_email.html", email=user.email)
@@ -637,7 +668,7 @@ def renvoyer_code_verification():
         flash(f"Aucun service d'email configuré - code de vérification : {code}", "info")
     else:
         current_app.logger.warning("Code de vérification non renvoyé à %s", user.email)
-        flash("L'email n'a pas pu partir. Réessaie dans quelques minutes ou contacte l'école.", "error")
+        flash("L'email n'a pas pu partir. Réessayez dans quelques minutes ou contactez l'école.", "error")
     return redirect(url_for("auth.verification_email"))
 
 
@@ -688,22 +719,26 @@ def mot_de_passe_oublie():
 
     if request.method == "POST":
         identifiant = request.form.get("email", "").strip()
-        user = _comptes().filter_by(email=identifiant.lower()).first()
-        if not user:
+        comptes = _comptes_par_email(identifiant.lower())
+        if not comptes:
             # Un élève ne connaît généralement pas son email généré
             # automatiquement - il peut saisir son matricule à la place.
             eleve = _eleve_par_matricule(identifiant) if identifiant else None
             if eleve and eleve.compte:
-                user = eleve.compte
+                comptes = [eleve.compte]
 
-        if user is not None:
+        # Une même adresse peut avoir un compte dans plusieurs écoles :
+        # un lien par compte, chacun portant le nom de son école.
+        for user in comptes:
             destinataires = _destinataires_reset(user)
             token = generer_token_reset(user)
             lien = url_for("auth.reinitialiser", token=token, _external=True)
 
+            envoye = False
             if destinataires:
-                email_envoye = _envoyer_email_reset_multi(destinataires, user, lien)
-            if not email_envoye:
+                envoye = _envoyer_email_reset_multi(destinataires, user, lien)
+            email_envoye = email_envoye or envoye
+            if not envoye:
                 current_app.logger.warning("Lien de réinitialisation non envoyé pour %s", user.email)
                 if _secrets_a_l_ecran():
                     lien_reset = lien
@@ -712,13 +747,13 @@ def mot_de_passe_oublie():
         # et quelle qu'en soit la raison - ne jamais laisser deviner si un
         # email/matricule est enregistré dans la base.
         if email_envoye:
-            flash("Un email de réinitialisation vient de t'être envoyé.", "info")
+            flash("Un email de réinitialisation vient de vous être envoyé.", "info")
         elif not lien_reset:
             # Même message que le compte existe ou non : on ne révèle pas
             # quelles adresses sont inscrites.
             flash(
                 "Si un compte existe avec cet identifiant, un lien de réinitialisation a été envoyé "
-                "(au parent pour un compte élève). Sans email, adresse-toi au secrétariat.", "info",
+                "(au parent pour un compte élève). Sans email, adressez-vous au secrétariat.", "info",
             )
 
     return render_template("auth/mot_de_passe_oublie.html", lien_reset=lien_reset)
@@ -746,7 +781,7 @@ def reinitialiser(token):
             flash("Le mot de passe doit faire au moins 8 caractères.", "error")
             return render_template("auth/reinitialiser.html", token=token)
         elif mot_de_passe_courant(mot_de_passe):
-            flash("Ce mot de passe est trop courant : choisis-en un plus difficile à deviner.", "error")
+            flash("Ce mot de passe est trop courant : choisissez-en un plus difficile à deviner.", "error")
             return render_template("auth/reinitialiser.html", token=token)
 
         user.set_mot_de_passe(mot_de_passe)
@@ -758,7 +793,7 @@ def reinitialiser(token):
             cible_type="User", cible_id=user.id, adresse_ip=adresse_ip(),
         ))
         db.session.commit()
-        flash("Mot de passe réinitialisé. Tu peux te connecter.", "info")
+        flash("Mot de passe réinitialisé. Vous pouvez vous connecter.", "info")
         return redirect(url_for("auth.connexion"))
 
     return render_template("auth/reinitialiser.html", token=token)
@@ -772,7 +807,7 @@ def premiere_configuration():
     (sept. 2026). Se désactive automatiquement dès qu'un compte existe
     déjà dans la base, pour ne jamais pouvoir être réutilisée après coup."""
     if _comptes().count() > 0:
-        flash("La configuration initiale a déjà été faite - connecte-toi normalement.", "error")
+        flash("La configuration initiale a déjà été faite - connectez-vous normalement.", "error")
         return redirect(url_for("auth.connexion"))
 
     # Sur un serveur en ligne, le premier venu ne doit pas pouvoir se
@@ -806,13 +841,13 @@ def premiere_configuration():
             flash("Le mot de passe doit faire au moins 8 caractères.", "error")
             return render_template("auth/premiere_configuration.html", cle_requise=cle_requise)
         elif mot_de_passe_courant(mot_de_passe):
-            flash("Ce mot de passe est trop courant : choisis-en un plus difficile à deviner.", "error")
+            flash("Ce mot de passe est trop courant : choisissez-en un plus difficile à deviner.", "error")
             return render_template("auth/premiere_configuration.html", cle_requise=cle_requise)
 
         # Re-vérifié juste avant l'écriture, au cas où deux personnes
         # tenteraient la configuration en même temps.
         if _comptes().count() > 0:
-            flash("La configuration initiale a déjà été faite - connecte-toi normalement.", "error")
+            flash("La configuration initiale a déjà été faite - connectez-vous normalement.", "error")
             return redirect(url_for("auth.connexion"))
 
         user = User(nom_complet=nom_complet, email=email, role="developpeur", statut="actif", email_verifie=True)
@@ -820,7 +855,7 @@ def premiere_configuration():
         db.session.add(user)
         db.session.commit()
 
-        flash("Compte développeur créé. Tu peux te connecter.", "info")
+        flash("Compte développeur créé. Vous pouvez vous connecter.", "info")
         return redirect(url_for("auth.connexion"))
 
     return render_template("auth/premiere_configuration.html", cle_requise=cle_requise)

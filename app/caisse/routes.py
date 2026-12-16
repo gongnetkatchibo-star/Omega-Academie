@@ -87,7 +87,7 @@ def _lire_mouvement(types_permis):
     if valeurs["type"] not in types_permis:
         return valeurs, "Le type de mouvement est obligatoire."
     if not valeurs["recette"] and not valeurs["depense"]:
-        return valeurs, "Indique un montant en recette ou en dépense."
+        return valeurs, "Indiquez un montant en recette ou en dépense."
     if valeurs["recette"] and valeurs["depense"]:
         return valeurs, "Une ligne ne peut être à la fois une recette et une dépense - sépare-les en deux lignes."
     if valeurs["date"] > aujourd_hui():
@@ -126,7 +126,7 @@ def modifier(mouvement_id):
     ne jamais avoir deux écrans qui modifient la même donnée."""
     mouvement = db.get_or_404(MouvementCaisse, mouvement_id)
     if mouvement.automatique:
-        flash("Cette ligne vient d'un paiement de scolarité : corrige-la depuis la fiche Finances de l'élève.", "error")
+        flash("Cette ligne vient d'un paiement de scolarité : corrigez-la depuis la fiche Finances de l'élève.", "error")
         return redirect(url_for("caisse.liste"))
 
     from app.services.paiements import periode_close

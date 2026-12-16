@@ -144,7 +144,7 @@ def preter(livre_id):
         user = User.query.filter(User.id == _entier(emprunteur[1:]), User.statut == "actif",
                                  User.role.notin_(["eleve", "parent"])).first()
     if eleve is None and user is None:
-        flash("Choisis la personne qui emprunte le livre.", "error")
+        flash("Choisissez la personne qui emprunte le livre.", "error")
     elif livre_obj.disponibles < 1:
         flash("Aucun exemplaire disponible.", "error")
     else:

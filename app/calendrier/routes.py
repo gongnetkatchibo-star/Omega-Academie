@@ -86,7 +86,7 @@ def _lire_formulaire(evenement):
     debut = date_du_formulaire("date_debut", facultative=True)
     fin = date_du_formulaire("date_fin", facultative=True) or debut
     if not titre or type_evenement not in LIBELLES_EVENEMENT or not debut:
-        return "Indique le titre, le type et la date de début."
+        return "Indiquez le titre, le type et la date de début."
     if fin < debut:
         return "La date de fin ne peut pas précéder la date de début."
     evenement.titre = titre[:150]

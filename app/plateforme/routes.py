@@ -159,7 +159,7 @@ def nouvelle():
         if len(mdp_fondateur) < 8:
             erreurs.append("Le mot de passe provisoire du fondateur doit faire au moins 8 caractères.")
         existe = db.session.execute(
-            select(User).where(User.email == email_fondateur).execution_options(tous_etablissements=True)
+            select(User).where(User.email == email_fondateur, User.ecole_id.is_(None)).execution_options(tous_etablissements=True)
         ).first()
         if existe:
             erreurs.append("Un compte existe déjà avec cet email.")
@@ -232,7 +232,7 @@ def restaurer(ecole_id):
         if request.form.get("confirmation", "").strip().lower() != attendu:
             flash("Confirmation incorrecte : rien n'a été modifié.", "error")
         elif not fichier or not fichier.filename:
-            flash("Choisis le fichier de sauvegarde (.zip).", "error")
+            flash("Choisissez le fichier de sauvegarde (.zip).", "error")
         else:
             try:
                 with zipfile.ZipFile(fichier.stream) as archive:
@@ -240,7 +240,7 @@ def restaurer(ecole_id):
                 if not archive_de_cette_ecole(ecole, donnees) and request.form.get("autre_ecole") != "on":
                     raise ErreurRestauration(
                         f"Cette sauvegarde est celle de « {(donnees.get('ecole') or {}).get('nom', '?')} », pas de « {ecole.nom} ». "
-                        "Coche « Restaurer quand même » si c'est voulu (migration vers une nouvelle école)."
+                        "Cochez « Restaurer quand même » si c'est voulu (migration vers une nouvelle école)."
                     )
                 # Seule une signature valide prouve que l'archive est intacte :
                 # une archive sans signature est refusée comme une archive
@@ -250,10 +250,10 @@ def restaurer(ecole_id):
                 if etat_signature is not True and request.form.get("ignorer_signature") != "on":
                     raise ErreurRestauration(
                         "La signature de cette sauvegarde ne correspond pas : elle a été modifiée, ou produite par un autre serveur. "
-                        "Coche « Ignorer la signature » seulement si tu es sûr de sa provenance."
+                        "Cochez « Ignorer la signature » seulement si vous êtes sûr de sa provenance."
                         if etat_signature is False else
                         "Cette sauvegarde ne porte pas de signature : impossible de vérifier qu'elle n'a pas été modifiée. "
-                        "Coche « Ignorer la signature » seulement si tu es sûr de sa provenance."
+                        "Cochez « Ignorer la signature » seulement si vous êtes sûr de sa provenance."
                     )
                 bilan = restaurer_ecole(ecole, donnees)
             except zipfile.BadZipFile:
@@ -283,7 +283,7 @@ def entrer(ecole_id):
     # l'administrateur de la plateforme est entré.
     _journaliser(ecole.id, "entree_plateforme", f"{current_user.nom_complet} (administration de la plateforme) est entré dans l'école")
     db.session.commit()
-    flash(f"Tu travailles maintenant dans « {ecole.nom} ».", "info")
+    flash(f"Vous travaillez maintenant dans « {ecole.nom} ».", "info")
     return redirect(url_for("main.index"))
 
 

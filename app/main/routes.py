@@ -358,11 +358,11 @@ def mot_de_passe_provisoire():
         if len(nouveau) < 8:
             flash("Le nouveau mot de passe doit faire au moins 8 caractères.", "error")
         elif mot_de_passe_courant(nouveau):
-            flash("Ce mot de passe est trop courant : choisis-en un plus difficile à deviner.", "error")
+            flash("Ce mot de passe est trop courant : choisissez-en un plus difficile à deviner.", "error")
         elif nouveau != confirmation:
             flash("Les deux saisies du nouveau mot de passe ne correspondent pas.", "error")
         elif current_user.verifier_mot_de_passe(nouveau):
-            flash("Choisis un mot de passe différent du mot de passe provisoire.", "error")
+            flash("Choisissez un mot de passe différent du mot de passe provisoire.", "error")
         else:
             from app.services.journal import journaliser
             from flask_login import login_user
@@ -387,7 +387,7 @@ def changer_mot_de_passe():
     elif len(nouveau) < 8:
         flash("Le nouveau mot de passe doit faire au moins 8 caractères.", "error")
     elif mot_de_passe_courant(nouveau):
-        flash("Ce mot de passe est trop courant : choisis-en un plus difficile à deviner.", "error")
+        flash("Ce mot de passe est trop courant : choisissez-en un plus difficile à deviner.", "error")
     elif nouveau != confirmation:
         flash("Les deux saisies du nouveau mot de passe ne correspondent pas.", "error")
     elif nouveau == actuel:
@@ -400,7 +400,7 @@ def changer_mot_de_passe():
         db.session.commit()
         # Les autres appareils sont déconnectés ; celui-ci reste connecté.
         login_user(current_user._get_current_object())
-        flash("Mot de passe modifié. Tes autres appareils ont été déconnectés.", "info")
+        flash("Mot de passe modifié. Vos autres appareils ont été déconnectés.", "info")
     return redirect(url_for("main.profil"))
 
 

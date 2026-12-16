@@ -5,7 +5,7 @@
   {% if not profil %}
     {{ etat_vide("Aucun profil enseignant associé à votre compte pour l'instant - contactez la direction.") }}
   {% elif not classes %}
-    {{ etat_vide("Aucune classe ne t'est encore attribuée.") }}
+    {{ etat_vide("Aucune classe ne vous est encore attribuée.") }}
   {% else %}
     <div class="grille-cartes">
       {% for c in classes %}

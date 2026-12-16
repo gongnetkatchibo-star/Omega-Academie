@@ -48,8 +48,8 @@
         </tbody>
       </table>
     </div>
-    {% if current_user.role == "fondateur" %}<p class="lien-secondaire">{{ _("Tu règles les rôles placés sous le tien, pour les modules auxquels tu as toi-même accès. Ton propre rôle et les zones techniques se règlent avec l'administrateur de la plateforme.") }}</p>
-    {% elif current_user.role == "secretaire" %}<p class="lien-secondaire">{{ _("Tu règles les rôles des enseignants, des élèves, des parents et du personnel, pour les modules qui ne touchent pas aux finances. Le reste se règle avec la direction.") }}</p>{% endif %}
+    {% if current_user.role == "fondateur" %}<p class="lien-secondaire">{{ _("Vous réglez les rôles placés sous le vôtre, pour les modules auxquels vous avez vous-même accès. Votre propre rôle et les zones techniques se règlent avec l'administrateur de la plateforme.") }}</p>
+    {% elif current_user.role == "secretaire" %}<p class="lien-secondaire">{{ _("Vous réglez les rôles des enseignants, des élèves, des parents et du personnel, pour les modules qui ne touchent pas aux finances. Le reste se règle avec la direction.") }}</p>{% endif %}
     <button type="submit" class="bouton bouton-plein" style="margin-top:16px;">{{ _("Enregistrer les permissions") }}</button>
   </form>
 

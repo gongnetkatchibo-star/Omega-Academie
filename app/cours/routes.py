@@ -373,12 +373,12 @@ def _lire_activite(activite):
         periode = request.form.get("periode") or None
         activite.periode = periode if periode in periodes() else None
         if activite.compte_bulletin and not activite.periode:
-            return "Choisis la période du bulletin où compte cette note."
+            return "Choisissez la période du bulletin où compte cette note."
     if activite.type == "devoir":
         activite.remise_texte = request.form.get("remise_texte") == "1"
         activite.remise_fichier = request.form.get("remise_fichier") == "1"
         if not (activite.remise_texte or activite.remise_fichier):
-            return "Choisis au moins une façon de rendre le devoir (texte ou fichier)."
+            return "Choisissez au moins une façon de rendre le devoir (texte ou fichier)."
     if activite.type == "quiz":
         duree = int(_nombre("duree_minutes", 0, 0, 300))
         activite.duree_minutes = duree or None
@@ -417,9 +417,9 @@ def ajouter_activite(section_id, type_):
             "fichiers", EXTENSIONS_IMAGES if type_ == "etiquette" else EXTENSIONS_BIBLIOTHEQUE)
         erreur = erreur or erreur_fichiers
         if not erreur and type_ in ("fichier", "dossier") and not fichiers:
-            erreur = "Ajoute au moins un fichier."
+            erreur = "Ajoutez au moins un fichier."
         if not erreur and type_ == "fichier" and len(fichiers) > 1:
-            erreur = "Un seul fichier : pour plusieurs fichiers, choisis « Dossier »."
+            erreur = "Un seul fichier : pour plusieurs fichiers, choisissez « Dossier »."
         if erreur:
             return _formulaire(activite, section, erreur)
         activite.position = max((a.position for a in section.activites), default=-1) + 1
@@ -429,7 +429,7 @@ def ajouter_activite(section_id, type_):
         if type_ == "livre":
             return redirect(url_for("cours.activite", activite_id=activite.id))
         if type_ == "quiz":
-            flash("Quiz créé : ajoute maintenant ses questions.", "info")
+            flash("Quiz créé : ajoutez maintenant ses questions.", "info")
             return redirect(url_for("cours.activite", activite_id=activite.id))
         return redirect(url_for("cours.voir", cours_id=section.cours_id) + f"#section-{section.position}")
     return _formulaire(activite, section)
@@ -684,7 +684,7 @@ def remettre(activite_id):
         flash(erreur, "error")
         return retour
     if not texte and not fichiers and not (remise and remise.nom_fichier):
-        flash("Écris une réponse ou joins un fichier.", "error")
+        flash("Écrivez une réponse ou joignez un fichier.", "error")
         return retour
     if remise is None:
         remise = RemiseDevoir(activite_id=activite.id, eleve_id=eleve.id)
@@ -695,7 +695,7 @@ def remettre(activite_id):
     remise.date_remise = maintenant()
     regles.marquer_acheve(activite, eleve)
     db.session.commit()
-    flash("Devoir rendu. Tu peux le modifier jusqu'à la correction.", "info")
+    flash("Devoir rendu. Vous pouvez le modifier jusqu'à la correction.", "info")
     return retour
 
 
@@ -808,7 +808,7 @@ def ajouter_question(activite_id):
             flash("Une question à choix multiples demande au moins deux réponses.", "error")
             return retour
         if not any(c.correct for c in choix):
-            flash("Coche au moins une bonne réponse.", "error")
+            flash("Cochez au moins une bonne réponse.", "error")
             return retour
         question.choix = choix
         question.plusieurs_reponses = sum(1 for c in choix if c.correct) > 1
@@ -842,7 +842,7 @@ def commencer_quiz(activite_id):
         flash("Ce quiz n'est pas ouvert.", "error")
         return redirect(url_for("cours.activite", activite_id=activite.id))
     if contexte["essais_restants"] == 0:
-        flash("Tu as utilisé tous tes essais.", "error")
+        flash("Vous avez utilisé tous vos essais.", "error")
         return redirect(url_for("cours.activite", activite_id=activite.id))
     tentative = TentativeQuiz(activite_id=activite.id, eleve_id=eleve.id, debut=maintenant())
     db.session.add(tentative)

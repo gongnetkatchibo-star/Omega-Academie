@@ -134,7 +134,7 @@ def nouveau():
             erreur = "Les retenues dépassent le salaire : le net à payer doit rester positif."
         elif employe.id == current_user.id and current_user.role not in ("fondateur", "developpeur"):
             # Séparation des tâches : personne n'enregistre son propre salaire.
-            erreur = "Ton propre salaire est enregistré par la direction, pas par toi-même."
+            erreur = "Votre propre salaire est enregistré par la direction, pas par vous-même."
         elif Salaire.query.filter_by(personnel_id=personnel_id, mois=mois, annee=annee).first():
             erreur = f"Un salaire existe déjà pour {employe.nom_complet} sur cette période."
 
@@ -174,7 +174,7 @@ def marquer_paye(salaire_id):
         db.select(Salaire).where(Salaire.id == salaire_id).with_for_update()
     ).scalar_one_or_none() or abort(404)
     if salaire.personnel_id == current_user.id and current_user.role not in ("fondateur", "developpeur"):
-        flash("Ton propre salaire est marqué payé par la direction, pas par toi-même.", "error")
+        flash("Votre propre salaire est marqué payé par la direction, pas par vous-même.", "error")
         return redirect(url_for("salaires.liste"))
     deja = MouvementCaisse.query.filter_by(origine_module="salaires", origine_id=salaire.id).first()
     if salaire.statut == "paye" or deja:

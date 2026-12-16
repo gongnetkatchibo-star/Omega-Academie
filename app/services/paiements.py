@@ -162,7 +162,7 @@ def controler_montant(eleve, echeance, frais_annexe, montant, annee=None, sauf_p
     if montant > reste:
         from app.services.notifications import montant_fcfa
         if reste <= 0:
-            return "Cette échéance est déjà entièrement payée : choisis une autre échéance."
+            return "Cette échéance est déjà entièrement payée : choisissez une autre échéance."
         return f"Le montant dépasse ce qui reste dû sur cette échéance ({montant_fcfa(reste)})."
     return None
 
@@ -205,7 +205,7 @@ def doublon_recent(eleve, echeance, frais_annexe, montant, mode, utilisateur, an
         return None
     return (
         f"Ce paiement vient déjà d'être enregistré (reçu {identique.numero_recu}) : il n'a pas été compté une deuxième fois. "
-        "S'il s'agit bien d'un second versement identique, recommence dans une minute."
+        "S'il s'agit bien d'un second versement identique, recommencez dans une minute."
     )
 
 

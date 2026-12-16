@@ -6,7 +6,7 @@
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}<ul class="flashes">{% for category, message in messages %}<li class="flash-{{ category }}">{{ _(message) }}</li>{% endfor %}</ul>{% endif %}
   {% endwith %}
-  <p>{{ _("La photo du dossier sert à la carte d'élève. Depuis un téléphone, « Photo » ouvre l'appareil photo : passe dans la classe et photographie chaque élève.") }}</p>
+  <p>{{ _("La photo du dossier sert à la carte d'élève. Depuis un téléphone, « Photo » ouvre l'appareil photo : passez dans la classe et photographiez chaque élève.") }}</p>
 
   <form method="get" class="barre-recherche" role="search">
     <select name="classe_id" aria-label="{{ _("Classe") }}" required>
@@ -44,7 +44,7 @@
     {% endif %}
 
     <h2>{{ _("Ajouter plusieurs photos d'un coup") }}</h2>
-    <p>{{ _("Nomme chaque fichier avec le matricule de l'élève (par exemple OA26-CM2-004.jpg) ou avec son nom complet, puis sélectionne-les tous. Chaque photo est rangée dans le bon dossier ; les photos sont réduites avant l'envoi.") }}</p>
+    <p>{{ _("Nommez chaque fichier avec le matricule de l'élève (par exemple OA26-CM2-004.jpg) ou avec son nom complet, puis sélectionnez-les tous. Chaque photo est rangée dans le bon dossier ; les photos sont réduites avant l'envoi.") }}</p>
     <form id="import-photos" method="post" enctype="multipart/form-data" action="{{ url_for('eleves.importer_photos') }}" class="formulaire-etroit">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       {% if classe %}<input type="hidden" name="classe_id" value="{{ classe.id }}">{% endif %}

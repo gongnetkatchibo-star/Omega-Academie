@@ -51,14 +51,20 @@ STATUTS = ["en_attente", "actif", "refuse", "verrouille"]
 
 class User(AppartientEcole, UserMixin, db.Model):
     __tablename__ = "users"
+    __table_args__ = (
+        db.UniqueConstraint("ecole_id", "email", name="uq_users_ecole_email"),
+        db.UniqueConstraint("ecole_id", "telephone", name="uq_users_ecole_telephone"),
+    )
 
     id = db.Column(db.Integer, primary_key=True)
     nom_complet = db.Column(db.String(120), nullable=False)
     prenom = db.Column(db.String(60))
     nom = db.Column(db.String(60))
     profession = db.Column(db.String(100))
-    email = db.Column(db.String(120), unique=True, nullable=False, index=True)
-    telephone = db.Column(db.String(30), unique=True, index=True)
+    # Une même adresse (ou un même numéro) peut avoir un compte dans plusieurs
+    # écoles : l'unicité se vérifie par école (index uq_users_ecole_*).
+    email = db.Column(db.String(120), nullable=False, index=True)
+    telephone = db.Column(db.String(30), index=True)
     genre = db.Column(db.String(1))
     mot_de_passe_hash = db.Column(db.String(255), nullable=False)
     role = db.Column(db.String(40), nullable=False)

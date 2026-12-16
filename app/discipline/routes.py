@@ -77,9 +77,9 @@ def nouveau():
         minutes = request.form.get("minutes", type=int)
         duree = request.form.get("duree_jours", type=int)
         if eleve is None or type_incident not in LIBELLES_INCIDENT:
-            flash("Choisis l'élève et le type.", "error")
+            flash("Choisissez l'élève et le type.", "error")
         elif type_incident != "retard" and not motif:
-            flash("Précise le motif.", "error")
+            flash("Précisez le motif.", "error")
         else:
             incident = Incident(
                 eleve_id=eleve.id, classe_id=eleve.classe_id, date=date_du_formulaire("date"),

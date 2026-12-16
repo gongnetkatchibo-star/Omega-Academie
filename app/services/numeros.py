@@ -137,11 +137,11 @@ def verifier_numero(saisie):
     if not saisie:
         return "", None
     if _SEPARATEURS.search(saisie):
-        return saisie, "Un seul numéro par champ : mets le second dans « Autre numéro » (pas de « / » entre deux numéros)."
+        return saisie, "Un seul numéro par champ : mettez le second dans « Autre numéro » (pas de « / » entre deux numéros)."
     ecole = ecole_courante()
     numero = normaliser_numero(saisie, ecole.pays if ecole else None)
     if numero is None:
-        return saisie, f"Le numéro « {saisie} » n'est pas valide pour le pays de l'école : vérifie le nombre de chiffres."
+        return saisie, f"Le numéro « {saisie} » n'est pas valide pour le pays de l'école : vérifiez le nombre de chiffres."
     return numero, None
 
 

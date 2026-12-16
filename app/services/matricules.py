@@ -238,10 +238,10 @@ def changer(eleve, saisie, echanger=False):
     if titulaire is not None and titulaire.id != eleve.id:
         if titulaire.classe_id != eleve.classe_id:
             return (f"Le matricule {nouveau} est déjà porté par {titulaire.nom_complet}, en {titulaire.classe.nom}. "
-                    "Change d'abord le sien, ou utilise la page Établissement › Matricules.")
+                    "Changez d'abord le sien, ou utilisez la page Établissement › Matricules.")
         if not echanger:
             return (f"Le matricule {nouveau} est déjà porté par {titulaire.nom_complet}. "
-                    "Coche « Échanger » pour que les deux élèves échangent leurs numéros.")
+                    "Cochez « Échanger » pour que les deux élèves échangent leurs numéros.")
         lot[titulaire.id] = eleve.matricule
     _, erreurs = appliquer(eleve.classe, lot)
     return erreurs[0] if erreurs else None

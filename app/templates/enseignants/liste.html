@@ -19,17 +19,25 @@
   {% endif %}
 
   {% if enseignants %}
-    <ul class="liste-demandes">
-      {% for e in enseignants %}
-        <li class="carte-demande">
-          <div class="infos">
-            <strong>{{ e.nom_complet }}</strong>
-            <span>{{ _(e.user.genre|genre_libelle) }} - {{ e.specialite or _("Spécialité non précisée") }} - {{ e.affectations|length }} {{ _("classe(s)") }}</span>
-          </div>
-          <div class="actions"><a href="{{ url_for('enseignants.detail', enseignant_id=e.id) }}">{{ _("Voir") }}</a></div>
-        </li>
-      {% endfor %}
-    </ul>
+    <section class="panneau">
+      <h2 class="titre-panneau">{{ enseignants|length }} {{ _("enseignant(s)") }}</h2>
+      <table class="table">
+        <thead><tr><th>{{ _("N°") }}</th><th>{{ _("Nom et prénom") }}</th><th>{{ _("Sexe") }}</th><th>{{ _("Spécialité") }}</th><th>{{ _("Téléphone") }}</th><th>{{ _("Classes") }}</th><th></th></tr></thead>
+        <tbody>
+          {% for e in enseignants %}
+            <tr>
+              <td class="col-rang">{{ loop.index }}</td>
+              <td><a class="lien-eleve" href="{{ url_for('enseignants.detail', enseignant_id=e.id) }}"><span class="initiales-rondes">{{ e.nom_complet|initiales }}</span><span>{{ e.nom_complet }}</span></a></td>
+              <td>{{ _(e.user.genre|genre_libelle) if e.user and e.user.genre else "—" }}</td>
+              <td>{{ e.specialite or _("Non précisée") }}</td>
+              <td>{{ (e.user.telephone if e.user and e.user.telephone and not e.user.telephone.startswith("auto") else "") or "—" }}</td>
+              <td>{% set noms = e.affectations|map(attribute="classe")|select|map(attribute="nom")|unique|list %}{{ noms|join(", ") if noms else _("Aucune") }}</td>
+              <td><a class="lien-action" href="{{ url_for('enseignants.detail', enseignant_id=e.id) }}">{{ _("Voir la fiche") }}</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
   {% else %}
     {{ etat_vide("Aucun profil enseignant pour l'instant.") }}
   {% endif %}

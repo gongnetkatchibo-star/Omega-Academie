@@ -18,7 +18,7 @@
         {% endfor %}
       </fieldset>
     {% endfor %}
-    <button type="submit" class="bouton bouton-plein" onclick="return confirm({{ _('Envoyer tes réponses ? Tu ne pourras plus les modifier.')|tojson|forceescape }});">{{ _("Terminer et envoyer") }}</button>
+    <button type="submit" class="bouton bouton-plein" onclick="return confirm({{ _('Envoyer vos réponses ? Vous ne pourrez plus les modifier.')|tojson|forceescape }});">{{ _("Terminer et envoyer") }}</button>
   </form>
   {% if fin %}
     <script>

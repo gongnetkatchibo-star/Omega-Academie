@@ -23,13 +23,13 @@
                              "livre": "Présentation du livre (facultatif)"}.get(t, "Description (facultatif)") %}
     <label>{{ _(libelle_texte) }}
       <textarea name="contenu" rows="{{ 14 if t == 'page' else 5 }}" {% if t == "page" %}required{% endif %}>{{ activite.contenu or "" }}</textarea>
-      <small>{{ _("Laisse une ligne vide entre deux paragraphes. Les liens https:// deviennent cliquables.") }}</small></label>
+      <small>{{ _("Laissez une ligne vide entre deux paragraphes. Les liens https:// deviennent cliquables.") }}</small></label>
 
     {% if t in ("fichier", "dossier", "etiquette") %}
       <label>{{ _({"fichier": "Fichier", "dossier": "Fichiers du dossier", "etiquette": "Image (facultatif)"}[t]) }}
         <input type="file" name="fichiers" {% if t == "dossier" %}multiple{% endif %}
                {% if t == "etiquette" %}accept="image/*"{% endif %} {% if nouveau and t != "etiquette" %}required{% endif %}>
-        <small>{{ _("20 Mo au maximum par envoi.") }}{% if t == "dossier" %} {{ _("Tu peux en choisir plusieurs d'un coup.") }}{% endif %}</small></label>
+        <small>{{ _("20 Mo au maximum par envoi.") }}{% if t == "dossier" %} {{ _("Vous pouvez en choisir plusieurs d'un coup.") }}{% endif %}</small></label>
       {% if activite.fichiers %}
         <ul class="cours-fichiers">
           {% for f in activite.fichiers %}

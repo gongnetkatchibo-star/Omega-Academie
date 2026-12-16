@@ -99,7 +99,7 @@ def importer():
     if request.method == "POST":
         fichier = request.files.get("fichier")
         if not fichier or not fichier.filename:
-            erreurs = ["Choisis le fichier Excel à importer."]
+            erreurs = ["Choisissez le fichier Excel à importer."]
         elif not fichier.filename.lower().endswith(".xlsx"):
             erreurs = ["Le fichier doit être au format Excel (.xlsx)."]
         else:
@@ -724,7 +724,7 @@ def radier(eleve_id):
         abort(403)
     motif = request.form.get("motif_depart", "")
     if not eleve.actif or motif not in LIBELLES_MOTIF_DEPART:
-        flash("Choisis le motif du départ.", "error")
+        flash("Choisissez le motif du départ.", "error")
         return redirect(url_for("eleves.detail", eleve_id=eleve.id))
     eleve.actif = False
     eleve.date_depart = date_du_formulaire("date_depart")
@@ -775,7 +775,7 @@ def supprimer(eleve_id):
     raisons = _empechements_de_suppression(eleve)
     if raisons:
         flash(f"{eleve.nom_complet} a {' et '.join(raisons)} : son dossier ne peut pas être supprimé. "
-              "Enregistre plutôt son départ (fiche de l'élève) : il quitte les listes et tout est conservé.", "error")
+              "Enregistrez plutôt son départ (fiche de l'élève) : il quitte les listes et tout est conservé.", "error")
         return redirect(url_for("eleves.detail", eleve_id=eleve.id))
 
     nom, matricule, compte = eleve.nom_complet, eleve.matricule, eleve.compte
@@ -813,7 +813,7 @@ def reintegrer(eleve_id):
     annee = Eleve.annee_scolaire_courante()
     classe = db.session.get(Classe, request.form.get("classe_id", type=int) or 0)
     if eleve.actif or classe is None or classe.annee_scolaire != annee or not classe_dans_le_cycle(classe, cycle):
-        flash("Choisis une classe de l'année en cours.", "error")
+        flash("Choisissez une classe de l'année en cours.", "error")
         return redirect(url_for("eleves.detail", eleve_id=eleve.id))
     if classe.id != eleve.classe_id or not any(h.annee_scolaire == annee for h in eleve.historique):
         db.session.add(HistoriqueScolaire(eleve_id=eleve.id, classe_id=classe.id, annee_scolaire=annee, resultat="en_cours"))
@@ -840,11 +840,11 @@ def ajouter_parent(eleve_id):
     if not parent:
         flash("Compte introuvable ou pas encore actif.", "error")
     elif parent.id == current_user.id:
-        flash("Tu ne peux pas te lier toi-même à un élève : un autre membre de la direction ou du secrétariat doit le faire.", "error")
+        flash("Vous ne pouvez pas vous lier vous-même à un élève : un autre membre de la direction ou du secrétariat doit le faire.", "error")
     elif parent in eleve.parents:
         flash(f"{parent.nom_complet} est déjà lié à {eleve.nom_complet}.", "error")
     elif len(eleve.parents) >= MAX_PARENTS_PAR_ELEVE:
-        flash(f"Un élève ne peut avoir plus de {MAX_PARENTS_PAR_ELEVE} parents liés. Retire d'abord un parent existant.", "error")
+        flash(f"Un élève ne peut avoir plus de {MAX_PARENTS_PAR_ELEVE} parents liés. Retirez d'abord un parent existant.", "error")
     else:
         eleve.parents.append(parent)
         # Le dossier se complète automatiquement avec les informations du
@@ -998,7 +998,7 @@ def passage(eleve_id):
 
     suivantes = sorted({c.annee_scolaire for c in Classe.query.filter(Classe.annee_scolaire > annee).all()})
     if not suivantes:
-        flash("L'année scolaire suivante n'existe pas encore : démarre-la depuis « Classes », puis reviens ici.", "error")
+        flash("L'année scolaire suivante n'existe pas encore : démarrez-la depuis « Classes », puis revenez ici.", "error")
         return redirect(url_for("eleves.detail", eleve_id=eleve.id))
     candidates = Classe.query.filter_by(niveau=classe_actuelle.niveau + 1, annee_scolaire=suivantes[0]).order_by(Classe.nom).all()
     classe_suivante = _classe_choisie(candidates, None, classe_actuelle)
@@ -1020,7 +1020,7 @@ def passage(eleve_id):
     if reussite is None:
         flash(
             f"Impossible de déterminer l'admission automatiquement : aucune note "
-            f"enregistrée pour {eleve.nom_complet} cette année. Saisis d'abord ses notes.",
+            f"enregistrée pour {eleve.nom_complet} cette année. Saisissez d'abord ses notes.",
             "error",
         )
         return redirect(url_for("eleves.detail", eleve_id=eleve.id))
@@ -1031,7 +1031,7 @@ def passage(eleve_id):
         db.session.commit()
         flash(
             f"{eleve.nom_complet} n'atteint pas la moyenne requise ({moyenne} - "
-            f"seuil {seuil_reussite_pour_classe(classe_actuelle)}) : utilise « Passage de classe » "
+            f"seuil {seuil_reussite_pour_classe(classe_actuelle)}) : utilisez « Passage de classe » "
             f"pour l'inscrire comme redoublant dans l'année suivante.",
             "error",
         )

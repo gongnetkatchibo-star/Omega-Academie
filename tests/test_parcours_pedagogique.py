@@ -70,7 +70,7 @@ def test_de_l_affectation_au_cahier_de_textes(client, db, creer_utilisateur, cre
     r = client.post(f"/cahier-de-textes/classe/{classe.id}", data=dict(seance, date_rendu=(jour - timedelta(days=1)).isoformat()), follow_redirects=True)
     assert "ne peut pas précéder la séance" in r.data.decode()
     r = client.post(f"/cahier-de-textes/classe/{classe.id}", data=dict(seance, matiere="Anglais"), follow_redirects=True)
-    assert "Choisis une de tes matières" in r.data.decode() and SeanceCahier.query.count() == 1
+    assert "Choisissez une de vos matières" in r.data.decode() and SeanceCahier.query.count() == 1
     # Une classe où il n'enseigne pas lui est fermée.
     assert client.get(f"/cahier-de-textes/classe/{autre.id}").status_code == 403
     identifiant = SeanceCahier.query.one().id

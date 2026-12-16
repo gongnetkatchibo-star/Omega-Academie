@@ -10,24 +10,24 @@
   {% endwith %}
 
   {% if active %}
-    <p>{{ _("Activée : un code de l'application de ton téléphone est demandé à chaque connexion.") }}</p>
-    <p class="lien-secondaire">{{ _("Téléphone changé ou perdu : retire-la ici, puis active-la de nouveau avec le nouveau téléphone.") }}</p>
+    <p>{{ _("Activée : un code de l'application de votre téléphone est demandé à chaque connexion.") }}</p>
+    <p class="lien-secondaire">{{ _("Téléphone changé ou perdu : retirez-la ici, puis activez-la de nouveau avec le nouveau téléphone.") }}</p>
     <form method="post" class="formulaire-etroit" autocomplete="off" onsubmit="return confirm({{ _("Retirer la double vérification de ce compte ?")|tojson|forceescape }});">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="action" value="retirer">
       <label>{{ _("Mot de passe actuel") }}
-        {{ champ_mot_de_passe("mot_de_passe", autocomplete="current-password") }}
+        {{ champ_mot_de_passe("mot_de_passe", autocomplete="off") }}
       </label>
       <button type="submit" class="bouton-danger">{{ _("Retirer la double vérification") }}</button>
     </form>
   {% elif secret %}
     <ol>
-      <li>{{ _("Installe sur ton téléphone une application de codes : Google Authenticator ou Microsoft Authenticator (gratuites).") }}</li>
-      <li>{{ _("Dans l'application, choisis « Ajouter un compte » puis scanne ce code QR.") }}</li>
-      <li>{{ _("Saisis ci-dessous le code à 6 chiffres que l'application affiche.") }}</li>
+      <li>{{ _("Installez sur votre téléphone une application de codes : Google Authenticator ou Microsoft Authenticator (gratuites).") }}</li>
+      <li>{{ _("Dans l'application, choisissez « Ajouter un compte » puis scanne ce code QR.") }}</li>
+      <li>{{ _("Saisissez ci-dessous le code à 6 chiffres que l'application affiche.") }}</li>
     </ol>
     <p><img src="{{ qr }}" alt="{{ _("Code QR à scanner avec l'application de codes") }}" width="220" height="220"></p>
-    <p class="lien-secondaire">{{ _("Impossible de scanner ? Saisis cette clé dans l'application :") }} <strong dir="ltr">{{ secret }}</strong></p>
+    <p class="lien-secondaire">{{ _("Impossible de scanner ? Saisissez cette clé dans l'application :") }} <strong dir="ltr">{{ secret }}</strong></p>
     <form method="post" class="formulaire-etroit" autocomplete="off">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="action" value="confirmer">
@@ -36,15 +36,15 @@
       </label>
       <button type="submit" class="bouton bouton-plein">{{ _("Activer") }}</button>
     </form>
-    <p class="lien-secondaire">{{ _("Ne montre ce code QR à personne : il permet de fabriquer tes codes de connexion.") }}</p>
+    <p class="lien-secondaire">{{ _("Ne montrez ce code QR à personne : il permet de fabriquer vos codes de connexion.") }}</p>
   {% else %}
-    <p>{{ _("Protège ton compte même si ton mot de passe est découvert : à la connexion, un code affiché par une application de ton téléphone est demandé.") }}</p>
-    <p>{{ _("Le code se calcule sur le téléphone, sans réseau ni email. Sans ton téléphone, un code par email reste possible.") }}</p>
+    <p>{{ _("Protégez votre compte même si votre mot de passe est découvert : à la connexion, un code affiché par une application de votre téléphone est demandé.") }}</p>
+    <p>{{ _("Le code se calcule sur le téléphone, sans réseau ni email. Sans votre téléphone, un code par email reste possible.") }}</p>
     <form method="post" class="formulaire-etroit" autocomplete="off">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="action" value="preparer">
       <label>{{ _("Mot de passe actuel") }}
-        {{ champ_mot_de_passe("mot_de_passe", autocomplete="current-password") }}
+        {{ champ_mot_de_passe("mot_de_passe", autocomplete="off") }}
       </label>
       <button type="submit" class="bouton bouton-plein">{{ _("Commencer") }}</button>
     </form>

@@ -147,7 +147,7 @@ def reporter_au_bulletin(activite):
     classe = cours.classe
     annee = classe.annee_scolaire
     if not activite.periode:
-        return "Choisis la période du bulletin où compte cette note."
+        return "Choisissez la période du bulletin où compte cette note."
     if periode_fermee(annee, activite.periode):
         return "La période choisie est clôturée : la note n'a pas été reportée au bulletin."
     profil = current_user.profil_enseignant if current_user.role == "enseignant" else None

@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% from "_macros.html" import champ_mot_de_passe %}
-{% block title %}{{ _("Choisis ton mot de passe") }}{% endblock %}
+{% block title %}{{ _("Choisissez votre mot de passe") }}{% endblock %}
 {% block content %}
-  <h1>{{ _("Choisis ton mot de passe") }}</h1>
+  <h1>{{ _("Choisissez votre mot de passe") }}</h1>
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}<ul class="flashes">{% for category, message in messages %}<li class="flash-{{ category }}">{{ _(message) }}</li>{% endfor %}</ul>{% endif %}
   {% endwith %}
-  <p>{{ _("Ton compte a été créé par l'administration avec un mot de passe provisoire. Pour continuer, choisis ton propre mot de passe (8 caractères au moins).") }}</p>
+  <p>{{ _("Votre compte a été créé par l'administration avec un mot de passe provisoire. Pour continuer, choisissez votre propre mot de passe (8 caractères au moins).") }}</p>
   <form method="post" class="formulaire-etroit" autocomplete="off">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>{{ _("Nouveau mot de passe") }}<input type="password" name="nouveau_mot_de_passe" minlength="8" required autocomplete="new-password"></label>

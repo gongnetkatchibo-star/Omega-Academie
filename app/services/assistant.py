@@ -117,14 +117,14 @@ def _intent_demandes(user):
 def _intent_mes_classes(user):
     profil = user.profil_enseignant
     if not profil or not profil.affectations:
-        return "Tu n'as pas encore de classe attribuée."
+        return "Vous n'avez pas encore de classe attribuée."
     classes = sorted({a.classe.nom for a in profil.affectations})
-    return "Tes classes : " + ", ".join(classes) + "."
+    return "Vos classes : " + ", ".join(classes) + "."
 
 
 def _intent_mon_enfant_solde(user):
     if not user.enfants:
-        return "Aucun enfant n'est encore lié à ton compte."
+        return "Aucun enfant n'est encore lié à votre compte."
     lignes = []
     for e in user.enfants:
         annee = Eleve.annee_scolaire_courante()
@@ -135,7 +135,7 @@ def _intent_mon_enfant_solde(user):
 
 def _intent_mon_enfant_moyenne(user):
     if not user.enfants:
-        return "Aucun enfant n'est encore lié à ton compte."
+        return "Aucun enfant n'est encore lié à votre compte."
     annee = Eleve.annee_scolaire_courante()
     lignes = []
     for e in user.enfants:
@@ -150,14 +150,31 @@ def _intent_mon_enfant_moyenne(user):
 
 # (mots-clés normalisés sans accents, module requis, fonction de réponse)
 INTENTIONS = [
-    (["effectif", "combien d'eleves", "combien deleves", "nombre d'eleves"], "effectifs", _intent_effectif),
+    (["effectif", "effectifs", "combien d'eleves", "combien deleves", "nombre d'eleves"], "effectifs", _intent_effectif),
     (["taux de reussite", "taux d'echec", "moyenne generale", "statistique"], "statistiques", _intent_statistiques),
     (["solde a recouvrer", "total encaisse", "recouvrement", "finances de l'ecole"], "finances", _intent_finances),
-    (["demande en attente", "demandes en attente", "compte en attente"], "demandes", _intent_demandes),
-    (["mes classes", "ma classe", "dans quelles classes"], "mes_classes", _intent_mes_classes),
-    (["solde de mon enfant", "solde mon enfant", "combien je dois", "reste a payer"], "mon_enfant", _intent_mon_enfant_solde),
+    (["demande en attente", "demandes en attente", "demandes", "compte en attente"], "demandes", _intent_demandes),
+    (["mes classes", "ma classe", "dans quelles classes", "j'enseigne"], "mes_classes", _intent_mes_classes),
+    (["solde de mon enfant", "solde mon enfant", "combien je dois", "reste a payer", "reste-t-il a payer"], "mon_enfant", _intent_mon_enfant_solde),
     (["moyenne de mon enfant", "note de mon enfant", "notes de mon enfant"], "mon_enfant", _intent_mon_enfant_moyenne),
 ]
+
+
+# Exemple de question bien formulée pour chaque module (affiché à l'écran) :
+# phrase complète, majuscule, point d'interrogation, et reconnue par les
+# mots-clés ci-dessus.
+EXEMPLES = {
+    "effectifs": "Quel est l'effectif actuel de l'école ?",
+    "statistiques": "Quel est le taux de réussite cette année ?",
+    "finances": "Quel est le solde à recouvrer ?",
+    "demandes": "Combien y a-t-il de demandes en attente ?",
+    "mes_classes": "Dans quelles classes est-ce que j'enseigne ?",
+    "mon_enfant": "Quelle est la moyenne de mon enfant ?",
+}
+EXEMPLES_SUPPLEMENTAIRES = {
+    "mon_enfant": ["Combien reste-t-il à payer pour mon enfant ?"],
+    "finances": ["Quel est le total encaissé ?"],
+}
 
 
 def questions_suggerees(role):
@@ -170,7 +187,8 @@ def questions_suggerees(role):
         if module in vues or not _a_le_module(role, module):
             continue
         vues.add(module)
-        suggestions.append(mots_cles[0])
+        suggestions.append(EXEMPLES.get(module, mots_cles[0]))
+        suggestions.extend(EXEMPLES_SUPPLEMENTAIRES.get(module, []))
     return suggestions
 
 
@@ -192,6 +210,6 @@ def repondre(user, question):
     if exemples:
         return (
             "Je ne sais pas encore répondre à ce type de question. "
-            "Voici ce que je peux faire pour toi : " + " / ".join(exemples)
+            "Voici des exemples de questions : " + " ".join(exemples)
         )
     return "Je ne sais pas encore répondre à ce type de question."

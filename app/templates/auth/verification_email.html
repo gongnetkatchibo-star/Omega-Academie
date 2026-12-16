@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block title %}{{ _("Vérification de l'email") }}{% endblock %}
 {% block content %}
-  <h1>{{ _("Vérifie ton email") }}</h1>
-  <p>{{ _("Un code à 6 chiffres a été envoyé à") }} <strong>{{ email }}</strong> {{ _("pour confirmer ton adresse.") }}</p>
+  <h1>{{ _("Vérifiez votre email") }}</h1>
+  <p>{{ _("Un code à 6 chiffres a été envoyé à") }} <strong>{{ email }}</strong> {{ _("pour confirmer votre adresse.") }}</p>
 
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}

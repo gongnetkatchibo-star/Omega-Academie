@@ -43,9 +43,9 @@
   {% if application_proposee %}
     <h2>{{ _("Double vérification") }}</h2>
     {% if application_active %}
-      <p>{{ icone("bouclier") }} {{ _("Activée : un code de l'application de ton téléphone est demandé à chaque connexion.") }}</p>
+      <p>{{ icone("bouclier") }} {{ _("Activée : un code de l'application de votre téléphone est demandé à chaque connexion.") }}</p>
     {% else %}
-      <p>{{ _("Protège ton compte même si ton mot de passe est découvert : à la connexion, un code affiché par une application de ton téléphone est demandé.") }}</p>
+      <p>{{ _("Protégez votre compte même si votre mot de passe est découvert : à la connexion, un code affiché par une application de votre téléphone est demandé.") }}</p>
     {% endif %}
     <p><a class="bouton" href="{{ url_for('main.double_verification') }}">{{ _("Gérer la double vérification") if application_active else _("Activer la double vérification") }}</a></p>
   {% endif %}

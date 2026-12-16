@@ -42,7 +42,7 @@ def classe(classe_id):
     classe_obj = db.get_or_404(Classe, classe_id)
     cycle = cycle_du_role(current_user.role)
     if cycle and not classe_dans_le_cycle(classe_obj, cycle):
-        flash("Cette classe ne relève pas de ton cycle.", "error")
+        flash("Cette classe ne relève pas de votre cycle.", "error")
         return redirect(url_for("suivi_cours.tableau"))
     profil = current_user.profil_enseignant if current_user.role == "enseignant" else None
     matieres = None

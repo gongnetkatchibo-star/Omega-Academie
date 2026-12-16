@@ -140,7 +140,7 @@ def test_comptable_ne_se_paie_pas_lui_meme(client, db, creer_utilisateur):
     connecter(client, "c@t.td")
     r = client.post("/salaires/nouveau", data={"personnel_id": compta_id, "mois": "9", "annee": str(maintenant().year),
                                               "montant": "100000"}, follow_redirects=True)
-    assert "Ton propre salaire" in _texte(r) and Salaire.query.count() == 0
+    assert "Votre propre salaire" in _texte(r) and Salaire.query.count() == 0
 
     db.session.add(Salaire(personnel_id=compta_id, mois=9, annee=maintenant().year, montant=100000))
     db.session.commit()

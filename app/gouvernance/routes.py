@@ -56,7 +56,7 @@ def assistance():
         contenu = request.form.get("contenu", "").strip()
         categorie = request.form.get("categorie") if request.form.get("categorie") in CATEGORIES_DEMANDE else "question"
         if not sujet or not contenu:
-            flash("Merci d'indiquer un sujet et ton message.", "error")
+            flash("Merci d'indiquer un sujet et votre message.", "error")
         elif len(sujet) > 150 or len(contenu) > 5000:
             flash("Sujet : 150 caractères au plus ; message : 5 000 caractères au plus.", "error")
         else:
@@ -66,7 +66,7 @@ def assistance():
             journaliser("demande_assistance", details=sujet)
             db.session.commit()
             notifier(demande, False, contenu)
-            flash("Demande envoyée à l'administration de la plateforme. Tu seras prévenu par email de la réponse.", "info")
+            flash("Demande envoyée à l'administration de la plateforme. Vous serez prévenu par email de la réponse.", "info")
             return redirect(url_for("gouvernance.demande", demande_id=demande.id))
     demandes = DemandeSupport.query.filter_by(ecole_id=ecole_id).order_by(DemandeSupport.date_maj.desc()).all()
     return render_template("gouvernance/assistance.html", demandes=demandes, categories=CATEGORIES_DEMANDE, form=request.form)
@@ -84,7 +84,7 @@ def demande(demande_id):
     if request.method == "POST":
         contenu = request.form.get("contenu", "").strip()
         if not contenu or len(contenu) > 5000:
-            flash("Écris ton message (5 000 caractères au plus).", "error")
+            flash("Écrivez votre message (5 000 caractères au plus).", "error")
         else:
             ajouter_message(demande, current_user, contenu, de_la_plateforme=False)
             db.session.commit()

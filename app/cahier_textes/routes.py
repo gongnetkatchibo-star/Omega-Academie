@@ -60,7 +60,7 @@ def classe(classe_id):
         date_seance = date_du_formulaire("date")
         date_rendu = date_du_formulaire("date_rendu", facultative=True)
         if matiere not in matieres or not contenu:
-            flash("Choisis une de tes matières et décris la séance.", "error")
+            flash("Choisissez une de vos matières et décrivez la séance.", "error")
         elif date_rendu and date_rendu < date_seance:
             flash("La date de remise du devoir ne peut pas précéder la séance.", "error")
         else:
@@ -98,7 +98,7 @@ def modifier(seance_id):
         devoir = request.form.get("devoir", "").strip()
         date_rendu = date_du_formulaire("date_rendu", facultative=True)
         if not contenu:
-            flash("Décris la séance.", "error")
+            flash("Décrivez la séance.", "error")
         elif date_rendu and date_rendu < seance.date:
             flash("La date de remise du devoir ne peut pas précéder la séance.", "error")
         else:

@@ -74,7 +74,7 @@ def place_disponible(taille_ajoutee, ecole=None):
     if utilise + taille_ajoutee > limite:
         return (
             f"Espace de stockage plein : {taille_lisible(utilise)} utilisés sur {taille_lisible(limite)}. "
-            "Supprime des fichiers inutiles ou demande plus d'espace à l'administrateur de la plateforme."
+            "Supprimez des fichiers inutiles ou demandez plus d'espace à l'administrateur de la plateforme."
         )
     return None
 

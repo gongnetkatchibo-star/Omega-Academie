@@ -132,3 +132,60 @@
     }
   });
 })();
+
+/* Listes : reconnaît les colonnes de chiffres (alignées à droite), les
+   colonnes courtes et la colonne d'actions, et rend les tableaux larges
+   défilables sur téléphone. Rien n'est modifié dans les données. */
+(function () {
+  function texte(c) { return (c.textContent || "").replace(/\s+/g, " ").trim(); }
+  var NOMBRE = /^[-–+]?\s*[\d\s.,  ]+\s*(%|FCFA|F|XAF|\/\s*\d+)?$|^[-–]$/;
+  function miseEnForme(table) {
+    if (table.dataset.misEnForme) return;
+    table.dataset.misEnForme = "1";
+    var lignes = table.tBodies.length ? table.tBodies[0].rows : [];
+    if (!lignes.length) return;
+    var entete = table.tHead && table.tHead.rows.length ? table.tHead.rows[table.tHead.rows.length - 1].cells : null;
+    var nbCol = 0;
+    for (var q = 0; q < lignes.length; q++) nbCol = Math.max(nbCol, lignes[q].cells.length);
+    var pleines = 0;
+    for (var q2 = 0; q2 < lignes.length; q2++) if (lignes[q2].cells.length === nbCol) pleines++;
+    for (var i = 0; i < nbCol; i++) {
+      var chiffres = 0, remplis = 0, actions = 0, longueur = 0;
+      for (var r = 0; r < lignes.length; r++) {
+        if (lignes[r].cells.length !== nbCol) continue;
+        var c = lignes[r].cells[i];
+        if (!c || c.colSpan > 1) continue;
+        var t = texte(c);
+        if (c.querySelector("form, .lien-action, .actions-tableau, a.bouton, button")) actions++;
+        if (!t) continue;
+        remplis++; longueur = Math.max(longueur, t.length);
+        if (NOMBRE.test(t) && /\d|^[-–]$/.test(t)) chiffres++;
+      }
+      var classe = null;
+      if (i > 0 && actions && actions >= pleines * 0.6 && i === nbCol - 1) classe = "col-actions";
+      else if (i > 0 && remplis && chiffres === remplis && /\d/.test(table.tBodies[0].textContent)) classe = "nombre";
+      else if (longueur && longueur <= 14) classe = "col-courte";
+      if (!classe) continue;
+      for (var r2 = 0; r2 < lignes.length; r2++) {
+        if (lignes[r2].cells.length !== nbCol) continue;
+        var c2 = lignes[r2].cells[i];
+        if (c2 && c2.colSpan === 1) c2.classList.add(classe);
+      }
+      if (entete && entete[i] && entete.length === nbCol) entete[i].classList.add(classe);
+    }
+    var parent = table.parentElement;
+    if (parent && !parent.classList.contains("defile-horizontal") && !parent.classList.contains("defile-tableau")
+        && !table.classList.contains("table-fiches") && !table.closest(".stat-ecran")) {
+      var enveloppe = document.createElement("div");
+      enveloppe.className = "defile-tableau";
+      parent.insertBefore(enveloppe, table);
+      enveloppe.appendChild(table);
+    }
+  }
+  function tout() {
+    var tables = document.querySelectorAll("table.table:not(.table-edt):not(.table-bulletin), table.tableau-compact");
+    for (var k = 0; k < tables.length; k++) miseEnForme(tables[k]);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tout);
+  else tout();
+})();

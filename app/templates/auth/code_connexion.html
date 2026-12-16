@@ -3,7 +3,7 @@
 {% block content %}
   <h1>{{ _("Code de connexion") }}</h1>
   {% if par_application %}
-    <p>{{ _("Ouvre l'application de codes de ton téléphone et saisis le code à 6 chiffres affiché pour Toumaï Edu School.") }}</p>
+    <p>{{ _("Ouvrez l'application de codes de votre téléphone et saisissez le code à 6 chiffres affiché pour Toumaï Edu School.") }}</p>
   {% else %}
     <p>{{ _("Pour protéger les comptes de la direction, un code à 6 chiffres vient d'être envoyé à") }} <strong>{{ email }}</strong>.</p>
   {% endif %}
@@ -16,7 +16,7 @@
       <input type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus>
     </label>
     <label class="ligne-case"><input type="checkbox" name="se_souvenir"> {{ _("Faire confiance à cet appareil pendant 30 jours") }}</label>
-    <p class="lien-secondaire">{{ _("À ne cocher que sur ton propre téléphone ou ordinateur, jamais sur un appareil partagé.") }}</p>
+    <p class="lien-secondaire">{{ _("À ne cocher que sur votre propre téléphone ou ordinateur, jamais sur un appareil partagé.") }}</p>
     <button type="submit" class="bouton bouton-plein">{{ _("Valider") }}</button>
   </form>
   {% if par_application %}

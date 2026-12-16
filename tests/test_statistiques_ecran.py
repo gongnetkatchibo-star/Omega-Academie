@@ -21,10 +21,13 @@ def test_statistiques_vue_d_ensemble_classe_et_finances(client, db, creer_utilis
     assert 'class="stat-chiffres"' in page and "Effectif total" in page
     # Sans aucune note, le disque des résultats est masqué (audit, déc. 2026).
     assert "Répartition par sexe" in page and page.count('class="stat-secteurs"') == 1
-    assert "Effectif par classe" in page and "Taux de réussite par classe" in page and f"vue=classe_{cp1.id}" in page
+    # Effectif et réussite par classe réunis dans un seul tableau, et toute la
+    # page dans une grille qui tient sur un écran (déc. 2026).
+    assert "Effectif et réussite par classe" in page and f"vue=classe_{cp1.id}" in page
+    assert 'class="stat-ecran avec-classes"' in page and "banniere" not in page
     assert "Aucun élève n'a encore de notes" in page  # pas d'histogramme sans notes
     detail = client.get(f"/statistiques/?vue=classe_{cp1.id}").get_data(as_text=True)
-    assert "Effectif par classe" not in detail and "Effectif total" in detail
+    assert "Effectif et réussite par classe" not in detail and "Effectif total" in detail
     finances = client.get("/statistiques/?vue=finances").get_data(as_text=True)
     assert "Total encaissé" in finances and "Élèves par situation de paiement" in finances
     assert "Attendu et encaissé par échéance" in finances and 'class="stat-graphique"' in finances

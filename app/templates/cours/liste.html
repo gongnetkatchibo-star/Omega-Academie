@@ -8,7 +8,7 @@
   {% if a_creer %}
     <section class="panneau">
       <div class="panneau-tete"><h2>{{ _("Créer l'espace de cours d'une classe") }}</h2></div>
-      <p class="tdb-sous-titre">{{ _("Un espace par classe et par matière que tu enseignes. Les élèves de la classe et leurs parents y ont accès.") }}</p>
+      <p class="tdb-sous-titre">{{ _("Un espace par classe et par matière que vous enseignez. Les élèves de la classe et leurs parents y ont accès.") }}</p>
       <div class="cours-a-creer">
         {% for a in a_creer %}
           <form method="post" action="{{ url_for('cours.nouveau') }}" class="cours-a-creer-ligne">

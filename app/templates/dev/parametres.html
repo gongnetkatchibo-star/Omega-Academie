@@ -62,7 +62,7 @@
     </label>
 
     <h3>{{ _("Un autre signataire selon le document") }}</h3>
-    <p class="lien-secondaire">{{ _("Laisse vide pour garder le signataire ci-dessus. Renseigne une ligne seulement quand un document doit être signé par quelqu'un d'autre (ex. bulletins du primaire signés par le directeur du primaire).") }}</p>
+    <p class="lien-secondaire">{{ _("Laissez vide pour garder le signataire ci-dessus. Renseignez une ligne seulement quand un document doit être signé par quelqu'un d'autre (ex. bulletins du primaire signés par le directeur du primaire).") }}</p>
     {% for type_doc, libelle in types_signataire.items() %}
       {% set propre = signataires_propres.get(type_doc, {}) %}
       <fieldset class="signataire-type">

@@ -180,7 +180,7 @@ def nouvelle():
             return formulaire()
         if current_user.role == "enseignant" and destinataire in ("parent", "eleve") and not classe_id:
             # Un enseignant s'adresse aux familles et aux élèves de ses classes.
-            flash("Choisis la classe concernée : un enseignant écrit aux parents et aux élèves de ses classes.", "error")
+            flash("Choisissez la classe concernée : un enseignant écrit aux parents et aux élèves de ses classes.", "error")
             return formulaire()
         annonce = Annonce(titre=titre, contenu=contenu, destinataire=destinataire, auteur_id=current_user.id,
                           classe_id=classe_id or None)

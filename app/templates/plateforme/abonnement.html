@@ -11,7 +11,7 @@
   <div class="grille-cartes" style="margin-bottom:20px;">
     <div class="carte-module"><h3>{{ _("Situation") }}</h3><p><span class="etat-point etat-{{ etat.niveau }}"></span> {{ _(etat.libelle) }}</p>
       {% if etat.du %}<p>{{ _("Reste dû :") }} <strong>{{ etat.du|fcfa }}</strong></p>{% endif %}
-      {% if etat.a_suspendre %}<p class="lien-secondaire">{{ _("Plus de 15 jours de retard : tu peux suspendre l'école depuis la liste des établissements. Rien n'est suspendu automatiquement.") }}</p>{% endif %}
+      {% if etat.a_suspendre %}<p class="lien-secondaire">{{ _("Plus de 15 jours de retard : vous pouvez suspendre l'école depuis la liste des établissements. Rien n'est suspendu automatiquement.") }}</p>{% endif %}
     </div>
     <div class="carte-module"><h3>{{ _("Formule") }}</h3><p>{{ etat.formule }}</p><p><small>{{ eleves_actifs }} {{ _("élèves inscrits aujourd'hui") }}</small></p></div>
     <div class="carte-module"><h3>{{ _("Stockage") }}</h3>{% include "gouvernance/_jauge.html" %}
@@ -52,7 +52,7 @@
       <button type="submit">{{ _("Émettre la facture") }}</button>
     </form>
   {% else %}
-    <p class="lien-secondaire">{{ _("Règle le mode de facturation et le montant pour pouvoir émettre une facture.") }}</p>
+    <p class="lien-secondaire">{{ _("Réglez le mode de facturation et le montant pour pouvoir émettre une facture.") }}</p>
   {% endif %}
   {% include "plateforme/_factures_tableau.html" %}
 {% endblock %}

@@ -93,7 +93,7 @@ def create_app(config_name=None):
         app.config["SECRET_KEY"] = _cle_secrete_durable(app)
         app.logger.warning(
             "SECRET_KEY absente ou trop faible : clé générée et gardée dans instance/cle_secrete. "
-            "Définis SECRET_KEY dans le fichier .env du serveur."
+            "Définissez SECRET_KEY dans le fichier .env du serveur."
         )
 
     if app.config.get("PROXY_COUCHES"):
@@ -127,7 +127,7 @@ def create_app(config_name=None):
     def erreur_csrf(e):
         # Page restée ouverte trop longtemps (session expirée) : on explique
         # au lieu d'afficher l'erreur brute.
-        return page_400("La page a expiré. Recharge-la, puis recommence.")
+        return page_400("La page a expiré. Rechargez-la, puis recommencez.")
 
     from app.services.controles import installer_controle_longueurs, TexteTropLong
     installer_controle_longueurs()
@@ -137,7 +137,7 @@ def create_app(config_name=None):
         from app.services.langues import traduire
         return page_400(traduire(
             "Le texte saisi dans « {champ} » est trop long : {maximum} caractères au maximum. "
-            "Reviens à la page précédente pour le raccourcir.",
+            "Revenez à la page précédente pour le raccourcir.",
             champ=e.champ, maximum=e.maximum,
         ))
 
@@ -549,7 +549,7 @@ def create_app(config_name=None):
         if not current_user.is_active:
             # Compte verrouillé ou refusé pendant qu'il était connecté.
             logout_user()
-            flash("Ce compte n'est plus actif. Contacte l'administration de l'école.", "error")
+            flash("Ce compte n'est plus actif. Contactez l'administration de l'école.", "error")
             return redirect(url_for("auth.connexion"))
         ecole_id = determiner_ecole(current_user)
         if not est_super_admin(current_user):
@@ -561,7 +561,7 @@ def create_app(config_name=None):
                 # pas, pour ne pas tourner en rond.
                 logout_user()
                 if req.endpoint not in ("auth.connexion", "auth.deconnexion"):
-                    flash("L'accès de cet établissement est suspendu. Contacte l'administrateur de la plateforme.", "error")
+                    flash("L'accès de cet établissement est suspendu. Contactez l'administrateur de la plateforme.", "error")
                     return redirect(url_for("auth.connexion"))
                 return
         g.ecole_id = ecole_id
@@ -689,7 +689,7 @@ def create_app(config_name=None):
             if req.endpoint not in ("auth.connexion", "auth.deconnexion", "static"):
                 from flask_login import logout_user
                 logout_user()
-                flash("Ce compte n'est plus actif. Contacte l'école si besoin.", "error")
+                flash("Ce compte n'est plus actif. Contactez l'école si besoin.", "error")
                 return redirect(url_for("auth.connexion"))
 
     from app.main import main_bp
@@ -846,6 +846,8 @@ def create_app(config_name=None):
         ajouter_colonnes_manquantes(app, db)
         from app.services.auto_migration import creer_index_manquants
         creer_index_manquants(app, db)
+        from app.services.auto_migration import autoriser_meme_email_plusieurs_ecoles
+        autoriser_meme_email_plusieurs_ecoles(app, db)
         from app.services.migration_saas import migrer_vers_multi_etablissements, migrer_permissions_par_ecole
         migrer_vers_multi_etablissements(app, db)
         migrer_permissions_par_ecole(app, db)
@@ -857,5 +859,7 @@ def create_app(config_name=None):
         migrer_pieces_jointes_disque(app)
         from app.services.numeros import corriger_numeros_existants
         corriger_numeros_existants(app)
+        from app.services.empreinte import controler_empreinte
+        controler_empreinte(app, db)
 
     return app

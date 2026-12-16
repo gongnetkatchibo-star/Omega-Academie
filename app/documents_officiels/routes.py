@@ -169,7 +169,7 @@ def cartes():
         else:
             eleves = []
         if not eleves:
-            flash("Choisis une classe qui a des élèves.", "error")
+            flash("Choisissez une classe qui a des élèves.", "error")
             return redirect(url_for("documents_officiels.cartes"))
 
         from app.services.cartes_eleves import planche_cartes

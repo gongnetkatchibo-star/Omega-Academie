@@ -54,12 +54,12 @@ def basculer_verrouillage_utilisateur(user_id):
     utilisateur = db.get_or_404(User, user_id)
 
     if utilisateur.id == current_user.id:
-        flash("Tu ne peux pas verrouiller ton propre compte.", "error")
+        flash("Vous ne pouvez pas verrouiller votre propre compte.", "error")
         return redirect(url_for("dev.utilisateurs"))
     # On ne verrouille que quelqu'un placé sous soi : l'administrateur
     # général ne verrouille pas le fondateur.
     if rang_du_role(utilisateur.role) <= rang_du_role(current_user.role):
-        flash("Tu ne peux pas verrouiller ce compte : son rôle est égal ou supérieur au tien.", "error")
+        flash("Vous ne pouvez pas verrouiller ce compte : son rôle est égal ou supérieur au vôtre.", "error")
         return redirect(url_for("dev.utilisateurs"))
     if utilisateur.statut in ("en_attente", "refuse"):
         flash("Ce compte n'a pas encore été validé : traite-le dans « Demandes de comptes ».", "error")
@@ -103,7 +103,7 @@ def modifier_utilisateur(user_id):
         return redirect(url_for("dev.utilisateurs"))
 
     if utilisateur.id == current_user.id and nouveau_role != current_user.role:
-        flash("Tu ne peux pas changer ton propre rôle depuis cet écran - demande à un autre développeur ou fondateur de le faire.", "error")
+        flash("Vous ne pouvez pas changer votre propre rôle depuis cet écran - demandez à un autre développeur ou fondateur de le faire.", "error")
         return redirect(url_for("dev.utilisateurs"))
 
     # Hors administrateur de la plateforme, on ne touche qu'aux comptes
@@ -112,10 +112,10 @@ def modifier_utilisateur(user_id):
     # ne se fabrique un second fondateur (audit oct. 2026).
     if current_user.role != "developpeur":
         if utilisateur.id == current_user.id or rang_du_role(utilisateur.role) <= rang_du_role(current_user.role):
-            flash("Tu ne peux pas modifier ce compte : son rôle est égal ou supérieur au tien.", "error")
+            flash("Vous ne pouvez pas modifier ce compte : son rôle est égal ou supérieur au vôtre.", "error")
             return redirect(url_for("dev.utilisateurs"))
         if rang_du_role(nouveau_role) <= rang_du_role(current_user.role):
-            flash("Tu ne peux attribuer qu'un rôle placé sous le tien.", "error")
+            flash("Vous ne pouvez attribuer qu'un rôle placé sous le vôtre.", "error")
             return redirect(url_for("dev.utilisateurs"))
 
     ancien_role, ancien_statut = utilisateur.role, utilisateur.statut
@@ -159,7 +159,7 @@ def supprimer_utilisateur(user_id):
     utilisateur = db.get_or_404(User, user_id)
 
     if utilisateur.id == current_user.id:
-        flash("Tu ne peux pas supprimer ton propre compte depuis cet écran.", "error")
+        flash("Vous ne pouvez pas supprimer votre propre compte depuis cet écran.", "error")
         return redirect(url_for("dev.utilisateurs"))
 
     # On bloque si des salaires existent pour cette personne - les

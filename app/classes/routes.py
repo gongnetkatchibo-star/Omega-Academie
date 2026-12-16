@@ -106,7 +106,7 @@ def nouvelle():
 
         classe_candidate = Classe(niveau=niveau, nom=nom)
         if not classe_dans_le_cycle(classe_candidate, cycle):
-            flash("Ce niveau ne fait pas partie de ton cycle de supervision.", "error")
+            flash("Ce niveau ne fait pas partie de votre cycle de supervision.", "error")
             return render_template("classes/nouvelle.html", niveaux=niveaux_numerotes, lycee=lycee_propose, series=SERIES_PROPOSEES, gere_les_frais=_gere_les_frais())
 
         if Classe.query.filter_by(nom=nom, annee_scolaire=annee_scolaire).first():
@@ -162,7 +162,7 @@ def modifier(classe_id):
         if not nom or niveau not in {n for n, _ in niveaux}:
             flash("Merci de remplir le nom et le niveau.", "error")
         elif not classe_dans_le_cycle(Classe(niveau=niveau, nom=nom), cycle):
-            flash("Ce niveau ne fait pas partie de ton cycle de supervision.", "error")
+            flash("Ce niveau ne fait pas partie de votre cycle de supervision.", "error")
         elif Classe.query.filter(Classe.nom == nom, Classe.annee_scolaire == classe_obj.annee_scolaire, Classe.id != classe_obj.id).first():
             flash(f"La classe {nom} existe déjà pour l'année {classe_obj.annee_scolaire}.", "error")
         else:

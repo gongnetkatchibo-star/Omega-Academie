@@ -26,7 +26,7 @@
           {% for c in classes %}<option value="{{ c.id }}">{{ c.nom }}</option>{% endfor %}
         </select>
       </label>
-      {% if current_user.role == "enseignant" %}<p class="lien-secondaire">{{ _("Pour les parents et les élèves, choisis l'une de tes classes.") }}</p>{% endif %}
+      {% if current_user.role == "enseignant" %}<p class="lien-secondaire">{{ _("Pour les parents et les élèves, choisissez l'une de vos classes.") }}</p>{% endif %}
     {% endif %}
     {# Les types d'image sont nommés (image/jpeg...) en plus des extensions :
        sur téléphone, c'est ce qui fait proposer la galerie et l'appareil photo. #}

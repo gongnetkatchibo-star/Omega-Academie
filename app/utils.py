@@ -98,6 +98,12 @@ def html_vers_pdf(html):
     # dans un PDF, où la police pourrait les dessiner comme des carrés.
     html = html.replace("\u2066", "").replace("\u2069", "")
 
+    # Le moteur PDF écrase toute colonne dont une cellule est vide (la
+    # colonne « Date de naissance » d'une liste devenait illisible quand un
+    # dossier n'avait pas cette date). Une cellule vide reçoit donc un
+    # espace insécable : règle valable pour tous les tableaux imprimés.
+    html = re.sub(r"(<t[dh]\b[^>]*>)\s*(</t[dh]>)", r"\1&nbsp;\2", html)
+
     if 'class="ar' in html:
         # Document bilingue : polices arabes (voir services/langues.py).
         from app.services.langues import css_polices_arabes
@@ -181,6 +187,10 @@ DEBUTS_FORMULE = ("=", "+", "-", "@", "\t", "\r")
 def _cellule_csv(valeur):
     """Un texte saisi qui commence comme une formule (« =... ») resterait
     une formule à l'ouverture dans Excel : on le neutralise."""
+    # Un simple tiret (« pas d'information ») est une cellule vide : il ne
+    # doit pas devenir « '- » à l'ouverture.
+    if valeur is None or (isinstance(valeur, str) and valeur.strip() in ("-", "–", "—")):
+        return ""
     if isinstance(valeur, str) and valeur.startswith(DEBUTS_FORMULE):
         return "'" + valeur
     return valeur
@@ -212,24 +222,48 @@ def export_xlsx(entetes, lignes, nom_fichier, titre_feuille="Export"):
     import openpyxl
     from openpyxl.styles import Font, PatternFill
 
+    from openpyxl.styles import Alignment, Border, Side
+    from openpyxl.utils import get_column_letter
+
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = titre_feuille[:31]  # limite Excel pour le nom d'un onglet
 
-    ws.append(list(entetes))
+    trait = Side(style="thin", color="C9D3E0")
+    cadre = Border(left=trait, right=trait, top=trait, bottom=trait)
+    ws.append([str(e) for e in entetes])
     for cell in ws[1]:
         cell.font = Font(bold=True, color="FFFFFF")
         cell.fill = PatternFill(start_color="00387B", end_color="00387B", fill_type="solid")
+        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        cell.border = cadre
+    ws.row_dimensions[1].height = 26
     for ligne in lignes:
-        ws.append(list(ligne))
-        for cellule in ws[ws.max_row]:
+        ws.append([_cellule_csv(v) if isinstance(v, str) and v.strip() in ("-", "–", "—") else (v if v is not None else "") for v in ligne])
+        rang = ws.max_row
+        for cellule in ws[rang]:
             # Un texte qui commence par « = » est enregistré comme texte,
             # jamais comme formule.
             if isinstance(cellule.value, str) and cellule.value.startswith(DEBUTS_FORMULE):
                 cellule.data_type = "s"
+            cellule.border = cadre
+            cellule.alignment = Alignment(
+                vertical="center", horizontal="right" if isinstance(cellule.value, (int, float)) else "left",
+            )
+            if rang % 2 == 1:
+                cellule.fill = PatternFill(start_color="F4F7FB", end_color="F4F7FB", fill_type="solid")
     for col in ws.columns:
         longueur = max((len(str(c.value)) for c in col if c.value is not None), default=10)
-        ws.column_dimensions[col[0].column_letter].width = min(longueur + 2, 45)
+        ws.column_dimensions[col[0].column_letter].width = max(8, min(longueur + 3, 45))
+    # Lecture et impression : en-tête figé et répété, filtres, largeur de page.
+    ws.freeze_panes = "A2"
+    if ws.max_row > 1:
+        ws.auto_filter.ref = f"A1:{get_column_letter(ws.max_column)}{ws.max_row}"
+    ws.print_title_rows = "1:1"
+    ws.page_setup.orientation = "landscape" if ws.max_column > 6 else "portrait"
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 0
+    ws.sheet_properties.pageSetUpPr = openpyxl.worksheet.properties.PageSetupProperties(fitToPage=True)
 
     tampon = BytesIO()
     wb.save(tampon)
@@ -250,9 +284,30 @@ def export_pdf_liste(titre, sous_titre, entetes, lignes, nom_fichier):
     from app.services.documents_officiels import contexte_entete_officiel
     from app.services.tenant import nom_ecole_courante
 
+    # Largeur de chaque colonne selon son contenu (et non la même partout) :
+    # un nom long a plus de place qu'un sexe ou un numéro. Paysage au-delà
+    # de six colonnes.
+    entetes = [str(e) for e in entetes]
+    lignes = [["" if (isinstance(v, str) and v.strip() in ("-", "–", "—")) else v for v in l] for l in lignes]
+    poids = []
+    centrees = []
+    for i, e in enumerate(entetes):
+        valeurs = [str(l[i]) if i < len(l) and l[i] is not None else "" for l in lignes]
+        longueur = max([len(v) for v in valeurs] + [0])
+        poids.append(min(max(longueur, int(len(e) * 1.1), 6), 34))
+        # Colonnes courtes ou de chiffres : centrées.
+        centrees.append(longueur <= 12)
+    paysage = len(entetes) > 6
+    page = "841.89pt 595.28pt" if paysage else "595.28pt 841.89pt"
+    largeur_totale = 25.9 if paysage else 17.2
+    rang = 1.1
+    reste = largeur_totale - rang
+    somme = float(sum(poids)) or 1.0
+    largeurs = [rang] + [round(reste * p / somme, 2) for p in poids]
     html = render_template(
         "exports/liste_pdf.html", titre=titre, sous_titre=sous_titre,
         entetes=entetes, lignes=lignes, etablissement=nom_ecole_courante(),
+        page=page, largeurs=largeurs, largeur_totale=largeur_totale, centrees=centrees,
         **contexte_entete_officiel(),
     )
     reponse = make_response(html_vers_pdf(html))

@@ -13,7 +13,7 @@
       {% for nom, taille in stockage.parts %}<small>{{ _(nom) }} : {{ taille }}</small><br>{% endfor %}</div>
   </div>
   {% if etat.retard %}
-    <div class="carte-attente" style="border-left:4px solid #a32d2d;"><p>{{ _("Une facture est en retard de paiement. Après 15 jours de retard, l'accès de l'école peut être suspendu. Règle-la ou écris à l'administration de la plateforme.") }}</p></div>
+    <div class="carte-attente" style="border-left:4px solid #a32d2d;"><p>{{ _("Une facture est en retard de paiement. Après 15 jours de retard, l'accès de l'école peut être suspendu. Réglez-la ou écrivez à l'administration de la plateforme.") }}</p></div>
   {% endif %}
   <p class="lien-secondaire">{{ _("Pour une question sur une facture ou pour obtenir plus d'espace :") }} <a href="{{ url_for('gouvernance.assistance') }}">{{ _("écrire à l'administration de la plateforme") }}</a>.</p>
 

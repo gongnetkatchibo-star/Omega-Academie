@@ -251,7 +251,7 @@ def test_un_enseignant_retrouve_ses_propres_annonces(client, db, creer_utilisate
     db.session.commit()
     connecter(client, "prof@t.td")
     # Sans classe, un enseignant ne peut pas écrire à tous les élèves.
-    assert "Choisis la classe" in _texte(_publier(client, "Sans classe", "eleve"))
+    assert "Choisissez la classe" in _texte(_publier(client, "Sans classe", "eleve"))
     _publier(client, "Devoir de vacances", "eleve", classe_id=classe.id)
     page = _texte(client.get("/communication/"))
     assert "Devoir de vacances" in page and "Supprimer" in page

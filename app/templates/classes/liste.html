@@ -37,46 +37,45 @@
   {% endif %}
 
   {% if classes %}
-    <ul class="liste-demandes">
-      {% for c in classes %}
-        <li class="carte-demande">
-          <div class="infos">
-            <strong>{{ c.nom }}{% if c.serie %} <span class="badge-retard">{{ _("série") }} {{ c.serie }}</span>{% endif %}</strong>
-            {% set voit_frais = acces("comptable", "fondateur", "administrateur_general", module="finances") %}
-            <span>{{ _(c.cycle) }} · {{ c.annee_scolaire }} · {{ effectifs.get(c.id, 0) }} {{ _("élève(s)") }}{% if voit_frais %} · {{ _("total annuel") }} {{ c.frais_annuel|fcfa }}{% endif %}</span>
+    {% set voit_frais = acces("comptable", "fondateur", "administrateur_general", module="finances") %}
+    <section class="panneau">
+      <h2 class="titre-panneau">{{ classes|length }} {{ _("classe(s)") }} · {{ annee_selectionnee }}</h2>
+      <table class="table table-classes">
+        <thead><tr><th>{{ _("Classe") }}</th><th>{{ _("Cycle") }}</th><th>{{ _("Effectif") }}</th>{% if voit_frais %}<th>{{ _("Total annuel") }}</th>{% endif %}<th>{{ _("Actions") }}</th></tr></thead>
+        <tbody>
+          {% for c in classes %}
+            <tr>
+              <td>{{ c.nom }}{% if c.serie %} <span class="badge-retard">{{ _("série") }} {{ c.serie }}</span>{% endif %}</td>
+              <td>{{ _(c.cycle) }}</td>
+              <td>{{ effectifs.get(c.id, 0) }}</td>
+              {% if voit_frais %}<td>{{ c.frais_annuel|fcfa }}</td>{% endif %}
+              <td class="col-actions"><span class="actions-tableau">
+                {% if acces("secretaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general", "enseignant", module="eleves") %}<a class="lien-action" href="{{ url_for('eleves.liste', classe_id=c.id) }}">{{ _("Élèves") }}</a>{% endif %}
+                {% if acces("directeur_primaire", "directeur_college", "fondateur", "administrateur_general", "responsable_pedagogique", "enseignant", module="emploi_du_temps") %}<a class="lien-action" href="{{ url_for('emploi_du_temps.classe', classe_id=c.id) }}">{{ _("Emploi du temps") }}</a>{% endif %}
+                {% if acces("directeur_primaire", "directeur_college", "fondateur", "administrateur_general", "responsable_pedagogique", "enseignant") %}<a class="lien-action" href="{{ url_for('suivi_cours.classe', classe_id=c.id) }}">{{ _("Suivi") }}</a>{% endif %}
+                {% if current_user.role == "enseignant" %}
+                  <a class="lien-action" href="{{ url_for('notes.saisie', classe_id=c.id) }}">{{ _("Notes") }}</a>
+                  <a class="lien-action" href="{{ url_for('absences.saisie', classe_id=c.id) }}">{{ _("Absences") }}</a>
+                {% endif %}
+                {% if acces("secretaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general", module="classes") %}<a class="lien-action" href="{{ url_for('classes.modifier', classe_id=c.id) }}">{{ icone("crayon") }} {{ _("Modifier") }}</a>{% endif %}
+              </span></td>
+            </tr>
             {% if voit_frais %}
+            <tr class="ligne-sous-tableau"><td colspan="5">
+              <details class="frais-classe"><summary>{{ _("Frais de") }} {{ c.nom }} : {{ _("Inscription") }} {{ c.frais_inscription|fcfa }} · {{ _("Tranche 1") }} {{ c.frais_tranche1|fcfa }} · {{ _("Tranche 2") }} {{ c.frais_tranche2|fcfa }}</summary>
               <form method="post" action="{{ url_for('classes.modifier_frais', classe_id=c.id) }}" class="ligne-frais">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <label>{{ _("Inscription") }}
-                  {{ champ_montant("frais_inscription", c.frais_inscription|int, 30000) }}
-                </label>
-                <label>{{ _("Tranche 1") }}
-                  {{ champ_montant("frais_tranche1", c.frais_tranche1|int) }}
-                </label>
-                <label>{{ _("Tranche 2") }}
-                  {{ champ_montant("frais_tranche2", c.frais_tranche2|int) }}
-                </label>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label>{{ _("Inscription") }} {{ champ_montant("frais_inscription", c.frais_inscription|int, 30000) }}</label>
+                <label>{{ _("Tranche 1") }} {{ champ_montant("frais_tranche1", c.frais_tranche1|int) }}</label>
+                <label>{{ _("Tranche 2") }} {{ champ_montant("frais_tranche2", c.frais_tranche2|int) }}</label>
                 <button type="submit">{{ _("Mettre à jour le groupe") }}</button>
-              </form>
+              </form></details>
+            </td></tr>
             {% endif %}
-          </div>
-          <div class="actions">
-            {% if acces("secretaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general", "enseignant", module="eleves") %}<a href="{{ url_for('eleves.liste', classe_id=c.id) }}">{{ _("Élèves") }}</a>{% endif %}
-            {% if acces("directeur_primaire", "directeur_college", "fondateur", "administrateur_general", "responsable_pedagogique", "enseignant", module="emploi_du_temps") %}<a href="{{ url_for('emploi_du_temps.classe', classe_id=c.id) }}">{{ _("Emploi du temps") }}</a>{% endif %}
-            {% if acces("secretaire", "directeur_primaire", "directeur_college", "fondateur", "administrateur_general", module="classes") %}
-              <a href="{{ url_for('classes.modifier', classe_id=c.id) }}">{{ _("Modifier") }}</a>
-            {% endif %}
-            {% if acces("directeur_primaire", "directeur_college", "fondateur", "administrateur_general", "responsable_pedagogique", "enseignant") %}
-              <a href="{{ url_for('suivi_cours.classe', classe_id=c.id) }}">{{ _("Suivi") }}</a>
-            {% endif %}
-            {% if current_user.role == "enseignant" %}
-              <a href="{{ url_for('notes.saisie', classe_id=c.id) }}">{{ _("Notes") }}</a>
-              <a href="{{ url_for('absences.saisie', classe_id=c.id) }}">{{ _("Absences") }}</a>
-            {% endif %}
-          </div>
-        </li>
-      {% endfor %}
-    </ul>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
   {% else %}
     {{ etat_vide("Aucune classe pour l'instant.") }}
   {% endif %}

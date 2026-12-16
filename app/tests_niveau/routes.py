@@ -60,7 +60,7 @@ def nouveau():
             return render_template("tests_niveau/nouveau.html", classes=classes, bareme=bareme)
 
         if cycle and not classe_dans_le_cycle(classe_demandee, cycle):
-            flash("Cette classe ne fait pas partie de ton cycle de supervision.", "error")
+            flash("Cette classe ne fait pas partie de votre cycle de supervision.", "error")
             return render_template("tests_niveau/nouveau.html", classes=classes, bareme=bareme)
 
         try:

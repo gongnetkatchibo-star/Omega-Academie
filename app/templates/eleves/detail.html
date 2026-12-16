@@ -55,7 +55,7 @@
             <button type="submit">{{ _("Réintégrer l'élève") }}</button>
           </form>
         {% else %}
-          <p class="lien-secondaire">{{ _("Pour le réintégrer, crée d'abord les classes de l'année en cours.") }}</p>
+          <p class="lien-secondaire">{{ _("Pour le réintégrer, créez d'abord les classes de l'année en cours.") }}</p>
         {% endif %}
       {% endif %}
     </div>
@@ -188,7 +188,7 @@
   {% if acces("directeur_primaire", "directeur_college", "fondateur", "administrateur_general") %}
     <details class="panneau">
       <summary><strong>{{ _("Supprimer le dossier") }}</strong></summary>
-      <p class="lien-secondaire">{{ _("Pour un élève inscrit par erreur ou en double : le dossier est effacé pour de bon. Impossible dès que l'élève a des paiements ou des notes ; dans ce cas, enregistre son départ.") }}</p>
+      <p class="lien-secondaire">{{ _("Pour un élève inscrit par erreur ou en double : le dossier est effacé pour de bon. Impossible dès que l'élève a des paiements ou des notes ; dans ce cas, enregistrez son départ.") }}</p>
       <form method="post" action="{{ url_for('eleves.supprimer', eleve_id=eleve.id) }}" onsubmit="return confirm({{ _('Supprimer définitivement cet élève ?')|tojson|forceescape }});">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit" class="bouton-danger">{{ _("Supprimer définitivement") }}</button>

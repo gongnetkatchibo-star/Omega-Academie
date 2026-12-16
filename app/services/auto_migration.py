@@ -115,3 +115,37 @@ def creer_index_manquants(app, db):
                 connexion.execute(text(f'CREATE INDEX IF NOT EXISTS {nom} ON {table} ("{colonne}")'))
             except Exception as erreur:  # ne doit jamais empêcher le démarrage
                 app.logger.warning("Index %s non créé : %s", nom, erreur)
+
+
+def autoriser_meme_email_plusieurs_ecoles(app, db):
+    """Une même adresse email (ou un même numéro) peut avoir un compte dans
+    plusieurs écoles. Les anciennes bases imposaient l'unicité sur toute la
+    plateforme : on la remplace par une unicité par école. Ne supprime
+    aucune donnée ; ne doit jamais empêcher le démarrage."""
+    if "users" not in set(inspect(db.engine).get_table_names()):
+        return
+    dialecte = db.engine.dialect.name
+    instructions = []
+    if dialecte == "postgresql":
+        instructions += [
+            "ALTER TABLE users DROP CONSTRAINT IF EXISTS users_email_key",
+            "ALTER TABLE users DROP CONSTRAINT IF EXISTS users_telephone_key",
+        ]
+    instructions += [
+        "DROP INDEX IF EXISTS ix_users_email",
+        "DROP INDEX IF EXISTS ix_users_telephone",
+        'CREATE INDEX IF NOT EXISTS ix_users_email ON users ("email")',
+        'CREATE INDEX IF NOT EXISTS ix_users_telephone ON users ("telephone")',
+        'CREATE UNIQUE INDEX IF NOT EXISTS uq_users_ecole_email ON users ("ecole_id", "email")',
+        'CREATE UNIQUE INDEX IF NOT EXISTS uq_users_ecole_telephone ON users ("ecole_id", "telephone")',
+    ]
+    # SQLite garde l'ancienne contrainte dans la définition de la table :
+    # on ne la modifie pas (bases de test créées avec le nouveau modèle).
+    if dialecte == "sqlite":
+        return
+    for instruction in instructions:
+        try:
+            with db.engine.begin() as connexion:
+                connexion.execute(text(instruction))
+        except Exception as erreur:
+            app.logger.warning("Migration email multi-écoles : %s -> %s", instruction, erreur)

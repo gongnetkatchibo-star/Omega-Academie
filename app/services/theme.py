@@ -46,7 +46,7 @@ def verifier_couleur(saisie, nom, contraste_min):
     if not FORMAT.match(saisie):
         return None, f"{nom} : format attendu #RRVVBB."
     if contraste_avec_blanc(saisie) < contraste_min:
-        return None, f"{nom} trop claire : le texte blanc serait illisible. Choisis une teinte plus foncée."
+        return None, f"{nom} trop claire : le texte blanc serait illisible. Choisissez une teinte plus foncée."
     return saisie.upper(), None
 
 

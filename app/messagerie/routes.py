@@ -141,7 +141,7 @@ def repondre(parent_id):
     parent = _parent_ou_404(parent_id)
     contenu = request.form.get("contenu", "").strip()
     if not contenu or len(contenu) > 3000:
-        flash("Écris une réponse (3 000 caractères au plus).", "error")
+        flash("Écrivez une réponse (3 000 caractères au plus).", "error")
         return redirect(url_for("messagerie.fil", parent_id=parent_id))
 
     db.session.add(Message(parent_id=parent_id, auteur_id=current_user.id, contenu=contenu, lu_par_ecole=True, lu_par_parent=False))

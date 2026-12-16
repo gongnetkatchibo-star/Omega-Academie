@@ -95,7 +95,7 @@ def saisie(classe_id):
         except IntegrityError:
             # Un collègue a enregistré le même appel au même instant.
             db.session.rollback()
-            flash("L'appel vient d'être enregistré par quelqu'un d'autre : vérifie et recommence si besoin.", "error")
+            flash("L'appel vient d'être enregistré par quelqu'un d'autre : vérifiez et recommencez si besoin.", "error")
             return redirect(url_for("absences.saisie", classe_id=classe_id, date=date_selectionnee.isoformat()))
 
         # Alerte automatique au parent dès que le seuil est franchi

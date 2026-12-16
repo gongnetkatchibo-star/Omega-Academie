@@ -88,7 +88,7 @@ def emettre_facture(ecole_id):
 
     ecole = _ecole(ecole_id)
     if not (ecole.mode_facturation and ecole.tarif):
-        flash("Règle d'abord la formule et le tarif de l'école.", "error")
+        flash("Réglez d'abord la formule et le tarif de l'école.", "error")
         return redirect(url_for("plateforme.abonnement", ecole_id=ecole.id))
     quantite = request.form.get("quantite", type=int)
     facture = abonnements.emettre(ecole, quantite=quantite, note=request.form.get("note", "").strip())
@@ -114,7 +114,7 @@ def payer_facture(facture_id):
             date_paiement = None
         mode = request.form.get("mode_reglement")
         if not date_paiement or mode not in MODES_REGLEMENT:
-            flash("Indique la date et le mode du règlement.", "error")
+            flash("Indiquez la date et le mode du règlement.", "error")
         else:
             facture.statut, facture.date_paiement, facture.mode_reglement = "payee", date_paiement, mode
             facture.reference_reglement = request.form.get("reference_reglement", "").strip()[:80] or None
@@ -134,7 +134,7 @@ def annuler_facture(facture_id):
         facture.note = (request.form.get("motif", "").strip() or facture.note or "")[:300] or None
         _journaliser(facture.ecole_id, "facture_annulee", facture.numero)
         db.session.commit()
-        flash(f"Facture {facture.numero} annulée. L'échéance de l'école n'a pas changé : corrige-la si besoin.", "info")
+        flash(f"Facture {facture.numero} annulée. L'échéance de l'école n'a pas changé : corrigez-la si besoin.", "info")
     return redirect(url_for("plateforme.abonnement", ecole_id=facture.ecole_id))
 
 

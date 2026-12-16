@@ -35,7 +35,7 @@ def test_directeur_de_cycle_reste_dans_son_cycle(client, db, creer_utilisateur, 
     # Se lier soi-même comme parent, même dans son cycle : refusé.
     primaire = creer_eleve("Écolier", cm2)
     r = client.post(f"/eleves/{primaire.id}/parent/ajouter", data={"parent_id": directeur.id}, follow_redirects=True)
-    assert "Tu ne peux pas te lier toi-même" in _texte(r)
+    assert "Vous ne pouvez pas vous lier vous-même" in _texte(r)
 
     # Retirer une affectation coupe l'accès de l'enseignant.
     affectation = Affectation.query.one()

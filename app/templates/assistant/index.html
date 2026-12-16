@@ -8,8 +8,9 @@
 
   <form method="post">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <label>{{ _("Ta question") }}
-      <input type="text" name="question" value="{{ question or '' }}" required>
+    <label>{{ _("Votre question") }}
+      <input type="text" name="question" value="{{ question or '' }}" required
+             placeholder="{{ _('Posez votre question') }}" aria-label="{{ _('Votre question') }}">
     </label>
     <button type="submit">{{ _("Demander") }}</button>
   </form>
@@ -22,9 +23,9 @@
   {% endif %}
 
   {% if suggestions %}
-    <h2>{{ _("Exemples de questions que tu peux poser") }}</h2>
-    <ul>
-      {% for s in suggestions %}<li>{{ s }}</li>{% endfor %}
+    <h2>{{ _("Exemples de questions que vous pouvez poser") }}</h2>
+    <ul class="exemples-questions">
+      {% for s in suggestions %}<li><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="question" value="{{ _(s) }}"><button type="submit" class="lien-action">{{ _(s) }}</button></form></li>{% endfor %}
     </ul>
   {% endif %}
 {% endblock %}

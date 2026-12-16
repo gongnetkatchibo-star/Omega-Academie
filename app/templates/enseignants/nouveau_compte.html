@@ -12,7 +12,7 @@
       <h2>{{ _("Compte créé") }} : {{ cree.nom_complet }}</h2>
       <p>{{ _("Identifiant (email)") }} : <strong dir="ltr">{{ cree.email }}</strong></p>
       <p>{{ _("Mot de passe provisoire") }} : <strong dir="ltr" style="font-size:1.3em; letter-spacing:.05em">{{ mot_de_passe }}</strong></p>
-      <p class="lien-secondaire">{{ _("Note-le maintenant et transmets-le à l'enseignant : il ne sera plus affiché. À sa première connexion, l'enseignant devra choisir son propre mot de passe.") }}</p>
+      <p class="lien-secondaire">{{ _("Notez-le maintenant et transmettez-le à l'enseignant : il ne sera plus affiché. À sa première connexion, l'enseignant devra choisir son propre mot de passe.") }}</p>
       <div class="barre-actions">
         <a class="bouton bouton-plein" href="{{ url_for('enseignants.detail', enseignant_id=cree.profil_enseignant.id) if cree.profil_enseignant else url_for('enseignants.liste') }}">{{ _("Ouvrir le profil") }}</a>
         <a class="bouton" href="{{ url_for('enseignants.nouveau_compte') }}">{{ _("Créer un autre compte") }}</a>
